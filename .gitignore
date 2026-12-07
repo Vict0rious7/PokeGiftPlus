@@ -1,0 +1,19 @@
+build*/
+.DS_Store
+*.user
+
+# Never commit: certificates, keys, events, ROMs, saves
+*.p12
+*.pfx
+*.key
+*.pem
+*.crt
+*.myg
+*.pgf
+*.pcd
+*.pgt
+*.wc4
+*.wc5
+*.nds
+*.sav
+*.dsv
