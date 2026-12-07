@@ -2,12 +2,14 @@
  * This file is part of PokeGiftPlus.
  *
  * PokeGiftPlus --headless --data <dir> --ip <x.x.x.x> [--p12 <file> [--password <pw>]] [--import <file>...]
- *              [--arm <gamecd>=<file or sha1>...] [--dns-port N] [--http-port N] [--https-port N]
+ *              [--arm <gamecd>=<file or sha1>...] [--friend-code <game>=<12 digits>...]
+ *              [--dns-port N] [--http-port N] [--https-port N] [--gs-avail-port N] [--gpcm-port N]
  *
  * stdout, one line each (fields separated by one space, detail last):
  *   import added <sha1> <title> | import skipped <file>: <reason>
  *   armed <gamecd> <id> <title>
- *   service <DNS|HTTP|HTTPS> <state> <ip:port> [message]
+ *   friend-code <IRB|IRA|IRE|IRD> <code>
+ *   service <DNS|HTTP|HTTPS|GameSpy check|GameSpy login> <state> <ip:port> [message]   (service names may hold a space)
  *   ready <ip>
  *   step <time> <ds ip> <gamecd or -> <step> ok|fail <detail>
  *   session <id> <ds ip> <gamecd or -> <result> <summary>
@@ -81,6 +83,11 @@ int runHeadless(const QStringList &arguments)
     p.addOption({ "dns-port", "DNS port (default 53).", "port", "53" });
     p.addOption({ "http-port", "HTTP port (default 80).", "port", "80" });
     p.addOption({ "https-port", "HTTPS port (default 443).", "port", "443" });
+    p.addOption({ "gs-avail-port", "GameSpy availability check, UDP (default 27900).", "port", "27900" });
+    p.addOption({ "gpcm-port", "GameSpy login, TCP (default 29900).", "port", "29900" });
+    p.addOption({ "friend-code", "Friend Code a Gen 5 save shows, for its GameSpy profile: GAME=code, GAME = IRB IRA IRE IRD or a full code "
+                                 "(repeatable).",
+                  "game=code" });
     p.addPositionalArgument("files", "More files for --import.", "[files...]");
     p.process(arguments);
 
@@ -89,10 +96,11 @@ int runHeadless(const QStringList &arguments)
         err(QStringLiteral("--headless needs --data <dir> and --ip <x.x.x.x> (see --help)"));
         return 1;
     }
-    bool ok1, ok2, ok3;
+    bool ok1, ok2, ok3, ok4, ok5;
     const Net::Ports ports { static_cast<quint16>(p.value("dns-port").toUInt(&ok1)), static_cast<quint16>(p.value("http-port").toUInt(&ok2)),
-                             static_cast<quint16>(p.value("https-port").toUInt(&ok3)) };
-    if (!ok1 || !ok2 || !ok3)
+                             static_cast<quint16>(p.value("https-port").toUInt(&ok3)), static_cast<quint16>(p.value("gs-avail-port").toUInt(&ok4)),
+                             static_cast<quint16>(p.value("gpcm-port").toUInt(&ok5)) };
+    if (!ok1 || !ok2 || !ok3 || !ok4 || !ok5)
     {
         err(QStringLiteral("ports must be numbers"));
         return 1;
@@ -165,7 +173,21 @@ int runHeadless(const QStringList &arguments)
         out(QStringLiteral("armed %1 %2 %3").arg(code, ev->id(), oneLine(ev->title())));
     }
 
-    Net::Server server(&library, &certificates);
+    Net::Profiles profiles(p.value("data"));
+    profiles.load();
+    for (const QString &a : p.values("friend-code"))
+    {
+        const QString game = a.section('=', 0, 0).trimmed().toUpper();
+        const QString e = profiles.setFriendCode(game, a.section('=', 1));
+        if (!e.isEmpty())
+        {
+            err(QStringLiteral("--friend-code %1: %2").arg(a, e));
+            return 1;
+        }
+        out(QStringLiteral("friend-code %1 %2").arg(game.left(3), profiles.friendCode(game)));
+    }
+
+    Net::Server server(&library, &certificates, &profiles);
     QObject::connect(&server, &Net::Server::stepRecorded, [](int, const Net::SessionStep &s, const QString &ip) {
         out(QStringLiteral("step %1 %2 %3 %4 %5 %6")
                 .arg(s.time.toString(Qt::ISODateWithMs), ip, s.gamecd.isEmpty() ? QStringLiteral("-") : s.gamecd, s.name,

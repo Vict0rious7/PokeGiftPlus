@@ -94,9 +94,10 @@ void NetTest::httpFraming()
     Event::Library lib(dir.path());
     lib.load();
     Net::Certificates certs(dir.path());
-    Net::Server server(&lib, &certs);
+    Net::Profiles profiles(dir.path());
+    Net::Server server(&lib, &certs, &profiles);
     const quint16 http = freePort();
-    QVERIFY(server.start("127.0.0.1", { freePort(), http, freePort() }));
+    QVERIFY(server.start("127.0.0.1", { freePort(), http, freePort(), freePort(), freePort() }));
     QTcpSocket s;
     s.connectToHost(QHostAddress::LocalHost, http);
     QVERIFY(s.waitForConnected(3000));
@@ -130,8 +131,9 @@ void NetTest::wholeSession()
     QCOMPARE(lib.arm("IREF", victini), QString());
     Net::Certificates certs(dir.path());
     certs.load();
-    Net::Server server(&lib, &certs);
-    const Net::Ports ports { freePort(), freePort(), freePort() };
+    Net::Profiles profiles(dir.path());
+    Net::Server server(&lib, &certs, &profiles);
+    const Net::Ports ports { freePort(), freePort(), freePort(), freePort(), freePort() };
     QVERIFY(server.start("127.0.0.1", ports));
     for (const auto &st : server.states())
         QCOMPARE(int(st.kind), int(Net::ServiceState::Kind::Running));
@@ -160,7 +162,7 @@ void NetTest::wholeSession()
 
     // Gen 4: SoulSilver FR.
     QVERIFY(exchange(ports.http, "GET / HTTP/1.0\r\n\r\n").endsWith("ok"));
-    QVERIFY(bodyOf(exchange(ports.http, post("/ac", { { "action", "login" }, { "gamecd", "IPGF" } }))).startsWith("locator="));
+    QVERIFY(bodyOf(exchange(ports.http, post("/ac", { { "action", "login" }, { "gamecd", "IPGF" } }))).startsWith("challenge="));
     QVERIFY(bodyOf(exchange(ports.http, post("/ac", { { "action", "SVCLOC" }, { "svc", "9000" }, { "gamecd", "IPGF" } }))).startsWith("retry="));
     QCOMPARE(bodyOf(exchange(ports.http, post("/download", { { "action", "count" }, { "gamecd", "IPGF" } }))), QByteArray("1"));
     const QByteArray list = bodyOf(exchange(ports.http, post("/download", { { "action", "list" }, { "gamecd", "IPGF" } })));
@@ -178,7 +180,7 @@ void NetTest::wholeSession()
     const QList<QPair<QString, QString>> g5 { { "gamecd", "IRAO" }, { "rhgamecd", "IREF" }, { "attr1", "MYSTERY_F" } };
     QCOMPARE(bodyOf(exchange(ports.http, post("/download", QList<QPair<QString, QString>> { { "action", "count" } } + g5))), QByteArray("1"));
     const QByteArray list5 = bodyOf(exchange(ports.http, post("/download", QList<QPair<QString, QString>> { { "action", "list" } } + g5)));
-    QCOMPARE(list5, (victini.left(12) + ".bin\t\tMYSTERY_F\tF00000\t\t720\r\n").toLatin1());
+    QCOMPARE(list5, (victini.left(12) + ".bin\t\tMYSTERY_F\t800000\t\t720\r\n").toLatin1());
     const QByteArray bin = bodyOf(exchange(
         ports.http, post("/download", QList<QPair<QString, QString>> { { "action", "contents" }, { "contents", victini.left(12) + ".bin" } } + g5)));
     QCOMPARE(bin.size(), 720);
@@ -212,12 +214,13 @@ void NetTest::portInUse()
     Event::Library lib(dir.path());
     lib.load();
     Net::Certificates certs(dir.path());
-    Net::Server server(&lib, &certs);
-    QVERIFY(!server.start("127.0.0.1", { freePort(), holder.serverPort(), freePort() }));
+    Net::Profiles profiles(dir.path());
+    Net::Server server(&lib, &certs, &profiles);
+    QVERIFY(!server.start("127.0.0.1", { freePort(), holder.serverPort(), freePort(), freePort(), freePort() }));
     const auto states = server.states();
     QCOMPARE(int(states[0].kind), int(Net::ServiceState::Kind::Running));
     QCOMPARE(int(states[1].kind), int(Net::ServiceState::Kind::InUse));
     QVERIFY(states[1].message.contains("already used by another program"));
-    QVERIFY(!server.start("10.254.254.254", { freePort(), freePort(), freePort() }));
+    QVERIFY(!server.start("10.254.254.254", { freePort(), freePort(), freePort(), freePort(), freePort() }));
     QCOMPARE(int(server.states()[0].kind), int(Net::ServiceState::Kind::NoAddress));
 }

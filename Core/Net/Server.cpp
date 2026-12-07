@@ -4,6 +4,7 @@
 
 #include "Server.hpp"
 #include "DnsServer.hpp"
+#include "GameSpyServer.hpp"
 #include "HttpServer.hpp"
 #include <QDateTime>
 #include <QDir>
@@ -11,9 +12,28 @@
 
 namespace Net
 {
-    Server::Server(Event::Library *library, Certificates *certificates, QObject *parent) :
-        QObject(parent), library_(library), certificates_(certificates), dns_(new DnsServer(this)), ticker_(new QTimer(this))
+    Server::Server(Event::Library *library, Certificates *certificates, Profiles *profiles, QObject *parent) :
+        QObject(parent), library_(library), certificates_(certificates), profiles_(profiles), dns_(new DnsServer(this)), ticker_(new QTimer(this))
     {
+        GameSpy::Gpcm::Hooks hooks;
+        hooks.findLogin = [this](const std::string &token) -> std::optional<GameSpy::NasLogin> {
+            auto it = logins_.find(QString::fromStdString(token));
+            if (it == logins_.end())
+                return std::nullopt;
+            return it.value();
+        };
+        hooks.chooseProfile = [this](const GameSpy::NasLogin &login) { return profiles_->choose(login); };
+        hooks.loadProfile = [this](std::uint32_t pid) { return profiles_->fields(pid); };
+        hooks.saveProfile = [this](std::uint32_t pid, const std::map<std::string, std::string> &f) { profiles_->setFields(pid, f); };
+        gamespy_ = new GameSpyServer(hooks, this);
+        connect(gamespy_, &GameSpyServer::step, this, [this](const QString &peer, const QString &name, bool ok, const QString &detail, const QString &code) {
+            SessionStep step;
+            step.name = name;
+            step.ok = ok;
+            step.detail = detail;
+            step.gamecd = code;
+            tracker_.record(peer, step);
+        });
         auto handler = [this](const HttpRequest &r, const QString &peer, bool secure) { return respond(r.method, r.path, r.body, peer, secure); };
         http_ = new HttpServer(QStringLiteral("HTTP"), handler, this);
         https_ = new HttpServer(QStringLiteral("HTTPS"), handler, this);
@@ -62,7 +82,26 @@ namespace Net
     {
         Wfc::Request req { method.toStdString(), path.toStdString(), body.toStdString() };
         const auto lookup = [this](const std::string &code) { return library_->armedFor(QString::fromStdString(code)); };
-        const Wfc::Response r = Wfc::handle(req, lookup, QDateTime::currentSecsSinceEpoch());
+        // NAS login: a token and challenge the GameSpy login (Gen 5) will prove itself with.
+        const auto issuer = [this](const Wfc::Params &params) {
+            auto get = [&](const char *k) {
+                auto it = params.find(k);
+                return it == params.end() ? std::string() : it->second;
+            };
+            GameSpy::NasLogin login;
+            login.token = "NDS" + GameSpy::randomString("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", 96);
+            login.challenge = GameSpy::randomString("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", 8);
+            login.userId = get("userid");
+            login.gsbrcd = get("gsbrcd");
+            login.gamecd = get("gamecd");
+            const QString key = QString::fromStdString(login.token);
+            logins_.insert(key, login);
+            loginOrder_ << key;
+            while (loginOrder_.size() > 500)
+                logins_.remove(loginOrder_.takeFirst());
+            return Wfc::IssuedLogin { login.token, login.challenge };
+        };
+        const Wfc::Response r = Wfc::handle(req, lookup, QDateTime::currentSecsSinceEpoch(), issuer);
         SessionStep step;
         step.name = QString::fromStdString(r.step.name);
         step.ok = r.step.ok;
@@ -91,7 +130,7 @@ namespace Net
         states_.clear();
         if (address.isNull() || address.protocol() != QAbstractSocket::IPv4Protocol)
         {
-            for (const char *name : { "DNS", "HTTP", "HTTPS" })
+            for (const char *name : { "DNS", "HTTP", "HTTPS", "GameSpy check", "GameSpy login" })
             {
                 ServiceState s;
                 s.service = QString::fromLatin1(name);
@@ -108,6 +147,7 @@ namespace Net
         states_ << dns_->start(address, ports.dns);
         states_ << http_->start(address, ports.http, false, nullptr);
         states_ << https_->start(address, ports.https, true, tls, tlsError);
+        states_ << gamespy_->start(address, ports.gsAvailable, ports.gpcm);
         running_ = true;
         ticker_->start();
         emit statesChanged();
@@ -130,6 +170,7 @@ namespace Net
         dns_->stop();
         http_->stop();
         https_->stop();
+        gamespy_->stop();
         ticker_->stop();
         tracker_.closeAll();
         running_ = false;

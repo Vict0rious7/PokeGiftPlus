@@ -139,7 +139,10 @@ namespace Wfc
             offer.name = armed->id + ".bin";
             offer.payload = Event::payload(armed->format, armed->data, armed->parsed.games, lang);
             offer.attr1 = std::string("MYSTERY_") + Event::attrLetter(lang);
-            offer.attr2 = hexUpper(Util::u32(offer.payload, 0xCC));
+            // The requesting cartridge's version bit (White 100000, Black 200000, White 2 400000, Black 2 800000): what
+            // the emulator harness served to all four games (observed working). The reference lists the file's whole
+            // mask (0xCC) instead.
+            offer.attr2 = hexUpper(Event::g5Mask({ game.game }));
             for (const char *key : { "attr2", "attr3" })
             {
                 auto it = params.find(key);

@@ -15,6 +15,27 @@ namespace Net
         return order;
     }
 
+    const QStringList &stepOrderGen5()
+    {
+        static const QStringList order = { "dns", "conntest", "gs-avail", "login", "gs-login", "svcloc", "list", "download" };
+        return order;
+    }
+
+    bool Session::isGen5() const
+    {
+        if (gamecd.startsWith(QLatin1String("IR")))
+            return true;
+        for (const auto &s : steps)
+            if (s.name.startsWith(QLatin1String("gs-")))
+                return true;
+        return false;
+    }
+
+    const QStringList &Session::order() const
+    {
+        return isGen5() ? stepOrderGen5() : stepOrder();
+    }
+
     QJsonObject SessionStep::toJson() const
     {
         QJsonObject o { { "name", name }, { "ok", ok }, { "detail", detail }, { "time", time.toString(Qt::ISODateWithMs) } };
@@ -45,9 +66,15 @@ namespace Net
         {
             return Result::Delivered;
         }
-        if (const auto *c = lastStep("count"); c && c->count == 0)
+        // The last count or list of a known game said there is nothing to offer.
+        for (auto it = steps.rbegin(); it != steps.rend(); ++it)
         {
-            return Result::NoGift;
+            if (it->name == "count" || it->name == "list")
+            {
+                if (it->count == 0)
+                    return Result::NoGift;
+                break;
+            }
         }
         for (const auto &s : steps)
         {
@@ -80,7 +107,7 @@ namespace Net
     QString Session::summary() const
     {
         QStringList parts;
-        for (const QString &name : stepOrder())
+        for (const QString &name : order())
         {
             if (const auto *s = lastStep(name))
             {

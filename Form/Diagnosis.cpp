@@ -34,6 +34,18 @@ namespace
             return tr("Certificate problem: the DS refused the secure connection. Check the certificate on the Certificate "
                       "step and make sure the HTTPS service is running.");
         }
+        if (step == "gs-avail")
+        {
+            action = Diagnosis::Action::Network;
+            return tr("The game couldn't reach GameSpy (error 61002 on the DS): the GameSpy check didn't run. Check that the "
+                      "GameSpy services are running and that no firewall blocks UDP port 27900.");
+        }
+        if (step == "gs-login")
+        {
+            action = Diagnosis::Action::Network;
+            return tr("The GameSpy login didn't go through (error 61002 on the DS, or a login this app didn't expect). Check that "
+                      "the GameSpy login service is running and that no firewall blocks TCP port 29900, then try again.");
+        }
         if (step == "svcloc" || step == "count")
         {
             action = Diagnosis::Action::Copy;
@@ -55,6 +67,10 @@ QString stepLabel(const QString &name)
         return tr("Login");
     if (name == "svcloc")
         return tr("Find server");
+    if (name == "gs-avail")
+        return tr("GameSpy check");
+    if (name == "gs-login")
+        return tr("GameSpy login");
     if (name == "count")
         return tr("Gift count");
     if (name == "list")
@@ -110,7 +126,7 @@ Diagnosis diagnose(const Net::Session &s, const QDateTime &now)
         return d;
     }
     // First failing step in canonical order.
-    for (const QString &name : Net::stepOrder())
+    for (const QString &name : s.order())
     {
         const auto *st = s.lastStep(name);
         if (st && !st->ok)
@@ -125,19 +141,19 @@ Diagnosis diagnose(const Net::Session &s, const QDateTime &now)
     {
         // Stopped after the last step seen: the next one is the culprit (dashed ✗).
         QString lastSeen;
-        for (const QString &name : Net::stepOrder())
+        for (const QString &name : s.order())
         {
             if (s.lastStep(name))
                 lastSeen = name;
         }
-        const int next = Net::stepOrder().indexOf(lastSeen) + 1;
+        const int next = s.order().indexOf(lastSeen) + 1;
         if (lastSeen.isEmpty())
         {
             d.highlight = "dns";
         }
-        else if (next < Net::stepOrder().size())
+        else if (next < s.order().size())
         {
-            d.highlight = Net::stepOrder()[next];
+            d.highlight = s.order()[next];
         }
         else
         {
@@ -146,8 +162,19 @@ Diagnosis diagnose(const Net::Session &s, const QDateTime &now)
             d.action = Diagnosis::Action::Copy;
             return d;
         }
-        // A DS that skipped DNS (cached address) and stops after conntest: still the certificate.
         d.expectedButMissing = true;
+        if (lastSeen == "gs-login")
+        {
+            // GameSpy login answered, then nothing: the game compared our profile id with its save's (error 60000).
+            d.highlight = "gs-login";
+            d.expectedButMissing = false;
+            d.action = Diagnosis::Action::FriendCode;
+            d.hint = tr("If the DS showed error 60000, this save already has a GameSpy profile from another server (Nintendo, "
+                        "Wiimmfi…). Type the Friend Code the game shows (Pal Pad) for %1 under Friend Codes on the Connect your "
+                        "DS step, then try again. Without one, the game can reset its Wi-Fi user info, which erases its friend list.")
+                         .arg(AppContext::codeName(s.gamecd));
+            return d;
+        }
         d.hint = hintFor(d.highlight, d.action);
         return d;
     }

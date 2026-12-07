@@ -22,7 +22,7 @@ namespace Net
         QString detail;
         QString gamecd;
         QDateTime time;
-        int count = -1; // count step: 0 or 1
+        int count = -1; // count / list steps of a known game: gifts offered (0 or 1)
         QString eventTitle;
         QJsonObject toJson() const;
     };
@@ -47,6 +47,10 @@ namespace Net
         QList<SessionStep> steps;
 
         Result result() const;
+        // Gen 5 sessions go through GameSpy and skip count (by game code, or GameSpy steps seen).
+        bool isGen5() const;
+        // The steps this session's game goes through, in order.
+        const QStringList &order() const;
         // Last occurrence of a step, or nullptr.
         const SessionStep *lastStep(const QString &name) const;
         // "dns ✓ · conntest ✓ · login ✗" in the canonical order, one entry per step seen.
@@ -55,8 +59,9 @@ namespace Net
         static QString resultKey(Result r); // in-progress, delivered, no-gift, failed, stalled
     };
 
-    // Canonical step order for timelines and summaries.
+    // Step order for timelines and summaries: Gen 4, and Gen 5 (GameSpy check and login, no count).
     const QStringList &stepOrder();
+    const QStringList &stepOrderGen5();
 
     class SessionTracker : public QObject
     {

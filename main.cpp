@@ -90,10 +90,22 @@ int main(int argc, char *argv[])
     if (dataDir.isEmpty())
         dataDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     AppContext context(dataDir);
-    // Development aid: POKEGIFTPLUS_PORTS=dns,http,https (e.g. 5353,8080,8443) instead of 53, 80, 443.
+    // Development aid: POKEGIFTPLUS_PORTS=dns,http,https[,gs-avail,gpcm] (e.g. 5353,8080,8443,27901,29901) instead of
+    // 53, 80, 443, 27900, 29900.
     const QStringList ports = qEnvironmentVariable("POKEGIFTPLUS_PORTS").split(',', Qt::SkipEmptyParts);
-    if (ports.size() == 3)
-        context.setPorts({ static_cast<quint16>(ports[0].toUInt()), static_cast<quint16>(ports[1].toUInt()), static_cast<quint16>(ports[2].toUInt()) });
+    if (ports.size() == 3 || ports.size() == 5)
+    {
+        Net::Ports p;
+        p.dns = static_cast<quint16>(ports[0].toUInt());
+        p.http = static_cast<quint16>(ports[1].toUInt());
+        p.https = static_cast<quint16>(ports[2].toUInt());
+        if (ports.size() == 5)
+        {
+            p.gsAvailable = static_cast<quint16>(ports[3].toUInt());
+            p.gpcm = static_cast<quint16>(ports[4].toUInt());
+        }
+        context.setPorts(p);
+    }
     Ui::applyTheme(context.theme());
 
     const QString screenshots = qEnvironmentVariable("POKEGIFTPLUS_SCREENSHOTS");

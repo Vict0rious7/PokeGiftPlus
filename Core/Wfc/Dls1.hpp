@@ -6,8 +6,9 @@
  * - The game is identified by rhgamecd when it is a known code, else by gamecd (Gen 5 games send White's code as
  *   gamecd and their own as rhgamecd).
  * - Unknown code -> count 0 (never a fallback to some generation). Nothing armed for the code -> count 0.
- * - Gen 5: attr1 must be MYSTERY_<L> (other values are C-Gear skins, musicals... -> count 0); attr2/attr3, when
- *   sent, must equal the listed values. Gen 4: attrs are ignored.
+ * - Gen 5: attr1 must be MYSTERY_<L> (other values are C-Gear skins, musicals... -> count 0); the list line carries
+ *   attr1 and the requesting cartridge's version bit; attr2/attr3, when sent, must equal the listed values.
+ *   Gen 5 games never ask count (observed): they go straight to list. Gen 4: attrs are ignored.
  * - contents serves the armed event only when the requested name is exactly the name listed.
  */
 

@@ -126,7 +126,7 @@ namespace Wfc
         return out;
     }
 
-    Response handle(const Request &req, const ArmedLookup &armedFor, std::int64_t now)
+    Response handle(const Request &req, const ArmedLookup &armedFor, std::int64_t now, const LoginIssuer &issuer)
     {
         const std::string path = req.path.substr(0, req.path.find('?'));
 
@@ -157,12 +157,24 @@ namespace Wfc
             }
             else if (act == "acctcreate")
             {
-                pairs = { { "retry", "0" }, { "returncd", "002" }, { "userid", userId }, { "datetime", stamp(now) } };
+                // The DS's own user id back (as the harness server did; observed working), else AltWFC's first.
+                const std::string echo = get(params, "userid");
+                pairs = { { "retry", "0" }, { "returncd", "002" }, { "userid", echo.empty() ? std::string(userId) : echo }, { "datetime", stamp(now) } };
                 s = step("login", true, "acctcreate (new Wi-Fi profile)", gamecd);
             }
             else
             {
-                pairs = { { "locator", dls1Host }, { "retry", "0" }, { "returncd", "001" }, { "token", token }, { "datetime", stamp(now) } };
+                if (issuer)
+                {
+                    // Gen 5 proves its GameSpy login with this challenge; the token becomes its authtoken.
+                    const IssuedLogin login = issuer(params);
+                    pairs = { { "challenge", login.challenge }, { "locator", dls1Host }, { "retry", "0" }, { "returncd", "001" },
+                              { "token", login.token }, { "datetime", stamp(now) } };
+                }
+                else
+                {
+                    pairs = { { "locator", dls1Host }, { "retry", "0" }, { "returncd", "001" }, { "token", token }, { "datetime", stamp(now) } };
+                }
                 s = step("login", true, "action=" + action, gamecd);
             }
             return make(200, ctNas, Util::toBytes(formatBody(pairs)), s, now);
@@ -207,8 +219,11 @@ namespace Wfc
             }
             if (action == "list")
             {
-                return make(200, ctList, Util::toBytes(listBody(d)), withEvent(step("list", d.offer.has_value(), d.reason + " [" + fields + "]", code)),
-                            now);
+                // Gen 5 never asks count (observed): the list tells whether there is a gift.
+                Step s = withEvent(step("list", d.offer.has_value(), d.reason + " [" + fields + "]", code));
+                if (d.game)
+                    s.count = d.offer ? 1 : 0;
+                return make(200, ctList, Util::toBytes(listBody(d)), s, now);
             }
             if (action == "contents")
             {

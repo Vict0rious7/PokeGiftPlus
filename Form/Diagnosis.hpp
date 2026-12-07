@@ -18,6 +18,7 @@ struct Diagnosis
         Network, // Connect your DS page
         Certificate, // Certificate page
         Choose, // Choose page, with the code
+        FriendCode, // Connect page, Friend Codes (Gen 5 error 60000)
         Copy // copy the summary line for a bug report
     };
     QString highlight; // step name to highlight, empty if none

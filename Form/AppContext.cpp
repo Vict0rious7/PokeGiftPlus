@@ -8,11 +8,12 @@
 #include <Core/Net/Interfaces.hpp>
 
 AppContext::AppContext(const QString &dataDir, QObject *parent) :
-    QObject(parent), library(dataDir), certificates(dataDir), server(nullptr)
+    QObject(parent), library(dataDir), certificates(dataDir), profiles(dataDir), server(nullptr)
 {
     library.load(&loadError);
     certificates.load();
-    server = new Net::Server(&library, &certificates, this);
+    profiles.load();
+    server = new Net::Server(&library, &certificates, &profiles, this);
     connect(server, &Net::Server::statesChanged, this, &AppContext::changed);
     connect(server->sessions(), &Net::SessionTracker::sessionChanged, this, &AppContext::changed);
 }

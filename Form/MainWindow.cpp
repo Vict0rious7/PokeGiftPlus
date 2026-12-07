@@ -95,6 +95,11 @@ MainWindow::MainWindow(AppContext *app, QWidget *parent) : QMainWindow(parent), 
             showStep(Certificate);
         else if (a == Diagnosis::Action::Network)
             showStep(Connect);
+        else if (a == Diagnosis::Action::FriendCode)
+        {
+            showStep(Connect);
+            connect_->showFriendCodes();
+        }
         else if (a == Diagnosis::Action::Choose)
         {
             choose_->selectCode(code);

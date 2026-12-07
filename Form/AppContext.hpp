@@ -19,6 +19,7 @@ public:
 
     Event::Library library;
     Net::Certificates certificates;
+    Net::Profiles profiles;
     Net::Server *server;
     QString loadError;
 

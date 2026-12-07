@@ -33,7 +33,7 @@ namespace Wfc
         std::string detail;
         std::string gamecd; // empty if none
         // DLS1 extras for the session summary
-        int count = -1; // count step: 0 or 1
+        int count = -1; // count and list steps of a known game: gifts offered, 0 or 1
         std::string eventId;
         std::string eventTitle;
     };
@@ -47,8 +47,17 @@ namespace Wfc
         Bytes wire() const;
     };
 
+    // NAS login (Gen 5's GameSpy login needs it): hands out a token and a challenge for this login and remembers
+    // them for the GPCM server. Without one, the login is answered as the reference does (fixed token, no challenge).
+    struct IssuedLogin
+    {
+        std::string token;
+        std::string challenge;
+    };
+    using LoginIssuer = std::function<IssuedLogin(const Params &params)>;
+
     // now = seconds since the Unix epoch (UTC).
-    Response handle(const Request &request, const ArmedLookup &armedFor, std::int64_t now);
+    Response handle(const Request &request, const ArmedLookup &armedFor, std::int64_t now, const LoginIssuer &issuer = {});
 
     // "Mon, 07 Dec 2026 18:30:00 GMT" and "20261207183000".
     std::string httpDate(std::int64_t now);

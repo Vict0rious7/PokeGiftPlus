@@ -26,11 +26,15 @@ add_library(PokeGiftPlusProtocol STATIC
     Event/Zip.cpp
     Event/Zip.hpp
     Util/Base64.cpp
+    Util/Md5.cpp
+    Util/Md5.hpp
     Util/Base64.hpp
     Util/Bytes.hpp
     Util/Sha1.cpp
     Util/Sha1.hpp
     Wfc/Dls1.cpp
+    Wfc/GameSpy.cpp
+    Wfc/GameSpy.hpp
     Wfc/Dls1.hpp
     Wfc/Handler.cpp
     Wfc/Handler.hpp
@@ -49,10 +53,14 @@ add_library(PokeGiftPlusCore STATIC
     Net/BindError.cpp
     Net/BindError.hpp
     Net/DnsServer.cpp
+    Net/GameSpyServer.cpp
+    Net/GameSpyServer.hpp
     Net/DnsServer.hpp
     Net/HttpServer.cpp
     Net/HttpServer.hpp
     Net/Interfaces.cpp
+    Net/Profiles.cpp
+    Net/Profiles.hpp
     Net/Interfaces.hpp
     Net/Server.cpp
     Net/Server.hpp

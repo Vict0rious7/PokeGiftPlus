@@ -7,7 +7,9 @@
 #include "AppContext.hpp"
 #include "Widgets.hpp"
 #include <Core/Net/Interfaces.hpp>
+#include <QFormLayout>
 #include <QGroupBox>
+#include <QLineEdit>
 #include <QHBoxLayout>
 #include <QPushButton>
 #include <QScrollArea>
@@ -128,6 +130,53 @@ ConnectPage::ConnectPage(AppContext *app, QWidget *parent) : QWidget(parent), ap
     sl->addWidget(servicesBox_);
     layout->addWidget(serverBox);
 
+    // Gen 5: the GameSpy profile of a save that went online before (error 60000).
+    auto *fcBox = new QGroupBox(tr("Friend Codes (Black, White, Black 2, White 2)"));
+    friendCodes_ = fcBox;
+    auto *fl = new QVBoxLayout(fcBox);
+    fl->addWidget(Ui::small(tr("Only for a save that has been online before (Nintendo, Wiimmfi…): type the Friend Code the game shows in its "
+                               "Pal Pad, or it stops with error 60000. A save that never went online needs nothing here.")));
+    auto *grid = new QFormLayout;
+    const QStringList names = { tr("Black"), tr("White"), tr("Black 2"), tr("White 2") };
+    const QStringList prefixes = Net::Profiles::friendCodeGames();
+    for (int i = 0; i < prefixes.size(); i++)
+    {
+        auto *row = new QHBoxLayout;
+        auto *edit = new QLineEdit(app_->profiles.friendCode(prefixes[i]));
+        edit->setPlaceholderText(QStringLiteral("0000-0000-0000"));
+        edit->setMaxLength(16);
+        edit->setFixedWidth(150);
+        auto *state = new QLabel;
+        row->addWidget(edit);
+        row->addWidget(state, 1);
+        grid->addRow(names[i], row);
+        codeEdits_ << edit;
+        codeStates_ << state;
+        connect(edit, &QLineEdit::editingFinished, this, [this, i, prefixes] {
+            QLineEdit *e = codeEdits_[i];
+            const QString err = app_->profiles.setFriendCode(prefixes[i], e->text());
+            if (err.isEmpty())
+            {
+                e->setText(app_->profiles.friendCode(prefixes[i]));
+                codeStates_[i]->setText(e->text().isEmpty() ? QString() : tr("saved"));
+                codeStates_[i]->setStyleSheet(QStringLiteral("color: %1;").arg(Ui::okColor().name()));
+            }
+            else
+            {
+                codeStates_[i]->setText(err);
+                codeStates_[i]->setStyleSheet(QStringLiteral("color: %1;").arg(Ui::failColor().name()));
+            }
+        });
+    }
+    fl->addLayout(grid);
+    fcBox->setVisible(false);
+    auto *fcToggle = new QPushButton(tr("Friend Codes (Gen 5)…"));
+    fcToggle->setCheckable(true);
+    connect(fcToggle, &QPushButton::toggled, fcBox, &QWidget::setVisible);
+    fcToggle->setObjectName(QStringLiteral("friendCodesToggle"));
+    top->addWidget(fcToggle);
+    layout->addWidget(fcBox);
+
     auto *tabs = new QTabWidget;
     tabs->addTab(scrollText(wifiText()), tr("Wi-Fi"));
     tabs->addTab(scrollText({}), tr("DS settings"));
@@ -136,6 +185,14 @@ ConnectPage::ConnectPage(AppContext *app, QWidget *parent) : QWidget(parent), ap
     tabs->setObjectName(QStringLiteral("instructions"));
     layout->addWidget(tabs, 1);
     refresh();
+}
+
+void ConnectPage::showFriendCodes()
+{
+    if (auto *toggle = findChild<QPushButton *>(QStringLiteral("friendCodesToggle")))
+        toggle->setChecked(true);
+    if (!codeEdits_.isEmpty())
+        codeEdits_.first()->setFocus();
 }
 
 void ConnectPage::refresh()
@@ -161,11 +218,12 @@ void ConnectPage::refresh()
         delete item;
     }
     const QStringList purpose = { tr("tells the DS that this computer is Nintendo's server"), tr("connection test, port 80"),
-                                  tr("login and gift download over the DS's old encryption (SSLv3), port 443") };
+                                  tr("login and gift download over the DS's old encryption (SSLv3), port 443"),
+                                  tr("Gen 5 only: “is the server up?”, UDP port 27900"), tr("Gen 5 only: GameSpy login, TCP port 29900") };
     auto states = app_->server->states();
     if (states.isEmpty())
     {
-        for (const char *name : { "DNS", "HTTP", "HTTPS" })
+        for (const char *name : { "DNS", "HTTP", "HTTPS", "GameSpy check", "GameSpy login" })
         {
             Net::ServiceState s;
             s.service = QString::fromLatin1(name);

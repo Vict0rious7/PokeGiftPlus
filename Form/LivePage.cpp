@@ -59,7 +59,7 @@ SessionCard::SessionCard(const Net::Session &s, QWidget *parent) : QFrame(parent
     auto *line = new QHBoxLayout;
     line->setSpacing(4);
     bool pendingShown = false;
-    for (const QString &name : Net::stepOrder())
+    for (const QString &name : s.order())
     {
         const auto *st = s.lastStep(name);
         QString mark = QStringLiteral("·");
@@ -142,6 +142,9 @@ SessionCard::SessionCard(const Net::Session &s, QWidget *parent) : QFrame(parent
         break;
     case Diagnosis::Action::Choose:
         actionText = tr("Choose an event for %1").arg(s.gamecd);
+        break;
+    case Diagnosis::Action::FriendCode:
+        actionText = tr("Friend Codes");
         break;
     default:
         break;
