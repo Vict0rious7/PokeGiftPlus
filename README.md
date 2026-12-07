@@ -10,6 +10,7 @@ Nintendo's Wi-Fi servers are gone. PokeGiftPlus plays them on your computer, on 
 
 - **DNS**: your DS asks this computer where Nintendo's servers are, and is told "here".
 - **Connection test, login and gift download** (conntest, NAS, DLS1), including the DS's old encryption (SSLv3 with RC4), signed with **your own Wii's certificate**.
+- **GameSpy for Black, White, Black 2 and White 2**: the online check (UDP 27900) and the profile login (TCP 29900) these games do before Mystery Gift.
 - **You choose the event per game and language.** Platinum (French) gets the event you chose for Platinum (French), and nothing else; a game you chose nothing for gets nothing.
 - **You watch each step live**: DNS → connection test → login → find server → gift count → gift list → download, with ✓/✗. When something fails, the app says which step and what to check, and copies a one-line summary for a bug report.
 
@@ -33,13 +34,14 @@ The window has five steps down the left; each gets a ✓ when it's done, and the
 1. **Certificate**: drop your `WII_NWC_1_CERT.p12` (password: leave empty for the usual `alpine`), or `NWC.crt` + `NWC.key`. The app shows its subject and expiry date, and makes its own server certificate from it.
 2. **Events**: drop event files, a folder or a `.zip`. Each one is checked: title, generation, games, content (Pokémon by name and number, or item number), card number. Files the DS can't receive are refused with the reason (a `.pgt` has no wonder card, a file is the wrong size...).
 3. **Choose**: pick your game and its language, then one of the events that fit it (the others are greyed out with the reason). Tick "Same event for every language" to offer it to all of them.
-4. **Connect your DS**: the address to type as **Primary and Secondary DNS** on the DS, in big, with a Copy button and the DS's 3-digits-per-group form. The DNS, HTTP and HTTPS services with their state. The Wi-Fi the DS needs (2.4 GHz, open or WEP for DS-mode games; no internet needed), where the DNS goes in the Nintendo WFC settings, how to unlock Mystery Gift (Diamond, Pearl, Platinum) and the menu path in each game.
+4. **Connect your DS**: the address to type as **Primary and Secondary DNS** on the DS, in big, with a Copy button and the DS's 3-digits-per-group form. The DNS, HTTP, HTTPS and GameSpy services with their state. **Friend Codes (Gen 5)**: only for a Black/White/Black 2/White 2 save that has been online before (Nintendo, Wiimmfi…), type the Friend Code the game shows in its Pal Pad, or the game stops with error 60000. A save that never went online needs nothing. The Wi-Fi the DS needs (2.4 GHz, open or WEP for DS-mode games; no internet needed), where the DNS goes in the Nintendo WFC settings, how to unlock Mystery Gift (Diamond, Pearl, Platinum) and the menu path in each game.
 5. **Live**: one card per DS connection, with each step and a hint under the one that failed.
 
 **Settings**: theme (Automatic / Dark / Light), which network to use when the computer is on several, start the server when the app opens, open the data folder.
 
 ### Per system
 
+- Ports used: 53 (UDP + TCP), 80, 443, and for Gen 5 27900 (UDP) and 29900 (TCP).
 - **macOS**: no admin rights needed for ports 53/80/443. Allow incoming connections when macOS asks. Docker Desktop or Internet Sharing can hold port 53 or 80: the app says which port is taken.
 - **Windows**: allow PokeGiftPlus on private networks when the firewall asks. Port 53 is often held by Internet Connection Sharing (Mobile Hotspot), port 80 by IIS or another program using http.sys: the app says so.
 - **Linux**: ports below 1024 need a permission. The app shows the one command to run, with a Copy button: `sudo setcap 'cap_net_bind_service=+ep' <PokeGiftPlus>` for a built binary, or `sudo sysctl -w net.ipv4.ip_unprivileged_port_start=53` for the AppImage (until reboot). The servers bind to the chosen network's address only, so systemd-resolved on 127.0.0.53 is no problem.
@@ -55,9 +57,9 @@ PokeGiftPlus --headless --data ./data --ip 192.168.1.20 \
     --p12 WII_NWC_1_CERT.p12 --import events/ --arm CPUF=events/mew.pcd --arm IREF=<sha1>
 ```
 
-`--password` (default `alpine`), `--import` and `--arm CODE=<file or sha1>` can be repeated; `--dns-port`, `--http-port`, `--https-port` change the ports (53, 80, 443). Output lines start with `import`, `armed`, `service`, `ready`, `step` (time, DS address, game code, step, ok/fail, detail) and `session` (when a DS session ends, with its result). Ctrl+C stops it. On macOS the binary is `PokeGiftPlus.app/Contents/MacOS/PokeGiftPlus`.
+`--password` (default `alpine`), `--import`, `--arm CODE=<file or sha1>` and `--friend-code GAME=<12 digits>` (GAME = IRB, IRA, IRE, IRD or a full code) can be repeated; `--dns-port`, `--http-port`, `--https-port`, `--gs-avail-port`, `--gpcm-port` change the ports (53, 80, 443, 27900, 29900). Output lines start with `import`, `armed`, `friend-code`, `service`, `ready`, `step` (time, DS address, game code, step, ok/fail, detail; steps are dns, conntest, gs-avail, login, gs-login, svcloc, profile, count, list, download) and `session` (when a DS session ends, with its result). Ctrl+C stops it. On macOS the binary is `PokeGiftPlus.app/Contents/MacOS/PokeGiftPlus`.
 
-`Tools/e2e_client.py` plays a DS against it over plain HTTP (DNS, conntest, NAS, DLS1 count → list → contents) and checks the bytes that come back.
+`Tools/e2e_client.py` plays a DS against it over plain HTTP (DNS, conntest, NAS, DLS1 count → list → contents; for Gen 5 also the GameSpy check and login, as the emulator harness saw the games do it) and checks the bytes that come back.
 
 ## Build on a Mac
 
@@ -77,22 +79,23 @@ To publish a release: set `VERSION` in `CMakeLists.txt`, push, then push a tag `
 
 - `Core/` (plain C++ where practical)
   - `Event/`: game codes, event file parsing (`.myg .pcd .wc4 .pgf .wc5 .wc5full/.bin`, `.zip`), Gen 4 / Gen 5 text, species names #1–649, `.pcd` → `.myg` and `.pgf` → 720-byte conversions, compatibility; `Library` keeps the files and choices in the data folder (Qt Core).
-  - `Wfc/`: the DS-facing protocol as pure functions: Nintendo's base64 forms, conntest, NAS `/ac` (login, SVCLOC) and `/pr`, DLS1 count / list / contents (one event per exact game code).
-  - `Net/`: DNS (UDP + TCP, with the DS's root query), HTTP/1.0 on 80, HTTPS on 443 through `Core/Tls`, DS sessions, bind errors in plain words, network interfaces (Qt Network).
+  - `Wfc/`: the DS-facing protocol as pure functions: Nintendo's base64 forms, conntest, NAS `/ac` (acctcreate, login with challenge, SVCLOC) and `/pr`, DLS1 count / list / contents (one event per exact game code, picked by `rhgamecd`), and `GameSpy` (online check, GPCM login, Friend Codes).
+  - `Net/`: DNS (UDP + TCP, with the DS's root query), HTTP/1.0 on 80, HTTPS on 443 through `Core/Tls`, GameSpy on 27900/29900, GameSpy profile ids (`profiles.json`), DS sessions, bind errors in plain words, network interfaces (Qt Network).
   - `Tls/`: SSLv3 RC4 server, PKCS#12 import, server certificate (plain C++, no Qt). Until it's in the tree, `Core/TlsStub/` stands in: same header, HTTPS refuses with a reason.
 - `Form/`: the window (Qt Widgets, Fusion, Automatic / Dark / Light like PokeFinderPlus).
-- `Test/`: Qt Test suite. `Test/Vectors/` holds language-neutral vectors from the Python reference server (synthetic events only), what the v1 server answered byte for byte (`v1_gen4.json`, `Tools/v1_golden.py`) and zips (`Tools/zip_vector.py`).
+- `Test/`: Qt Test suite. `Test/Vectors/` holds language-neutral vectors from the Python reference server (synthetic events only), what the v1 server answered byte for byte (`v1_gen4.json`, `Tools/v1_golden.py`) and zips (`Tools/zip_vector.py`). `Test/Fixtures/sessions/` holds 10 DS sessions recorded by the emulator harness (every game received its gift), replayed against the app; with `POKEGIFTPLUS_TEST_EVENTS=<folder of the events used>` the served files are compared byte for byte.
 - `Tools/`: icon (`make_icon.py`), the Gen 4 character table generator, the scripted DS client.
 
 ## Development aids
 
-`POKEGIFTPLUS_DATA=<dir>` uses another data folder; `POKEGIFTPLUS_PORTS=5353,8080,8443` other ports; `POKEGIFTPLUS_SCREENSHOT=<png>` saves the window and quits; `POKEGIFTPLUS_SCREENSHOTS=<folder>` saves every step in light and dark and quits (with `QT_QPA_PLATFORM=offscreen`, no screen needed); `POKEGIFTPLUS_DEMO_SESSIONS=1` adds sample DS sessions to the Live step.
+`POKEGIFTPLUS_DATA=<dir>` uses another data folder; `POKEGIFTPLUS_PORTS=5353,8080,8443[,27901,29901]` other ports; `POKEGIFTPLUS_SCREENSHOT=<png>` saves the window and quits; `POKEGIFTPLUS_SCREENSHOTS=<folder>` saves every step in light and dark and quits (with `QT_QPA_PLATFORM=offscreen`, no screen needed); `POKEGIFTPLUS_DEMO_SESSIONS=1` adds sample DS sessions to the Live step.
 
 ## Licence and credits
 
 GPL-3.0 (see `LICENSE`), like PokeFinderPlus.
 
-- Protocol: what the author's v1 Docker server did on real hardware (Gen 4, March 2026), and [AltWFC's dwc_network_server_emulator](https://github.com/barronwaffles/dwc_network_server_emulator) for DLS1 per generation.
+- Protocol: what the author's v1 Docker server did on real hardware (Gen 4, March 2026), what the emulator harness observed with all nine games (Gen 5 GameSpy login, `rhgamecd`, Gen 5 list lines), and [AltWFC's dwc_network_server_emulator](https://github.com/barronwaffles/dwc_network_server_emulator) for DLS1 and GameSpy.
+- Friend Code checksum: [Tockdom wiki](https://wiki.tockdom.com/wiki/Friend_Code).
 - File formats and the Gen 4 character table: [PKHeX](https://github.com/kwsch/PKHeX) (GPL-3.0); `.pcd` → `.myg` and `.pgf` → DLS1 file: [MysteryGiftConvert](https://github.com/AdmiralCurtiss/MysteryGiftConvert) (MIT).
 - Why a Wii certificate works for the DS: [nds-constraint](https://github.com/KaeruTeam/nds-constraint).
 - The inflate in `Core/Event/Zip.cpp` follows the structure of Mark Adler's `puff.c` (zlib licence).

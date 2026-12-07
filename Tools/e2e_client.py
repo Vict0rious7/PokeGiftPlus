@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Play a DS against a running PokeGiftPlus (headless or window) over plain HTTP: DNS (UDP and TCP, the root query),
-conntest, NAS login + SVCLOC, then DLS1 count -> list -> contents, and check what comes back.
+conntest, NAS login + SVCLOC, then DLS1 count -> list -> contents, and check what comes back. Gen 5 codes go the way
+the emulator harness saw it: GameSpy check (UDP 27900), NAS acctcreate + login (with challenge), GameSpy login (TCP
+29900, proof checked), SVCLOC, list (no count), contents.
 
   python3 -I Tools/e2e_client.py --ip 192.168.1.20 --dns-port 5353 --http-port 8080 \
-      --game IPGF=<file armed for it> --game IREF=<file armed for it> [--reference <NDS-mystery-gift>/server]
+      --game IPGF=<file armed for it> --game IREF=<file armed for it> [--reference <NDS-mystery-gift>/server] \
+      [--gs-avail-port 27900 --gpcm-port 29900] [--profile IREF=<expected profile id>]
 
 For a .myg/.pcd/.wc4 the served file must be the .myg byte for byte. For a .pgf/.wc5 it must be the 720-byte DLS1
 file: the reference's build_wc5full (when --reference is given), else the card with the date cleared + a valid CRC.
@@ -14,6 +17,7 @@ TLS is not involved: NAS and DLS1 go to the HTTP port, which answers them like v
 import argparse
 import base64
 import binascii
+import hashlib
 import socket
 import struct
 import sys
@@ -72,6 +76,26 @@ def dns_tcp(ip, port, q):
         return data
 
 
+def md5(s):
+    return hashlib.md5(s.encode("latin-1")).hexdigest()
+
+
+def gs_hash(nas_challenge, token, first, second):
+    h = md5(nas_challenge)
+    return md5(h + " " * 0x30 + token + first + second + h)
+
+
+def gpcm_read(s):
+    out = b""
+    while not out.endswith(b"\\final\\"):
+        chunk = s.recv(4096)
+        if not chunk:
+            break
+        out += chunk
+    parts = out.decode("latin-1")[:-len("\\final\\")].split("\\")[1:]
+    return dict(zip(parts[0::2], parts[1::2]))
+
+
 def expected_payload(path, code, reference):
     data = open(path, "rb").read()
     ext = path.lower().rsplit(".", 1)[-1]
@@ -97,6 +121,9 @@ def main():
     ap.add_argument("--http-port", type=int, default=80)
     ap.add_argument("--game", action="append", default=[], help="CODE=file armed for that code")
     ap.add_argument("--reference", help="path to NDS-mystery-gift/server (Python reference) for Gen 5 payloads")
+    ap.add_argument("--gs-avail-port", type=int, default=27900)
+    ap.add_argument("--gpcm-port", type=int, default=29900)
+    ap.add_argument("--profile", action="append", default=[], help="CODE=profile id the GameSpy login must return")
     a = ap.parse_args()
     ip_bytes = socket.inet_aton(a.ip)
 
@@ -121,14 +148,39 @@ def main():
         letter = {"D": "G"}.get(code[3], code[3] if code[3] != "O" else "E")
         ident = [("gamecd", "IRAO"), ("rhgamecd", code), ("attr1", f"MYSTERY_{letter}")] if gen5 else [("gamecd", code)]
         print(f"--- {code} ({path.rsplit('/', 1)[-1]})")
-        head, body = http(a.ip, a.http_port, "POST", "/ac", [("action", "login"), ("gamecd", code)])
+        userid, gsbrcd = "6295690606888", "IRAJ2a5qhqt"
+        if gen5:
+            s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            s.settimeout(3)
+            s.sendto(b"\x09\0\0\0\0syachi2ds\0", (a.ip, a.gs_avail_port))
+            check(s.recvfrom(64)[0] == b"\xfe\xfd\x09\0\0\0\0", "GameSpy check (UDP) -> available")
+            head, body = http(a.ip, a.http_port, "POST", "/ac", [("action", "acctcreate"), ("userid", userid), ("gamecd", code)])
+            fields = dict(kv.split("=", 1) for kv in body.decode().split("&"))
+            check(un_nb64(fields["returncd"]) == "002" and un_nb64(fields["userid"]) == userid, "NAS acctcreate -> returncd 002 + same userid")
+        head, body = http(a.ip, a.http_port, "POST", "/ac", [("action", "login"), ("gsbrcd", gsbrcd), ("userid", userid), ("gamecd", code)])
         fields = dict(kv.split("=", 1) for kv in body.decode().split("&"))
-        check(un_nb64(fields["returncd"]) == "001" and un_nb64(fields["locator"]) == "dls1.nintendowifi.net", "NAS login -> returncd 001")
+        check(un_nb64(fields["returncd"]) == "001" and un_nb64(fields["locator"]) == "dls1.nintendowifi.net"
+              and len(un_nb64(fields.get("challenge", ""))) == 8, "NAS login -> returncd 001 with a challenge")
+        if gen5:
+            token, nas_chal = un_nb64(fields["token"]), un_nb64(fields["challenge"])
+            with socket.create_connection((a.ip, a.gpcm_port), timeout=5) as g:
+                lc1 = gpcm_read(g)
+                client = "c" * 32
+                g.sendall(("\\login\\\\challenge\\" + client + "\\authtoken\\" + token + "\\partnerid\\11\\response\\"
+                           + gs_hash(nas_chal, token, client, lc1["challenge"]) + "\\gamename\\syachi2ds\\id\\1\\final\\").encode())
+                lc2 = gpcm_read(g)
+                check(lc2.get("lc") == "2" and lc2.get("proof") == gs_hash(nas_chal, token, lc1["challenge"], client),
+                      f"GameSpy login (TCP) -> proof ok, profile {lc2.get('profileid')}")
+                want = dict(p.split("=", 1) for p in a.profile).get(code)
+                if want:
+                    check(lc2.get("profileid") == want, f"GameSpy profile id = {want} (as expected)")
+                g.sendall(b"\\logout\\\\final\\")
         head, body = http(a.ip, a.http_port, "POST", "/ac", [("action", "SVCLOC"), ("svc", "9000"), ("gamecd", code)])
         fields = dict(kv.split("=", 1) for kv in body.decode().split("&"))
         check(un_nb64(fields["returncd"]) == "007" and un_nb64(fields["svchost"]) == "dls1.nintendowifi.net", "NAS SVCLOC -> returncd 007")
-        head, body = http(a.ip, a.http_port, "POST", "/download", [("action", "count")] + ident)
-        check(body == b"1", f"DLS1 count -> {body!r}")
+        if not gen5:  # Gen 5 never asks count (observed)
+            head, body = http(a.ip, a.http_port, "POST", "/download", [("action", "count")] + ident)
+            check(body == b"1", f"DLS1 count -> {body!r}")
         head, body = http(a.ip, a.http_port, "POST", "/download", [("action", "list")] + ident)
         line = body.decode()
         name = line.split("\t")[0]

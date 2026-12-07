@@ -57,7 +57,7 @@ SessionCard::SessionCard(const Net::Session &s, QWidget *parent) : QFrame(parent
 
     // Timeline
     auto *line = new QHBoxLayout;
-    line->setSpacing(4);
+    line->setSpacing(2);
     bool pendingShown = false;
     for (const QString &name : s.order())
     {
@@ -91,7 +91,7 @@ SessionCard::SessionCard(const Net::Session &s, QWidget *parent) : QFrame(parent
             background = QStringLiteral("palette(alternate-base)");
         }
         auto *step = new QLabel(QStringLiteral("<span style=\"color:%1; font-weight:bold\">%2</span> %3").arg(color, mark, stepLabel(name)));
-        step->setStyleSheet(QStringLiteral("QLabel { border: %1; border-radius: 6px; padding: 3px 6px; background: %2; }").arg(border, background));
+        step->setStyleSheet(QStringLiteral("QLabel { border: %1; border-radius: 6px; padding: 3px 4px; background: %2; }").arg(border, background));
         if (st)
             step->setToolTip(st->detail);
         line->addWidget(step);

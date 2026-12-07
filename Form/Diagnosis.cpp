@@ -68,9 +68,9 @@ QString stepLabel(const QString &name)
     if (name == "svcloc")
         return tr("Find server");
     if (name == "gs-avail")
-        return tr("GameSpy check");
+        return tr("Online check"); // GameSpy availability, UDP 27900
     if (name == "gs-login")
-        return tr("GameSpy login");
+        return tr("Profile"); // GameSpy login, TCP 29900: the save's profile id is checked here
     if (name == "count")
         return tr("Gift count");
     if (name == "list")
@@ -111,7 +111,7 @@ Diagnosis diagnose(const Net::Session &s, const QDateTime &now)
     }
     if (result == Net::Session::Result::NoGift)
     {
-        d.highlight = "count";
+        d.highlight = s.order().contains("count") ? "count" : "list"; // Gen 5 never asks count
         if (Event::parseCode(s.gamecd.toStdString()))
         {
             d.hint = tr("Nothing is chosen for %1. Choose an event for %2 and try again.").arg(AppContext::codeName(s.gamecd), s.gamecd);

@@ -327,6 +327,14 @@ void MainWindow::saveScreenshots(const QString &folder)
             refresh(); // colours computed from the palette
             QApplication::processEvents();
             grab().save(QDir(folder).filePath(QStringLiteral("%1-%2.png").arg(files[i], theme)));
+            if (i == Connect)
+            {
+                connect_->showFriendCodes();
+                QApplication::processEvents();
+                grab().save(QDir(folder).filePath(QStringLiteral("4b-friend-codes-%1.png").arg(theme)));
+                if (auto *toggle = connect_->findChild<QPushButton *>(QStringLiteral("friendCodesToggle")))
+                    toggle->setChecked(false);
+            }
         }
         SettingsDialog dialog(app_, this);
         dialog.adjustSize();

@@ -66,11 +66,27 @@ void FormTest::diagnosis()
     QVERIFY(!d.expectedButMissing);
 
     // Nothing chosen for a known code.
-    auto noGift = session({ { "conntest", true, -1 }, { "login", true, -1 }, { "count", true, 0 } }, "IRBF");
+    auto noGift = session({ { "conntest", true, -1 }, { "login", true, -1 }, { "count", true, 0 } }, "CPUF");
     d = diagnose(noGift, now);
     QCOMPARE(d.highlight, QStringLiteral("count"));
-    QVERIFY(d.hint.contains("Nothing is chosen for Black (French)"));
+    QVERIFY(d.hint.contains("Nothing is chosen for Platinum (French)"));
     QCOMPARE(int(d.action), int(Diagnosis::Action::Choose));
+
+    // Gen 5 has no count: an empty list is the "no gift".
+    d = diagnose(session({ { "gs-avail", true, -1 }, { "login", true, -1 }, { "gs-login", true, -1 }, { "list", false, 0 } }, "IREF"), now);
+    QCOMPARE(d.highlight, QStringLiteral("list"));
+    QCOMPARE(int(d.action), int(Diagnosis::Action::Choose));
+
+    // Gen 5 stopped right after the GameSpy login: the save's profile id differs (error 60000).
+    d = diagnose(session({ { "conntest", true, -1 }, { "gs-avail", true, -1 }, { "login", true, -1 }, { "gs-login", true, -1 } }, "IREF", true), now);
+    QCOMPARE(d.highlight, QStringLiteral("gs-login"));
+    QCOMPARE(int(d.action), int(Diagnosis::Action::FriendCode));
+    QVERIFY(d.hint.contains("60000"));
+
+    // Gen 5 stopped before the online check: GameSpy unreachable (61002).
+    d = diagnose(session({ { "dns", true, -1 }, { "conntest", true, -1 } }, "IRDF", true), now);
+    QCOMPARE(d.highlight, QStringLiteral("gs-avail"));
+    QVERIFY(d.hint.contains("61002"));
 
     // Unknown code.
     d = diagnose(session({ { "count", false, 0 } }, "ABCD"), now);

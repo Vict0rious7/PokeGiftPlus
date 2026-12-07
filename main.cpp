@@ -52,7 +52,15 @@ namespace
         add("192.168.1.32", -199, "conntest", true, {}, "GET /");
         add("192.168.1.32", -198, "login", true, "IRBF", "action=login");
         add("192.168.1.32", -197, "svcloc", true, "IRBF", "svc=9000");
-        add("192.168.1.32", -196, "count", true, "IRBF", "count=0: no event armed for IRBF", 0);
+        add("192.168.1.32", -199, "gs-avail", true, {}, "syachi2ds: available");
+        add("192.168.1.32", -198, "gs-login", true, "IRBF", "profile 501234567 (remembered)");
+        add("192.168.1.32", -196, "list", false, "IRBF", "no event armed for IRBF", 0);
+        add("192.168.1.33", -100, "dns", true, {}, "conntest.nintendowifi.net → this computer");
+        add("192.168.1.33", -99, "conntest", true, {}, "GET /");
+        add("192.168.1.33", -98, "gs-avail", true, {}, "syachi2ds: available");
+        add("192.168.1.33", -97, "login", true, "IREF", "action=login");
+        add("192.168.1.33", -96, "gs-login", true, "IREF", "profile 880804480 (new), Friend Code 2371-0400-5760");
+        t->tick(now.addSecs(-30));
         add("192.168.1.30", -20, "dns", true, {}, "conntest.nintendowifi.net → this computer");
         add("192.168.1.30", -19, "conntest", true, {}, "GET /");
         add("192.168.1.30", -18, "login", true, "IPGF", "action=login");
