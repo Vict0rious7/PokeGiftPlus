@@ -1,0 +1,262 @@
+name: CI
+
+# Build and test PokeGiftPlus on Windows, Ubuntu and macOS (adapted from PokeTimerPlus's workflow).
+# A tag vX.Y.Z (or vX.Y.Z-beta.1, published as a pre-release) also publishes a GitHub release with
+# PokeGiftPlus-windows.zip, PokeGiftPlus-macos.zip and PokeGiftPlus-linux-x86_64.AppImage.
+# The tag must match `project(... VERSION X.Y.Z)` in CMakeLists.txt.
+
+on:
+  push:
+    branches:
+      - "main"
+      - "feature/**"
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+      - "v[0-9]+.[0-9]+.[0-9]+-*"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Build (${{ matrix.platform-name }})
+    runs-on: ${{ matrix.os }}
+    env: ${{ matrix.env || fromJSON('{}') }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+            platform-name: Windows
+            cache-key: windows
+            qt-archives: qtbase
+
+          - os: ubuntu-22.04 # oldest glibc still supported: the AppImage then runs on more distributions
+            platform-name: Ubuntu
+            cache-key: ubuntu
+            qt-archives: icu qtbase
+            env: { CC: gcc-12, CXX: g++-12 }
+
+          - os: macos-15-intel # arm64 runners were often not acquired (capacity, 2026-11); the build is universal anyway
+            platform-name: macOS
+            cache-key: macos
+            qt-archives: qtbase
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Check the tag matches the CMake version
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          tag="${tag%%-*}"
+          version=$(sed -n 's/^project(PokeGiftPlus VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          echo "Tag $GITHUB_REF_NAME, CMakeLists.txt version $version"
+          if [ "$tag" != "$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match VERSION $version in CMakeLists.txt (the window title shows the CMake version)."
+            exit 1
+          fi
+
+      - name: Install Ninja (Windows)
+        if: matrix.platform-name == 'Windows'
+        run: choco install ninja -y
+
+      - name: Install Ninja and AppImage tools' needs (Ubuntu)
+        if: matrix.platform-name == 'Ubuntu'
+        run: |
+          sudo apt update
+          sudo apt install -y ninja-build gcc-12 g++-12 libgl1-mesa-dev libxkbcommon-dev libxkbcommon-x11-0 libxcb-cursor0 \
+            libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 file
+
+      - name: Install Ninja (macOS)
+        if: matrix.platform-name == 'macOS'
+        run: brew install ninja
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.10.1"
+          archives: ${{ matrix.qt-archives }}
+          cache: true
+
+      - name: Initialize ccache
+        uses: hendrikmuhs/ccache-action@v1
+        with:
+          key: ccache-${{ matrix.cache-key }}-${{ github.ref_name }}
+          restore-keys: |
+            ccache-${{ matrix.cache-key }}-main-
+            ccache-${{ matrix.cache-key }}-
+
+      - name: Configure Developer Command Prompt (Windows)
+        if: matrix.platform-name == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Configure CMake
+        shell: bash
+        run: |
+          cmake -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DTEST=ON \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            ${{ matrix.platform-name == 'macOS' && '-DCMAKE_OSX_ARCHITECTURES="x86_64;arm64"' || '' }}
+
+      - name: Build
+        run: cmake --build build
+
+      # The tests open sockets on 127.0.0.1 (high ports only) and draw the window offscreen.
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+        env:
+          QT_QPA_PLATFORM: offscreen
+
+      # The zip must run on a PC without Qt or Visual Studio: Qt DLLs and plugins from windeployqt,
+      # and the Visual C++ runtime DLLs copied next to the .exe (app-local, so no vc_redist install).
+      - name: Package (Windows)
+        if: matrix.platform-name == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory PokeGiftPlus | Out-Null
+          Move-Item build/PokeGiftPlus.exe PokeGiftPlus/
+          windeployqt --release --no-translations --no-opengl-sw --no-system-d3d-compiler PokeGiftPlus/PokeGiftPlus.exe
+          Remove-Item PokeGiftPlus/vc_redist*.exe -ErrorAction SilentlyContinue
+          $crt = Get-ChildItem "$env:VCToolsRedistDir\x64" -Directory -Filter 'Microsoft.VC*.CRT' | Select-Object -First 1
+          if (-not $crt) { Write-Error "Visual C++ runtime not found under $env:VCToolsRedistDir"; exit 1 }
+          Copy-Item "$($crt.FullName)\*.dll" PokeGiftPlus/
+          Copy-Item LICENSE PokeGiftPlus/LICENSE.txt
+          Get-ChildItem -Recurse PokeGiftPlus | Select-Object -ExpandProperty FullName
+          New-Item -ItemType Directory dist | Out-Null
+          Compress-Archive -Path PokeGiftPlus -DestinationPath dist/PokeGiftPlus-windows.zip
+
+      # Start the packaged .exe the way a player would: from the unzipped folder, with no Qt on PATH.
+      # It saves a screenshot after start-up and quits (POKEGIFTPLUS_SCREENSHOT); no screenshot = broken zip.
+      # High ports and a throw-away data folder: the runner's ports 53/80/443 are not ours.
+      - name: Smoke test the zip (Windows)
+        if: matrix.platform-name == 'Windows'
+        shell: pwsh
+        run: |
+          Expand-Archive dist/PokeGiftPlus-windows.zip -DestinationPath smoke
+          $env:PATH = "$env:SystemRoot\system32;$env:SystemRoot"
+          $env:POKEGIFTPLUS_SCREENSHOT = "$PWD\smoke-windows.png"
+          $env:POKEGIFTPLUS_DATA = "$PWD\smoke-data"
+          $env:POKEGIFTPLUS_PORTS = "15353,18080,18443"
+          $p = Start-Process -FilePath smoke/PokeGiftPlus/PokeGiftPlus.exe -PassThru
+          $null = $p.Handle  # keeps ExitCode readable after WaitForExit
+          if (-not $p.WaitForExit(60000)) { $p.Kill(); Write-Error "PokeGiftPlus did not quit within 60 s"; exit 1 }
+          if ($p.ExitCode -ne 0) { Write-Error "PokeGiftPlus exited with code $($p.ExitCode)"; exit 1 }
+          if (-not (Test-Path smoke-windows.png)) { Write-Error "No screenshot: the window did not come up"; exit 1 }
+          Write-Host "Packaged app started and saved its window."
+
+      - name: Upload smoke-test screenshot (Windows)
+        if: matrix.platform-name == 'Windows'
+        uses: actions/upload-artifact@v6
+        with:
+          name: smoke-windows
+          path: smoke-windows.png
+
+      # AppImage with linuxdeploy and its Qt plugin (Qt libraries and the xcb platform plugin inside).
+      - name: Package (Linux AppImage)
+        if: matrix.platform-name == 'Ubuntu'
+        run: |
+          wget -q https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+          wget -q https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage
+          chmod +x linuxdeploy*.AppImage
+          mkdir -p AppDir/usr/bin
+          cp build/PokeGiftPlus AppDir/usr/bin/
+          cat > pokegiftplus.desktop <<'DESKTOP'
+          [Desktop Entry]
+          Type=Application
+          Name=PokeGiftPlus
+          Comment=Send a chosen Gen 4 or Gen 5 Mystery Gift event to your own DS over Wi-Fi
+          Exec=PokeGiftPlus
+          Icon=pokegiftplus
+          Categories=Game;Utility;
+          Terminal=false
+          DESKTOP
+          sed -i 's/^ *//' pokegiftplus.desktop
+          cp Form/Images/Icon/pokegiftplus_256x256.png pokegiftplus.png
+          export APPIMAGE_EXTRACT_AND_RUN=1 QMAKE="$(command -v qmake6 || command -v qmake)"
+          export EXTRA_PLATFORM_PLUGINS="libqoffscreen.so" # xcb is deployed by default (runs under XWayland too)
+          export LDAI_OUTPUT=PokeGiftPlus-linux-x86_64.AppImage
+          ./linuxdeploy-x86_64.AppImage --appdir AppDir -d pokegiftplus.desktop -i pokegiftplus.png --plugin qt --output appimage
+          mkdir dist
+          mv PokeGiftPlus-linux-x86_64.AppImage dist/
+
+      # The AppImage the way a player starts it, headless on high ports: it must say "ready" and answer a conntest.
+      # Then the window, offscreen, must save its screenshot.
+      - name: Smoke test the AppImage (Linux)
+        if: matrix.platform-name == 'Ubuntu'
+        run: |
+          export APPIMAGE_EXTRACT_AND_RUN=1
+          ./dist/PokeGiftPlus-linux-x86_64.AppImage --headless --data smoke-data --ip 127.0.0.1 \
+            --dns-port 15353 --http-port 18080 --https-port 18443 > smoke.log 2>&1 &
+          pid=$!
+          for i in $(seq 30); do grep -q '^ready' smoke.log && break; sleep 1; done
+          cat smoke.log
+          grep -q '^ready' smoke.log
+          printf 'GET / HTTP/1.0\r\n\r\n' | timeout 5 bash -c 'exec 3<>/dev/tcp/127.0.0.1/18080; cat >&3; cat <&3' | tee conntest.txt
+          grep -q 'X-Organization: Nintendo' conntest.txt
+          kill -INT $pid; wait $pid || true
+          QT_QPA_PLATFORM=offscreen POKEGIFTPLUS_SCREENSHOT=$PWD/smoke-linux.png POKEGIFTPLUS_DATA=$PWD/smoke-data \
+            POKEGIFTPLUS_PORTS=15354,18081,18444 timeout 60 ./dist/PokeGiftPlus-linux-x86_64.AppImage
+          test -s smoke-linux.png
+
+      # Ad-hoc signature so Apple Silicon Macs accept the bundle after macdeployqt changed it.
+      # ditto keeps the bundle's symlinks, which a plain zip would break.
+      - name: Package (macOS)
+        if: matrix.platform-name == 'macOS'
+        run: |
+          mv build/PokeGiftPlus.app .
+          macdeployqt PokeGiftPlus.app
+          codesign --force --deep --sign - PokeGiftPlus.app
+          mkdir dist
+          ditto -c -k --sequesterRsrc --keepParent PokeGiftPlus.app dist/PokeGiftPlus-macos.zip
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: PokeGiftPlus-${{ matrix.platform-name }}
+          path: dist
+
+  # One job publishes the release once all builds passed (matrix jobs writing the same release can race).
+  release:
+    name: Publish release
+    needs: ci
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download builds
+        uses: actions/download-artifact@v7
+        with:
+          pattern: PokeGiftPlus-*
+          path: dist
+          merge-multiple: true
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v3
+        with:
+          name: ${{ github.ref_name }}
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/PokeGiftPlus-windows.zip
+            dist/PokeGiftPlus-macos.zip
+            dist/PokeGiftPlus-linux-x86_64.AppImage
+          body: |
+            ## Download
+
+            - **Windows (10 or 11, 64-bit):** `PokeGiftPlus-windows.zip` below. Unzip it anywhere (not inside the zip view) and run `PokeGiftPlus.exe` in the `PokeGiftPlus` folder. Windows may say "Windows protected your PC" because the app isn't signed: click **More info → Run anyway**. Allow it on private networks when the firewall asks.
+            - **macOS (Intel or Apple Silicon):** `PokeGiftPlus-macos.zip` below. Unzip, move `PokeGiftPlus.app` to Applications, then right-click it → **Open** the first time (the app isn't notarised). Allow incoming connections when macOS asks.
+            - **Linux (x86-64):** `PokeGiftPlus-linux-x86_64.AppImage` below. Make it executable (`chmod +x`) and run it. Ports below 1024 need one command, which the app shows with a Copy button.
+
+            You bring your own Wii certificate and event files: the app never ships or downloads them.
+            Bugs and questions: [issues](https://github.com/${{ github.repository }}/issues).
