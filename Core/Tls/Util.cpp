@@ -363,19 +363,24 @@ Bytes derInteger(const Bytes& bigEndianUnsigned)
     std::size_t i = 0;
     while (i + 1 < bigEndianUnsigned.size() && bigEndianUnsigned[i] == 0)
         ++i;
-    Bytes v(bigEndianUnsigned.begin() + static_cast<std::ptrdiff_t>(i), bigEndianUnsigned.end());
-    if (v.empty())
+    Bytes v;
+    v.reserve(bigEndianUnsigned.size() - i + 1);
+    if (i >= bigEndianUnsigned.size()) {
         v.push_back(0);
-    if (v[0] & 0x80)
-        v.insert(v.begin(), 0);
+    } else {
+        if (bigEndianUnsigned[i] & 0x80)
+            v.push_back(0);  // keep it positive
+        v.insert(v.end(), bigEndianUnsigned.begin() + static_cast<std::ptrdiff_t>(i), bigEndianUnsigned.end());
+    }
     return tlv(0x02, v);
 }
 
 Bytes derInteger(long v)
 {
-    Bytes b;
-    for (unsigned long u = static_cast<unsigned long>(v); u; u >>= 8)
-        b.insert(b.begin(), static_cast<std::uint8_t>(u & 0xFF));
+    Bytes b(sizeof(unsigned long));
+    unsigned long u = static_cast<unsigned long>(v);
+    for (std::size_t k = b.size(); k-- > 0; u >>= 8)
+        b[k] = static_cast<std::uint8_t>(u & 0xFF);
     return derInteger(b);
 }
 

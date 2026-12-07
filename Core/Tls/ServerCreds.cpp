@@ -13,6 +13,7 @@
 
 #include <chrono>
 #include <cstdio>
+#include <cstring>
 
 namespace Tls::detail {
 
@@ -193,8 +194,8 @@ std::optional<Bytes> buildCertificate(const CertSpec& spec, mbedtls_pk_context& 
         error = "cannot sign the certificate: " + mbedtlsText(ret);
         return std::nullopt;
     }
-    Bytes bitString{0x00};
-    bitString.insert(bitString.end(), sig, sig + sigLen);
+    Bytes bitString(sigLen + 1, 0x00);  // leading 0: no unused bits
+    std::memcpy(bitString.data() + 1, sig, sigLen);
     return tlv(0x30, cat({tbs, sha1WithRsaAlgId(), tlv(0x03, bitString)}));
 }
 
