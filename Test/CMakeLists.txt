@@ -14,6 +14,10 @@ qt_add_executable(PokeGiftPlusTest
     NetTest.hpp
     FormTest.cpp
     FormTest.hpp
+    GameSpyTest.cpp
+    GameSpyTest.hpp
+    ReplayTest.cpp
+    ReplayTest.hpp
 )
 
 # Test/Vectors: language-neutral vectors from the Python reference (NDS-mystery-gift tests/vectors, synthetic events

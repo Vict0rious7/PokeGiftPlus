@@ -3,9 +3,11 @@
  */
 
 #include "FormTest.hpp"
+#include "GameSpyTest.hpp"
 #include "LibraryTest.hpp"
 #include "NetTest.hpp"
 #include "ProtocolTest.hpp"
+#include "ReplayTest.hpp"
 #include <QApplication>
 #include <QTest>
 
@@ -24,6 +26,14 @@ int main(int argc, char *argv[])
     }
     {
         NetTest test;
+        status |= QTest::qExec(&test, argc, argv);
+    }
+    {
+        ReplayTest test;
+        status |= QTest::qExec(&test, argc, argv);
+    }
+    {
+        GameSpyTest test;
         status |= QTest::qExec(&test, argc, argv);
     }
     {
