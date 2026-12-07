@@ -36,10 +36,9 @@ CertificatePage::CertificatePage(AppContext *app, QWidget *parent) : QWidget(par
 
     if (!Net::Certificates::tlsAvailable())
     {
-        auto *warn = Ui::paragraph(tr("<b>This build has no TLS support</b> (Core/Tls is missing): certificates can't be "
-                                      "installed and the DS can't log in. Everything else works for testing."));
-        warn->setStyleSheet(QStringLiteral("color: %1;").arg(Ui::warnColor().name()));
-        layout->addWidget(warn);
+        noTls_ = Ui::paragraph(tr("<b>This build has no TLS support</b> (Core/Tls is missing): certificates can't be "
+                                  "installed and the DS can't log in. Everything else works for testing."));
+        layout->addWidget(noTls_);
     }
     layout->addWidget(Ui::line());
 
@@ -116,7 +115,6 @@ CertificatePage::CertificatePage(AppContext *app, QWidget *parent) : QWidget(par
     layout->addWidget(state_);
 
     error_ = Ui::paragraph({});
-    error_->setStyleSheet(QStringLiteral("color: %1;").arg(Ui::failColor().name()));
     error_->hide();
     layout->addWidget(error_);
     layout->addStretch();
@@ -125,6 +123,9 @@ CertificatePage::CertificatePage(AppContext *app, QWidget *parent) : QWidget(par
 
 void CertificatePage::refresh()
 {
+    error_->setStyleSheet(QStringLiteral("color: %1;").arg(Ui::failColor().name()));
+    if (noTls_)
+        noTls_->setStyleSheet(QStringLiteral("color: %1;").arg(Ui::warnColor().name()));
     auto &c = app_->certificates;
     state_->setCurrentIndex(c.hasWiiCert() ? 1 : 0);
     if (c.hasWiiCert())

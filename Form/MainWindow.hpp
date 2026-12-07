@@ -42,6 +42,7 @@ public:
     void saveScreenshots(const QString &folder);
 
 protected:
+    void changeEvent(QEvent *event) override;
     void dragEnterEvent(QDragEnterEvent *event) override;
     void dropEvent(QDropEvent *event) override;
 
@@ -64,6 +65,7 @@ private:
     LivePage *live_;
     QTimer *refreshTimer_;
     int bannerTarget_ = -1;
+    bool restyling_ = false;
 };
 
 #endif

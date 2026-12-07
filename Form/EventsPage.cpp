@@ -88,9 +88,15 @@ EventsPage::EventsPage(AppContext *app, QWidget *parent) : QWidget(parent), app_
     list_->setAlternatingRowColors(true);
     list_->setSelectionMode(QAbstractItemView::ExtendedSelection);
     list_->setHeaderLabels({ tr("Title"), tr("Gen"), tr("Games"), tr("Content"), tr("Card"), tr("File"), tr("Added") });
+    list_->header()->setSectionResizeMode(QHeaderView::Interactive);
+    list_->header()->setStretchLastSection(false);
     list_->header()->setSectionResizeMode(0, QHeaderView::Stretch);
-    for (int c = 1; c < 7; c++)
+    for (int c : { 1, 4, 6 })
         list_->header()->setSectionResizeMode(c, QHeaderView::ResizeToContents);
+    list_->setColumnWidth(2, 190);
+    list_->setColumnWidth(3, 170);
+    list_->setColumnWidth(5, 130);
+    list_->header()->setMinimumSectionSize(40);
     list_->setSortingEnabled(true);
     lp->addWidget(list_);
     noMatch_ = Ui::paragraph(tr("No event matches this filter."));

@@ -29,6 +29,10 @@ namespace Ui
     // Auto / dark / light on the Fusion style, like PokeFinderPlus. Falls back to an explicit dark palette where the
     // platform can't switch (offscreen, some Linux desktops).
     void applyTheme(const QString &theme);
+    // After a theme change: stylesheets using palette(...) and rich-text labels (links) are resolved again.
+    void refreshStyles(QWidget *root);
+    // Links readable on the current background (some dark palettes keep a dark blue).
+    void fixLinkColors();
     bool isDark();
     // Colours that read well in both themes.
     QColor okColor();

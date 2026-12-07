@@ -76,6 +76,32 @@ namespace Ui
             QApplication::setPalette(QApplication::style()->standardPalette());
             forcedDark = false;
         }
+        fixLinkColors();
+    }
+
+    void fixLinkColors()
+    {
+        QPalette p = QApplication::palette();
+        const bool dark = isDark();
+        const QColor link = dark ? QColor(0x6C, 0xB8, 0xFF) : QColor(0x0B, 0x57, 0xD0);
+        const QColor visited = dark ? QColor(0xC0, 0x9C, 0xF4) : QColor(0x6A, 0x3D, 0xB8);
+        if (p.color(QPalette::Link) != link || p.color(QPalette::LinkVisited) != visited)
+        {
+            p.setColor(QPalette::Link, link);
+            p.setColor(QPalette::LinkVisited, visited);
+            QApplication::setPalette(p);
+        }
+    }
+
+    void refreshStyles(QWidget *root)
+    {
+        for (QWidget *w : root->findChildren<QWidget *>())
+        {
+            if (!w->styleSheet().isEmpty())
+                w->setStyleSheet(w->styleSheet());
+            if (auto *l = qobject_cast<QLabel *>(w); l && l->textFormat() != Qt::PlainText)
+                l->setText(l->text());
+        }
     }
 
     bool isDark()

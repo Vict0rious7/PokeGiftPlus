@@ -15,6 +15,7 @@
 #include <QApplication>
 #include <QDir>
 #include <QDragEnterEvent>
+#include <QEvent>
 #include <QFileInfo>
 #include <QHBoxLayout>
 #include <QListWidget>
@@ -177,7 +178,7 @@ void MainWindow::refresh()
     const QStringList names = { tr("Certificate"), tr("Events"), tr("Choose"), tr("Connect your DS"), tr("Live") };
     for (int i = 0; i < names.size(); i++)
     {
-        steps_->item(i)->setText(QStringLiteral("%1  %2. %3").arg(stepDone(i) ? QStringLiteral("✓") : QStringLiteral("   ")).arg(i + 1).arg(names[i]));
+        steps_->item(i)->setText(QStringLiteral("%1. %2%3").arg(i + 1).arg(names[i], stepDone(i) ? QStringLiteral("  ✓") : QString()));
     }
     certificate_->refresh();
     events_->refresh();
@@ -261,6 +262,19 @@ void MainWindow::refresh()
     }
 }
 
+void MainWindow::changeEvent(QEvent *event)
+{
+    QMainWindow::changeEvent(event);
+    if (event->type() == QEvent::PaletteChange && !restyling_)
+    {
+        restyling_ = true;
+        Ui::fixLinkColors(); // also when the system switches theme (Automatic)
+        Ui::refreshStyles(this);
+        refresh(); // colours computed from the palette (states, cards)
+        restyling_ = false;
+    }
+}
+
 void MainWindow::dragEnterEvent(QDragEnterEvent *event)
 {
     if (event->mimeData()->hasUrls())
@@ -299,6 +313,8 @@ void MainWindow::saveScreenshots(const QString &folder)
     for (const QString &theme : { QStringLiteral("light"), QStringLiteral("dark") })
     {
         Ui::applyTheme(theme);
+        QApplication::processEvents();
+        Ui::refreshStyles(this);
         refresh();
         for (int i = 0; i < files.size(); i++)
         {

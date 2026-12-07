@@ -31,6 +31,7 @@ private:
     QStackedWidget *state_;
     QLabel *installed_;
     QLabel *error_;
+    QLabel *noTls_ = nullptr;
     QLineEdit *password_;
     QLabel *chosen_;
     QPushButton *install_;
