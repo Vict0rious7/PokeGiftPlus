@@ -1,0 +1,1265 @@
+{
+ "scenarios": [
+  {
+   "name": "conntest",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {},
+   "request": {
+    "method": "GET",
+    "path": "/",
+    "body_hex": "",
+    "body_text": ""
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "text/html"
+     ],
+     [
+      "X-Organization",
+      "Nintendo"
+     ],
+     [
+      "Content-Length",
+      "2"
+     ]
+    ],
+    "body_hex": "6f6b",
+    "body_sha1": "7a85f4764bbd6daf1c3545efbbf0f279a6dc0beb",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a20746578742f68746d6c0d0a582d4f7267616e697a6174696f6e3a204e696e74656e646f0d0a436f6e74656e742d4c656e6774683a20320d0a0d0a6f6b"
+   },
+   "step": {
+    "name": "conntest",
+    "ok": true,
+    "gamecd": null,
+    "detail": "GET /"
+   }
+  },
+  {
+   "name": "nas login",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {},
+   "request": {
+    "method": "POST",
+    "path": "/ac",
+    "body_hex": "616374696f6e3d6247396e6157342a2667616d6563643d5131425652672a2a267573657269643d4d4441774d4441774d4441774d4441774d672a2a",
+    "body_text": "action=bG9naW4*&gamecd=Q1BVRg**&userid=MDAwMDAwMDAwMDAwMg**"
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "text/plain;charset=ISO-8859-1"
+     ],
+     [
+      "Content-Length",
+      "142"
+     ]
+    ],
+    "body_hex": "6c6f6361746f723d5a47787a4d533575615735305a57356b623364705a6d6b75626d56302672657472793d4d412a2a2672657475726e63643d4d44417826746f6b656e3d515546425155464251554642515546425155464251554642515546425155464251554642515546425155452a266461746574696d653d4d6a41794e6a45794d4463784f444d774d44412a",
+    "body_sha1": "e39e381e6ecea79c3c725cd71ddfa1bf5aea8fbe",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a20746578742f706c61696e3b636861727365743d49534f2d383835392d310d0a436f6e74656e742d4c656e6774683a203134320d0a0d0a6c6f6361746f723d5a47787a4d533575615735305a57356b623364705a6d6b75626d56302672657472793d4d412a2a2672657475726e63643d4d44417826746f6b656e3d515546425155464251554642515546425155464251554642515546425155464251554642515546425155452a266461746574696d653d4d6a41794e6a45794d4463784f444d774d44412a"
+   },
+   "step": {
+    "name": "login",
+    "ok": true,
+    "gamecd": "CPUF",
+    "detail": "action=login"
+   }
+  },
+  {
+   "name": "nas acctcreate",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {},
+   "request": {
+    "method": "POST",
+    "path": "/ac",
+    "body_hex": "616374696f6e3d59574e6a64474e795a5746305a512a2a2667616d6563643d5131425652672a2a",
+    "body_text": "action=YWNjdGNyZWF0ZQ**&gamecd=Q1BVRg**"
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "text/plain;charset=ISO-8859-1"
+     ],
+     [
+      "Content-Length",
+      "82"
+     ]
+    ],
+    "body_hex": "72657472793d4d412a2a2672657475726e63643d4d444179267573657269643d4d4441774d4441774d4441774d4441774d672a2a266461746574696d653d4d6a41794e6a45794d4463784f444d774d44412a",
+    "body_sha1": "07b5a368e6b2e34c2983cd3b23b96b5cc0fdac6a",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a20746578742f706c61696e3b636861727365743d49534f2d383835392d310d0a436f6e74656e742d4c656e6774683a2038320d0a0d0a72657472793d4d412a2a2672657475726e63643d4d444179267573657269643d4d4441774d4441774d4441774d4441774d672a2a266461746574696d653d4d6a41794e6a45794d4463784f444d774d44412a"
+   },
+   "step": {
+    "name": "login",
+    "ok": true,
+    "gamecd": "CPUF",
+    "detail": "acctcreate (new Wi-Fi profile)"
+   }
+  },
+  {
+   "name": "nas svcloc",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {},
+   "request": {
+    "method": "POST",
+    "path": "/ac",
+    "body_hex": "616374696f6e3d55315a4454453944267376633d4f5441774d412a2a2667616d6563643d5131425652672a2a",
+    "body_text": "action=U1ZDTE9D&svc=OTAwMA**&gamecd=Q1BVRg**"
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "text/plain;charset=ISO-8859-1"
+     ],
+     [
+      "Content-Length",
+      "158"
+     ]
+    ],
+    "body_hex": "72657472793d4d412a2a2672657475726e63643d4d44413326737461747573646174613d57512a2a26737663686f73743d5a47787a4d533575615735305a57356b623364705a6d6b75626d563026746f6b656e3d515546425155464251554642515546425155464251554642515546425155464251554642515546425155452a266461746574696d653d4d6a41794e6a45794d4463784f444d774d44412a",
+    "body_sha1": "1bbca3cabebc7707951166d9427cdfdc7144b025",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a20746578742f706c61696e3b636861727365743d49534f2d383835392d310d0a436f6e74656e742d4c656e6774683a203135380d0a0d0a72657472793d4d412a2a2672657475726e63643d4d44413326737461747573646174613d57512a2a26737663686f73743d5a47787a4d533575615735305a57356b623364705a6d6b75626d563026746f6b656e3d515546425155464251554642515546425155464251554642515546425155464251554642515546425155452a266461746574696d653d4d6a41794e6a45794d4463784f444d774d44412a"
+   },
+   "step": {
+    "name": "svcloc",
+    "ok": true,
+    "gamecd": "CPUF",
+    "detail": "svc=9000"
+   }
+  },
+  {
+   "name": "nas pr",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {},
+   "request": {
+    "method": "POST",
+    "path": "/pr",
+    "body_hex": "776f7264733d6447567a64412a2a2667616d6563643d5131425652672a2a",
+    "body_text": "words=dGVzdA**&gamecd=Q1BVRg**"
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "text/plain;charset=ISO-8859-1; charset=utf-8"
+     ],
+     [
+      "Content-Length",
+      "43"
+     ]
+    ],
+    "body_hex": "72657475726e63643d4d444178266461746574696d653d4d6a41794e6a45794d4463784f444d774d44412a",
+    "body_sha1": "d912ee9da0110d9f1e5a8c0f80caa6d2233d38cf",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a20746578742f706c61696e3b636861727365743d49534f2d383835392d313b20636861727365743d7574662d380d0a436f6e74656e742d4c656e6774683a2034330d0a0d0a72657475726e63643d4d444178266461746574696d653d4d6a41794e6a45794d4463784f444d774d44412a"
+   },
+   "step": {
+    "name": "profile",
+    "ok": true,
+    "gamecd": "CPUF",
+    "detail": "profanity check"
+   }
+  },
+  {
+   "name": "g4 count",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {
+    "CPUF": {
+     "ref": "g4_pcd_mew_all",
+     "id": "b0e7a0496abd"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "path": "/download",
+    "body_hex": "616374696f6e3d59323931626e512a2667616d6563643d5131425652672a2a",
+    "body_text": "action=Y291bnQ*&gamecd=Q1BVRg**"
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "text/plain; charset=utf-8"
+     ],
+     [
+      "Content-Length",
+      "1"
+     ]
+    ],
+    "body_hex": "31",
+    "body_sha1": "356a192b7913b04c54574d18c28d46e6395428ab",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a20746578742f706c61696e3b20636861727365743d7574662d380d0a436f6e74656e742d4c656e6774683a20310d0a0d0a31"
+   },
+   "step": {
+    "name": "count",
+    "ok": true,
+    "gamecd": "CPUF",
+    "detail": "count=1: offering b0e7a0496abd (Test Mew!) [gamecd=CPUF]"
+   }
+  },
+  {
+   "name": "g4 list",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {
+    "CPUF": {
+     "ref": "g4_pcd_mew_all",
+     "id": "b0e7a0496abd"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "path": "/download",
+    "body_hex": "616374696f6e3d62476c7a64412a2a2667616d6563643d5131425652672a2a",
+    "body_text": "action=bGlzdA**&gamecd=Q1BVRg**"
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "text/plain"
+     ],
+     [
+      "Content-Length",
+      "26"
+     ]
+    ],
+    "body_hex": "6230653761303439366162642e6d796709090909093933360d0a",
+    "body_sha1": "c89311f977689556cb9943541173512a9777fe94",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a20746578742f706c61696e0d0a436f6e74656e742d4c656e6774683a2032360d0a0d0a6230653761303439366162642e6d796709090909093933360d0a"
+   },
+   "step": {
+    "name": "list",
+    "ok": true,
+    "gamecd": "CPUF",
+    "detail": "offering b0e7a0496abd (Test Mew!) [gamecd=CPUF]"
+   }
+  },
+  {
+   "name": "g4 contents",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {
+    "CPUF": {
+     "ref": "g4_pcd_mew_all",
+     "id": "b0e7a0496abd"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "path": "/download",
+    "body_hex": "616374696f6e3d593239756447567564484d2a2667616d6563643d5131425652672a2a26636f6e74656e74733d596a426c4e3245774e446b3259574a6b4c6d31355a772a2a",
+    "body_text": "action=Y29udGVudHM*&gamecd=Q1BVRg**&contents=YjBlN2EwNDk2YWJkLm15Zw**"
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "application/x-dsdl"
+     ],
+     [
+      "Content-Length",
+      "936"
+     ]
+    ],
+    "body_hex": "3e01490157015801de01370149015b01ab01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff801d0000840300000100010000000000785634120000c8d4489b66a0c300fe871534cbdf2e1af989058ca03bbbd3ac964f3e4a2b782c8ada5e731590f27027bffd10330f1a9bd73e304f040837e594ce41c698aa1d982402184a71f29e887a4ecf268c8941f85d8e8592a2d731cd472d7268aac178558f1c3b81a2dd6c09c9f6873c8f1e69016cf5d20fc13cbf12b59c802e5b5eeec7cb4100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003e01490157015801de01370149015b01ab01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff801d0000840300003d015d01520158014c01490158014d014701de015801490157015801de014701450156014801ae01feff380153015801de014501de015601490145015001de0149015a01490152015801ae01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+    "body_sha1": "96a0085fe9f54c7045943b989b6c7ff43ab528a8",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a206170706c69636174696f6e2f782d6473646c0d0a436f6e74656e742d4c656e6774683a203933360d0a0d0a3e01490157015801de01370149015b01ab01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff801d0000840300000100010000000000785634120000c8d4489b66a0c300fe871534cbdf2e1af989058ca03bbbd3ac964f3e4a2b782c8ada5e731590f27027bffd10330f1a9bd73e304f040837e594ce41c698aa1d982402184a71f29e887a4ecf268c8941f85d8e8592a2d731cd472d7268aac178558f1c3b81a2dd6c09c9f6873c8f1e69016cf5d20fc13cbf12b59c802e5b5eeec7cb4100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003e01490157015801de01370149015b01ab01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff801d0000840300003d015d01520158014c01490158014d014701de015801490157015801de014701450156014801ae01feff380153015801de014501de015601490145015001de0149015a01490152015801ae01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+   },
+   "step": {
+    "name": "download",
+    "ok": true,
+    "gamecd": "CPUF",
+    "detail": "served b0e7a0496abd.myg (936 bytes)"
+   }
+  },
+  {
+   "name": "g4 contents from .myg file",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {
+    "CPUF": {
+     "ref": "g4_myg_from_pcd",
+     "id": "96a0085fe9f5"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "path": "/download",
+    "body_hex": "616374696f6e3d593239756447567564484d2a2667616d6563643d5131425652672a2a26636f6e74656e74733d4f545a684d4441344e575a6c4f5759314c6d31355a772a2a",
+    "body_text": "action=Y29udGVudHM*&gamecd=Q1BVRg**&contents=OTZhMDA4NWZlOWY1Lm15Zw**"
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "application/x-dsdl"
+     ],
+     [
+      "Content-Length",
+      "936"
+     ]
+    ],
+    "body_hex": "3e01490157015801de01370149015b01ab01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff801d0000840300000100010000000000785634120000c8d4489b66a0c300fe871534cbdf2e1af989058ca03bbbd3ac964f3e4a2b782c8ada5e731590f27027bffd10330f1a9bd73e304f040837e594ce41c698aa1d982402184a71f29e887a4ecf268c8941f85d8e8592a2d731cd472d7268aac178558f1c3b81a2dd6c09c9f6873c8f1e69016cf5d20fc13cbf12b59c802e5b5eeec7cb4100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003e01490157015801de01370149015b01ab01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff801d0000840300003d015d01520158014c01490158014d014701de015801490157015801de014701450156014801ae01feff380153015801de014501de015601490145015001de0149015a01490152015801ae01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+    "body_sha1": "96a0085fe9f54c7045943b989b6c7ff43ab528a8",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a206170706c69636174696f6e2f782d6473646c0d0a436f6e74656e742d4c656e6774683a203933360d0a0d0a3e01490157015801de01370149015b01ab01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff801d0000840300000100010000000000785634120000c8d4489b66a0c300fe871534cbdf2e1af989058ca03bbbd3ac964f3e4a2b782c8ada5e731590f27027bffd10330f1a9bd73e304f040837e594ce41c698aa1d982402184a71f29e887a4ecf268c8941f85d8e8592a2d731cd472d7268aac178558f1c3b81a2dd6c09c9f6873c8f1e69016cf5d20fc13cbf12b59c802e5b5eeec7cb4100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003e01490157015801de01370149015b01ab01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff801d0000840300003d015d01520158014c01490158014d014701de015801490157015801de014701450156014801ae01feff380153015801de014501de015601490145015001de0149015a01490152015801ae01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+   },
+   "step": {
+    "name": "download",
+    "ok": true,
+    "gamecd": "CPUF",
+    "detail": "served 96a0085fe9f5.myg (936 bytes)"
+   }
+  },
+  {
+   "name": "g4 contents wrong name",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {
+    "CPUF": {
+     "ref": "g4_pcd_mew_all",
+     "id": "b0e7a0496abd"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "path": "/download",
+    "body_hex": "616374696f6e3d593239756447567564484d2a2667616d6563643d5131425652672a2a26636f6e74656e74733d4e44526b6348417562586c6e",
+    "body_text": "action=Y29udGVudHM*&gamecd=Q1BVRg**&contents=NDRkcHAubXln"
+   },
+   "response": {
+    "status": 404,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "text/html; charset=utf-8"
+     ],
+     [
+      "Content-Length",
+      "0"
+     ]
+    ],
+    "body_hex": "",
+    "body_sha1": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "wire_hex": "485454502f312e3020343034204e4f5420464f554e440d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a20746578742f68746d6c3b20636861727365743d7574662d380d0a436f6e74656e742d4c656e6774683a20300d0a0d0a"
+   },
+   "step": {
+    "name": "download",
+    "ok": false,
+    "gamecd": "CPUF",
+    "detail": "asked for '44dpp.myg', but we listed 'b0e7a0496abd.myg'"
+   }
+  },
+  {
+   "name": "g4 contents path traversal",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {
+    "CPUF": {
+     "ref": "g4_pcd_mew_all",
+     "id": "b0e7a0496abd"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "path": "/download",
+    "body_hex": "616374696f6e3d593239756447567564484d2a2667616d6563643d5131425652672a2a26636f6e74656e74733d4c693476596a426c4e3245774e446b3259574a6b4c6d31355a772a2a",
+    "body_text": "action=Y29udGVudHM*&gamecd=Q1BVRg**&contents=Li4vYjBlN2EwNDk2YWJkLm15Zw**"
+   },
+   "response": {
+    "status": 404,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "text/html; charset=utf-8"
+     ],
+     [
+      "Content-Length",
+      "0"
+     ]
+    ],
+    "body_hex": "",
+    "body_sha1": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "wire_hex": "485454502f312e3020343034204e4f5420464f554e440d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a20746578742f68746d6c3b20636861727365743d7574662d380d0a436f6e74656e742d4c656e6774683a20300d0a0d0a"
+   },
+   "step": {
+    "name": "download",
+    "ok": false,
+    "gamecd": "CPUF",
+    "detail": "asked for '../b0e7a0496abd.myg', but we listed 'b0e7a0496abd.myg'"
+   }
+  },
+  {
+   "name": "g4 count nothing armed",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {},
+   "request": {
+    "method": "POST",
+    "path": "/download",
+    "body_hex": "616374696f6e3d59323931626e512a2667616d6563643d5131425652672a2a",
+    "body_text": "action=Y291bnQ*&gamecd=Q1BVRg**"
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "text/plain; charset=utf-8"
+     ],
+     [
+      "Content-Length",
+      "1"
+     ]
+    ],
+    "body_hex": "30",
+    "body_sha1": "b6589fc6ab0dc82cf12099d1c2d40ab994e8410c",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a20746578742f706c61696e3b20636861727365743d7574662d380d0a436f6e74656e742d4c656e6774683a20310d0a0d0a30"
+   },
+   "step": {
+    "name": "count",
+    "ok": true,
+    "gamecd": "CPUF",
+    "detail": "count=0: no event armed for CPUF [gamecd=CPUF]"
+   }
+  },
+  {
+   "name": "g4 list nothing armed",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {},
+   "request": {
+    "method": "POST",
+    "path": "/download",
+    "body_hex": "616374696f6e3d62476c7a64412a2a2667616d6563643d5131425652672a2a",
+    "body_text": "action=bGlzdA**&gamecd=Q1BVRg**"
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "text/plain"
+     ],
+     [
+      "Content-Length",
+      "2"
+     ]
+    ],
+    "body_hex": "0d0a",
+    "body_sha1": "ba8ab5a0280b953aa97435ff8946cbcbb2755a27",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a20746578742f706c61696e0d0a436f6e74656e742d4c656e6774683a20320d0a0d0a0d0a"
+   },
+   "step": {
+    "name": "list",
+    "ok": false,
+    "gamecd": "CPUF",
+    "detail": "no event armed for CPUF [gamecd=CPUF]"
+   }
+  },
+  {
+   "name": "g4 count armed for another code",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {
+    "CPUF": {
+     "ref": "g4_pcd_mew_all",
+     "id": "b0e7a0496abd"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "path": "/download",
+    "body_hex": "616374696f6e3d59323931626e512a2667616d6563643d5131425652512a2a",
+    "body_text": "action=Y291bnQ*&gamecd=Q1BVRQ**"
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "text/plain; charset=utf-8"
+     ],
+     [
+      "Content-Length",
+      "1"
+     ]
+    ],
+    "body_hex": "30",
+    "body_sha1": "b6589fc6ab0dc82cf12099d1c2d40ab994e8410c",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a20746578742f706c61696e3b20636861727365743d7574662d380d0a436f6e74656e742d4c656e6774683a20310d0a0d0a30"
+   },
+   "step": {
+    "name": "count",
+    "ok": true,
+    "gamecd": "CPUE",
+    "detail": "count=0: no event armed for CPUE [gamecd=CPUE]"
+   }
+  },
+  {
+   "name": "g4 count incompatible game",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {
+    "CPUF": {
+     "ref": "g4_wc4_dp_only",
+     "id": "5f0daacb6758"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "path": "/download",
+    "body_hex": "616374696f6e3d59323931626e512a2667616d6563643d5131425652672a2a",
+    "body_text": "action=Y291bnQ*&gamecd=Q1BVRg**"
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "text/plain; charset=utf-8"
+     ],
+     [
+      "Content-Length",
+      "1"
+     ]
+    ],
+    "body_hex": "30",
+    "body_sha1": "b6589fc6ab0dc82cf12099d1c2d40ab994e8410c",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a20746578742f706c61696e3b20636861727365743d7574662d380d0a436f6e74656e742d4c656e6774683a20310d0a0d0a30"
+   },
+   "step": {
+    "name": "count",
+    "ok": true,
+    "gamecd": "CPUF",
+    "detail": "count=0: armed event 5f0daacb6758 does not fit CPUF: the card can only be received by Diamond, Pearl, not Platinum [gamecd=CPUF]"
+   }
+  },
+  {
+   "name": "g5 count",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {
+    "IRBF": {
+     "ref": "g5_pgf_victini",
+     "id": "cfbe53dc6cd8"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "path": "/download",
+    "body_hex": "616374696f6e3d59323931626e512a2667616d6563643d53564a4254772a2a26726867616d6563643d53564a4352672a2a2661747472313d54566c545645565357563947",
+    "body_text": "action=Y291bnQ*&gamecd=SVJBTw**&rhgamecd=SVJCRg**&attr1=TVlTVEVSWV9G"
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "text/plain; charset=utf-8"
+     ],
+     [
+      "Content-Length",
+      "1"
+     ]
+    ],
+    "body_hex": "31",
+    "body_sha1": "356a192b7913b04c54574d18c28d46e6395428ab",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a20746578742f706c61696e3b20636861727365743d7574662d380d0a436f6e74656e742d4c656e6774683a20310d0a0d0a31"
+   },
+   "step": {
+    "name": "count",
+    "ok": true,
+    "gamecd": "IRBF",
+    "detail": "count=1: offering cfbe53dc6cd8 (Test Victini!) [gamecd=IRAO rhgamecd=IRBF attr1=MYSTERY_F]"
+   }
+  },
+  {
+   "name": "g5 list",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {
+    "IRBF": {
+     "ref": "g5_pgf_victini",
+     "id": "cfbe53dc6cd8"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "path": "/download",
+    "body_hex": "616374696f6e3d62476c7a64412a2a2667616d6563643d53564a4254772a2a26726867616d6563643d53564a4352672a2a2661747472313d54566c545645565357563947",
+    "body_text": "action=bGlzdA**&gamecd=SVJBTw**&rhgamecd=SVJCRg**&attr1=TVlTVEVSWV9G"
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "text/plain"
+     ],
+     [
+      "Content-Length",
+      "41"
+     ]
+    ],
+    "body_hex": "6366626535336463366364382e62696e09094d5953544552595f460946303030303009093732300d0a",
+    "body_sha1": "f45f9b18238c9754c1eda2a554d91155d45421e8",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a20746578742f706c61696e0d0a436f6e74656e742d4c656e6774683a2034310d0a0d0a6366626535336463366364382e62696e09094d5953544552595f460946303030303009093732300d0a"
+   },
+   "step": {
+    "name": "list",
+    "ok": true,
+    "gamecd": "IRBF",
+    "detail": "offering cfbe53dc6cd8 (Test Victini!) [gamecd=IRAO rhgamecd=IRBF attr1=MYSTERY_F]"
+   }
+  },
+  {
+   "name": "g5 contents",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {
+    "IRBF": {
+     "ref": "g5_pgf_victini",
+     "id": "cfbe53dc6cd8"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "path": "/download",
+    "body_hex": "616374696f6e3d593239756447567564484d2a26636f6e74656e74733d59325a695a54557a5a474d32593251344c6d4a7062672a2a2667616d6563643d53564a4254772a2a26726867616d6563643d53564a4352672a2a2661747472313d54566c545645565357563947",
+    "body_text": "action=Y29udGVudHM*&contents=Y2ZiZTUzZGM2Y2Q4LmJpbg**&gamecd=SVJBTw**&rhgamecd=SVJCRg**&attr1=TVlTVEVSWV9G"
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "application/x-dsdl"
+     ],
+     [
+      "Content-Length",
+      "720"
+     ]
+    ],
+    "body_hex": "0000000000000000000000000000000000000000000000000000ee01000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000054006500730074002000560069006300740069006e0069002100ffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006c0700010000000000000000000000000000000000000000000000000000f0004e006f0020006400650073006300720069007000740069006f006e00200061007600610069006c00610062006c0065002e00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff000300006ed9",
+    "body_sha1": "ebf591681b2bb109d575b39619ea2c2e6c6c620e",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a206170706c69636174696f6e2f782d6473646c0d0a436f6e74656e742d4c656e6774683a203732300d0a0d0a0000000000000000000000000000000000000000000000000000ee01000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000054006500730074002000560069006300740069006e0069002100ffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006c0700010000000000000000000000000000000000000000000000000000f0004e006f0020006400650073006300720069007000740069006f006e00200061007600610069006c00610062006c0065002e00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff000300006ed9"
+   },
+   "step": {
+    "name": "download",
+    "ok": true,
+    "gamecd": "IRBF",
+    "detail": "served cfbe53dc6cd8.bin (720 bytes)"
+   }
+  },
+  {
+   "name": "g5 count gamecd only",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {
+    "IRBF": {
+     "ref": "g5_pgf_victini",
+     "id": "cfbe53dc6cd8"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "path": "/download",
+    "body_hex": "616374696f6e3d59323931626e512a2667616d6563643d53564a4352672a2a",
+    "body_text": "action=Y291bnQ*&gamecd=SVJCRg**"
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "text/plain; charset=utf-8"
+     ],
+     [
+      "Content-Length",
+      "1"
+     ]
+    ],
+    "body_hex": "31",
+    "body_sha1": "356a192b7913b04c54574d18c28d46e6395428ab",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a20746578742f706c61696e3b20636861727365743d7574662d380d0a436f6e74656e742d4c656e6774683a20310d0a0d0a31"
+   },
+   "step": {
+    "name": "count",
+    "ok": true,
+    "gamecd": "IRBF",
+    "detail": "count=1: offering cfbe53dc6cd8 (Test Victini!) [gamecd=IRBF]"
+   }
+  },
+  {
+   "name": "g5 list german (attr1 G)",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {
+    "IRBD": {
+     "ref": "g5_pgf_victini",
+     "id": "cfbe53dc6cd8"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "path": "/download",
+    "body_hex": "616374696f6e3d62476c7a64412a2a2667616d6563643d53564a4254772a2a26726867616d6563643d53564a4352412a2a2661747472313d54566c545645565357563948",
+    "body_text": "action=bGlzdA**&gamecd=SVJBTw**&rhgamecd=SVJCRA**&attr1=TVlTVEVSWV9H"
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "text/plain"
+     ],
+     [
+      "Content-Length",
+      "41"
+     ]
+    ],
+    "body_hex": "6366626535336463366364382e62696e09094d5953544552595f470946303030303009093732300d0a",
+    "body_sha1": "c38de9e4ff8eadf2b56141193fd777e63d6cb65f",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a20746578742f706c61696e0d0a436f6e74656e742d4c656e6774683a2034310d0a0d0a6366626535336463366364382e62696e09094d5953544552595f470946303030303009093732300d0a"
+   },
+   "step": {
+    "name": "list",
+    "ok": true,
+    "gamecd": "IRBD",
+    "detail": "offering cfbe53dc6cd8 (Test Victini!) [gamecd=IRAO rhgamecd=IRBD attr1=MYSTERY_G]"
+   }
+  },
+  {
+   "name": "g5 list from wc5full",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {
+    "IRBF": {
+     "ref": "g5_wc5full_bw_fr",
+     "id": "b05e9f2d0133"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "path": "/download",
+    "body_hex": "616374696f6e3d62476c7a64412a2a2667616d6563643d53564a4254772a2a26726867616d6563643d53564a4352672a2a2661747472313d54566c545645565357563947",
+    "body_text": "action=bGlzdA**&gamecd=SVJBTw**&rhgamecd=SVJCRg**&attr1=TVlTVEVSWV9G"
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "text/plain"
+     ],
+     [
+      "Content-Length",
+      "41"
+     ]
+    ],
+    "body_hex": "6230356539663264303133332e62696e09094d5953544552595f460933303030303009093732300d0a",
+    "body_sha1": "d2671fe7a5e5412f8da4f381ee190f30f96129f3",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a20746578742f706c61696e0d0a436f6e74656e742d4c656e6774683a2034310d0a0d0a6230356539663264303133332e62696e09094d5953544552595f460933303030303009093732300d0a"
+   },
+   "step": {
+    "name": "list",
+    "ok": true,
+    "gamecd": "IRBF",
+    "detail": "offering b05e9f2d0133 (Karrablast!) [gamecd=IRAO rhgamecd=IRBF attr1=MYSTERY_F]"
+   }
+  },
+  {
+   "name": "g5 contents from wc5full",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {
+    "IRBF": {
+     "ref": "g5_wc5full_bw_fr",
+     "id": "b05e9f2d0133"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "path": "/download",
+    "body_hex": "616374696f6e3d593239756447567564484d2a26636f6e74656e74733d596a41315a546c6d4d6d51774d544d7a4c6d4a7062672a2a2667616d6563643d53564a4254772a2a26726867616d6563643d53564a4352672a2a2661747472313d54566c545645565357563947",
+    "body_text": "action=Y29udGVudHM*&contents=YjA1ZTlmMmQwMTMzLmJpbg**&gamecd=SVJBTw**&rhgamecd=SVJCRg**&attr1=TVlTVEVSWV9G"
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "application/x-dsdl"
+     ],
+     [
+      "Content-Length",
+      "720"
+     ]
+    ],
+    "body_hex": "00000000000000000000000000000000000000000000000000004c0200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004b00610072007200610062006c006100730074002100ffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000100000000000000000000000000000000000000000000000000003000540065007800740065002e00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00030000d575",
+    "body_sha1": "b05e9f2d013369c79e2c1029e82f81161df4329d",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a206170706c69636174696f6e2f782d6473646c0d0a436f6e74656e742d4c656e6774683a203732300d0a0d0a00000000000000000000000000000000000000000000000000004c0200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004b00610072007200610062006c006100730074002100ffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000100000000000000000000000000000000000000000000000000003000540065007800740065002e00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00030000d575"
+   },
+   "step": {
+    "name": "download",
+    "ok": true,
+    "gamecd": "IRBF",
+    "detail": "served b05e9f2d0133.bin (720 bytes)"
+   }
+  },
+  {
+   "name": "g5 count c-gear request",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {
+    "IRBF": {
+     "ref": "g5_pgf_victini",
+     "id": "cfbe53dc6cd8"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "path": "/download",
+    "body_hex": "616374696f6e3d59323931626e512a2667616d6563643d53564a4254772a2a26726867616d6563643d53564a4352672a2a2661747472313d5130644651564a6652672a2a",
+    "body_text": "action=Y291bnQ*&gamecd=SVJBTw**&rhgamecd=SVJCRg**&attr1=Q0dFQVJfRg**"
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "text/plain; charset=utf-8"
+     ],
+     [
+      "Content-Length",
+      "1"
+     ]
+    ],
+    "body_hex": "30",
+    "body_sha1": "b6589fc6ab0dc82cf12099d1c2d40ab994e8410c",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a20746578742f706c61696e3b20636861727365743d7574662d380d0a436f6e74656e742d4c656e6774683a20310d0a0d0a30"
+   },
+   "step": {
+    "name": "count",
+    "ok": true,
+    "gamecd": "IRBF",
+    "detail": "count=0: not a Mystery Gift request (attr1=CGEAR_F): nothing offered [gamecd=IRAO rhgamecd=IRBF attr1=CGEAR_F]"
+   }
+  },
+  {
+   "name": "g5 count attr2 mismatch",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {
+    "IRBF": {
+     "ref": "g5_pgf_victini",
+     "id": "cfbe53dc6cd8"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "path": "/download",
+    "body_hex": "616374696f6e3d59323931626e512a2661747472323d4d7a41774d4441772667616d6563643d53564a4254772a2a26726867616d6563643d53564a4352672a2a2661747472313d54566c545645565357563947",
+    "body_text": "action=Y291bnQ*&attr2=MzAwMDAw&gamecd=SVJBTw**&rhgamecd=SVJCRg**&attr1=TVlTVEVSWV9G"
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "text/plain; charset=utf-8"
+     ],
+     [
+      "Content-Length",
+      "1"
+     ]
+    ],
+    "body_hex": "30",
+    "body_sha1": "b6589fc6ab0dc82cf12099d1c2d40ab994e8410c",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a20746578742f706c61696e3b20636861727365743d7574662d380d0a436f6e74656e742d4c656e6774683a20310d0a0d0a30"
+   },
+   "step": {
+    "name": "count",
+    "ok": true,
+    "gamecd": "IRBF",
+    "detail": "count=0: attr2=300000 does not match the listed 'F00000' [gamecd=IRAO rhgamecd=IRBF attr1=MYSTERY_F attr2=300000]"
+   }
+  },
+  {
+   "name": "g5 count incompatible (B2W2-only on Black)",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {
+    "IRBF": {
+     "ref": "g5_bin_b2w2_en",
+     "id": "7c348e8363a4"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "path": "/download",
+    "body_hex": "616374696f6e3d59323931626e512a2667616d6563643d53564a4254772a2a26726867616d6563643d53564a4352672a2a2661747472313d54566c545645565357563947",
+    "body_text": "action=Y291bnQ*&gamecd=SVJBTw**&rhgamecd=SVJCRg**&attr1=TVlTVEVSWV9G"
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "text/plain; charset=utf-8"
+     ],
+     [
+      "Content-Length",
+      "1"
+     ]
+    ],
+    "body_hex": "30",
+    "body_sha1": "b6589fc6ab0dc82cf12099d1c2d40ab994e8410c",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a20746578742f706c61696e3b20636861727365743d7574662d380d0a436f6e74656e742d4c656e6774683a20310d0a0d0a30"
+   },
+   "step": {
+    "name": "count",
+    "ok": true,
+    "gamecd": "IRBF",
+    "detail": "count=0: armed event 7c348e8363a4 does not fit IRBF: the card can only be received by Black 2, White 2, not Black [gamecd=IRAO rhgamecd=IRBF attr1=MYSTERY_F]"
+   }
+  },
+  {
+   "name": "g5 list nothing armed",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {},
+   "request": {
+    "method": "POST",
+    "path": "/download",
+    "body_hex": "616374696f6e3d62476c7a64412a2a2667616d6563643d53564a4254772a2a26726867616d6563643d53564a4352672a2a2661747472313d54566c545645565357563947",
+    "body_text": "action=bGlzdA**&gamecd=SVJBTw**&rhgamecd=SVJCRg**&attr1=TVlTVEVSWV9G"
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "text/plain"
+     ],
+     [
+      "Content-Length",
+      "2"
+     ]
+    ],
+    "body_hex": "0d0a",
+    "body_sha1": "ba8ab5a0280b953aa97435ff8946cbcbb2755a27",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a20746578742f706c61696e0d0a436f6e74656e742d4c656e6774683a20320d0a0d0a0d0a"
+   },
+   "step": {
+    "name": "list",
+    "ok": false,
+    "gamecd": "IRBF",
+    "detail": "no event armed for IRBF [gamecd=IRAO rhgamecd=IRBF attr1=MYSTERY_F]"
+   }
+  },
+  {
+   "name": "unknown code count",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {
+    "CPUF": {
+     "ref": "g4_pcd_mew_all",
+     "id": "b0e7a0496abd"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "path": "/download",
+    "body_hex": "616374696f6e3d59323931626e512a2667616d6563643d51554a4452412a2a",
+    "body_text": "action=Y291bnQ*&gamecd=QUJDRA**"
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "text/plain; charset=utf-8"
+     ],
+     [
+      "Content-Length",
+      "1"
+     ]
+    ],
+    "body_hex": "30",
+    "body_sha1": "b6589fc6ab0dc82cf12099d1c2d40ab994e8410c",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a20746578742f706c61696e3b20636861727365743d7574662d380d0a436f6e74656e742d4c656e6774683a20310d0a0d0a30"
+   },
+   "step": {
+    "name": "count",
+    "ok": false,
+    "gamecd": "ABCD",
+    "detail": "count=0: unknown game code ABCD: nothing offered [gamecd=ABCD]"
+   }
+  },
+  {
+   "name": "unknown code list",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {
+    "CPUF": {
+     "ref": "g4_pcd_mew_all",
+     "id": "b0e7a0496abd"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "path": "/download",
+    "body_hex": "616374696f6e3d62476c7a64412a2a2667616d6563643d51554a4452412a2a",
+    "body_text": "action=bGlzdA**&gamecd=QUJDRA**"
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "text/plain"
+     ],
+     [
+      "Content-Length",
+      "2"
+     ]
+    ],
+    "body_hex": "0d0a",
+    "body_sha1": "ba8ab5a0280b953aa97435ff8946cbcbb2755a27",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a20746578742f706c61696e0d0a436f6e74656e742d4c656e6774683a20320d0a0d0a0d0a"
+   },
+   "step": {
+    "name": "list",
+    "ok": false,
+    "gamecd": "ABCD",
+    "detail": "unknown game code ABCD: nothing offered [gamecd=ABCD]"
+   }
+  },
+  {
+   "name": "missing gamecd",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {
+    "CPUF": {
+     "ref": "g4_pcd_mew_all",
+     "id": "b0e7a0496abd"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "path": "/download",
+    "body_hex": "616374696f6e3d59323931626e512a",
+    "body_text": "action=Y291bnQ*"
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "text/plain; charset=utf-8"
+     ],
+     [
+      "Content-Length",
+      "1"
+     ]
+    ],
+    "body_hex": "30",
+    "body_sha1": "b6589fc6ab0dc82cf12099d1c2d40ab994e8410c",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a20746578742f706c61696e3b20636861727365743d7574662d380d0a436f6e74656e742d4c656e6774683a20310d0a0d0a30"
+   },
+   "step": {
+    "name": "count",
+    "ok": false,
+    "gamecd": null,
+    "detail": "count=0: unknown game code (none): nothing offered []"
+   }
+  },
+  {
+   "name": "unknown dls1 action",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {
+    "CPUF": {
+     "ref": "g4_pcd_mew_all",
+     "id": "b0e7a0496abd"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "path": "/download",
+    "body_hex": "616374696f6e3d63326c365a512a2a2667616d6563643d5131425652672a2a",
+    "body_text": "action=c2l6ZQ**&gamecd=Q1BVRg**"
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "text/html; charset=utf-8"
+     ],
+     [
+      "Content-Length",
+      "0"
+     ]
+    ],
+    "body_hex": "",
+    "body_sha1": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a20746578742f68746d6c3b20636861727365743d7574662d380d0a436f6e74656e742d4c656e6774683a20300d0a0d0a"
+   },
+   "step": {
+    "name": "unknown",
+    "ok": false,
+    "gamecd": "CPUF",
+    "detail": "unknown DLS1 action 'size'"
+   }
+  },
+  {
+   "name": "unknown path",
+   "now": "2026-12-07T18:30:00+00:00",
+   "armed": {},
+   "request": {
+    "method": "POST",
+    "path": "/whatever",
+    "body_hex": "",
+    "body_text": ""
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     [
+      "Date",
+      "Mon, 07 Dec 2026 18:30:00 GMT"
+     ],
+     [
+      "Content-Type",
+      "text/html; charset=utf-8"
+     ],
+     [
+      "Content-Length",
+      "0"
+     ]
+    ],
+    "body_hex": "",
+    "body_sha1": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a20746578742f68746d6c3b20636861727365743d7574662d380d0a436f6e74656e742d4c656e6774683a20300d0a0d0a"
+   },
+   "step": {
+    "name": "unknown",
+    "ok": false,
+    "gamecd": null,
+    "detail": "unexpected POST /whatever"
+   }
+  }
+ ]
+}

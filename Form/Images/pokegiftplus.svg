@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- PokeGiftPlus logo: a gift box whose ribbon forms the suite's orange +.
+       Same colours as PokeFinderPlus: orange #F15A24, navy #1B1464. Made by Tools/make_icon.py. -->
+  <ellipse cx="98.0" cy="53.0" rx="25.5" ry="26.5" fill="none" stroke="#1B1464" stroke-width="17"/>
+  <ellipse cx="158.0" cy="53.0" rx="25.5" ry="26.5" fill="none" stroke="#1B1464" stroke-width="17"/>
+  <rect x="40" y="118" width="176" height="118" rx="16" fill="#1B1464"/>
+  <rect x="26" y="80" width="204" height="44" rx="12" fill="#F15A24"/>
+  <rect x="113" y="80" width="30" height="44" rx="0" fill="#1B1464"/>
+  <rect x="113" y="118" width="30" height="118" rx="0" fill="#F15A24"/>
+  <rect x="40" y="162" width="176" height="30" rx="0" fill="#F15A24"/>
+  <rect x="110" y="66" width="36" height="26" rx="8" fill="#1B1464"/>
+</svg>
