@@ -6,6 +6,7 @@
 #ifndef UTIL_BYTES_HPP
 #define UTIL_BYTES_HPP
 
+#include <algorithm>
 #include <cstdint>
 #include <string>
 #include <vector>
