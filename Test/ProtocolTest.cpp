@@ -152,6 +152,15 @@ void ProtocolTest::g4Text()
     }
 }
 
+void ProtocolTest::g4LineBreaks()
+{
+    // "Lock Capsule" + 0xE000 + "Unofficial" (layout of a real HGSS card): 0xE000 is the games' line break.
+    Bytes b;
+    for (std::uint16_t v : { 0x136, 0x153, 0x147, 0xE000, 0x13F, 0xFFFE, 0x140, 0xFFFF, 0x141 })
+        Util::put16(b, v);
+    QCOMPARE(QString::fromStdString(Event::decodeG4(b)), QStringLiteral("Loc\nU\nV"));
+}
+
 void ProtocolTest::g4Charmap()
 {
     // The whole character table, glyph by glyph, against the reference's (with its gender-sign normalisation).

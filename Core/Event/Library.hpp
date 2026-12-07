@@ -31,9 +31,10 @@ namespace Event
         {
             return sha1.left(12);
         }
+        // On one line (card titles can hold line breaks).
         QString title() const
         {
-            return QString::fromStdString(parsed.title);
+            return QString::fromStdString(parsed.title).replace('\n', ' ').simplified();
         }
         QString fileName() const; // <sha1>.<ext>
     };

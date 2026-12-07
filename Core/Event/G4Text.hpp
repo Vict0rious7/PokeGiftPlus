@@ -10,7 +10,7 @@
 
 namespace Event
 {
-    // Gen 4 string: stops at 0xFFFF, 0xFFFE is a line break; maxChars < 0 = no limit. Trimmed like Python's strip().
+    // Gen 4 string: stops at 0xFFFF, 0xFFFE and 0xE000 are line breaks; maxChars < 0 = no limit. Trimmed like Python's strip().
     std::string decodeG4(const Bytes &data, int maxChars = -1);
     // Gen 5 string (UTF-16LE): stops at 0xFFFF or 0x0000, 0xFFFE is a line break. Trimmed.
     std::string decodeG5(const Bytes &data);

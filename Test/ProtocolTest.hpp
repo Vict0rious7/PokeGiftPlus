@@ -17,6 +17,7 @@ private slots:
     void nintendoBase64();
     void gameCodes();
     void g4Text();
+    void g4LineBreaks();
     void g4Charmap();
     void crypto();
     void formats();

@@ -65,7 +65,8 @@ namespace Event
             {
                 break;
             }
-            if (v == 0xFFFE)
+            // 0xFFFE, and 0xE000 (the games' own line break, seen in real cards such as HGSS "Lock Capsule"), are line breaks.
+            if (v == 0xFFFE || v == 0xE000)
             {
                 out += U'\n';
                 continue;
