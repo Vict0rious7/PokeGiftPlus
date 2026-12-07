@@ -13,7 +13,7 @@
    "text": "Faites un vœu!"
   },
   {
-   "hex": "36014d0152014901de01530152014901feff50014d0152014901de0158015b015301ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "hex": "36014d0152014901de0153015201490100e050014d0152014901de0158015b015301ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
    "text": "Line one\nline two"
   },
   {
@@ -27,6 +27,14 @@
   {
    "hex": "01040204ffff",
    "text": "가각"
+  },
+  {
+   "hex": "3601390100e04b014c01ffff",
+   "text": "LO\ngh"
+  },
+  {
+   "hex": "36013901feff4b014c01ffff",
+   "text": "LO\ngh"
   }
  ]
 }

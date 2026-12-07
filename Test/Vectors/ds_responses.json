@@ -195,7 +195,7 @@
    "armed": {
     "CPUF": {
      "ref": "g4_pcd_mew_all",
-     "id": "b0e7a0496abd"
+     "id": "ad6689c96e15"
     }
    },
    "request": {
@@ -228,7 +228,7 @@
     "name": "count",
     "ok": true,
     "gamecd": "CPUF",
-    "detail": "count=1: offering b0e7a0496abd (Test Mew!) [gamecd=CPUF]"
+    "detail": "count=1: offering ad6689c96e15 (Test Mew!) [gamecd=CPUF]"
    }
   },
   {
@@ -237,7 +237,7 @@
    "armed": {
     "CPUF": {
      "ref": "g4_pcd_mew_all",
-     "id": "b0e7a0496abd"
+     "id": "ad6689c96e15"
     }
    },
    "request": {
@@ -262,15 +262,15 @@
       "26"
      ]
     ],
-    "body_hex": "6230653761303439366162642e6d796709090909093933360d0a",
-    "body_sha1": "c89311f977689556cb9943541173512a9777fe94",
-    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a20746578742f706c61696e0d0a436f6e74656e742d4c656e6774683a2032360d0a0d0a6230653761303439366162642e6d796709090909093933360d0a"
+    "body_hex": "6164363638396339366531352e6d796709090909093933360d0a",
+    "body_sha1": "c62cffe4b0bffc87f8f06bd2d4b6d6a873e0705b",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a20746578742f706c61696e0d0a436f6e74656e742d4c656e6774683a2032360d0a0d0a6164363638396339366531352e6d796709090909093933360d0a"
    },
    "step": {
     "name": "list",
     "ok": true,
     "gamecd": "CPUF",
-    "detail": "offering b0e7a0496abd (Test Mew!) [gamecd=CPUF]"
+    "detail": "offering ad6689c96e15 (Test Mew!) [gamecd=CPUF]"
    }
   },
   {
@@ -279,14 +279,14 @@
    "armed": {
     "CPUF": {
      "ref": "g4_pcd_mew_all",
-     "id": "b0e7a0496abd"
+     "id": "ad6689c96e15"
     }
    },
    "request": {
     "method": "POST",
     "path": "/download",
-    "body_hex": "616374696f6e3d593239756447567564484d2a2667616d6563643d5131425652672a2a26636f6e74656e74733d596a426c4e3245774e446b3259574a6b4c6d31355a772a2a",
-    "body_text": "action=Y29udGVudHM*&gamecd=Q1BVRg**&contents=YjBlN2EwNDk2YWJkLm15Zw**"
+    "body_hex": "616374696f6e3d593239756447567564484d2a2667616d6563643d5131425652672a2a26636f6e74656e74733d595751324e6a6735597a6b325a5445314c6d31355a772a2a",
+    "body_text": "action=Y29udGVudHM*&gamecd=Q1BVRg**&contents=YWQ2Njg5Yzk2ZTE1Lm15Zw**"
    },
    "response": {
     "status": 200,
@@ -304,15 +304,15 @@
       "936"
      ]
     ],
-    "body_hex": "3e01490157015801de01370149015b01ab01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff801d0000840300000100010000000000785634120000c8d4489b66a0c300fe871534cbdf2e1af989058ca03bbbd3ac964f3e4a2b782c8ada5e731590f27027bffd10330f1a9bd73e304f040837e594ce41c698aa1d982402184a71f29e887a4ecf268c8941f85d8e8592a2d731cd472d7268aac178558f1c3b81a2dd6c09c9f6873c8f1e69016cf5d20fc13cbf12b59c802e5b5eeec7cb4100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003e01490157015801de01370149015b01ab01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff801d0000840300003d015d01520158014c01490158014d014701de015801490157015801de014701450156014801ae01feff380153015801de014501de015601490145015001de0149015a01490152015801ae01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000",
-    "body_sha1": "96a0085fe9f54c7045943b989b6c7ff43ab528a8",
-    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a206170706c69636174696f6e2f782d6473646c0d0a436f6e74656e742d4c656e6774683a203933360d0a0d0a3e01490157015801de01370149015b01ab01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff801d0000840300000100010000000000785634120000c8d4489b66a0c300fe871534cbdf2e1af989058ca03bbbd3ac964f3e4a2b782c8ada5e731590f27027bffd10330f1a9bd73e304f040837e594ce41c698aa1d982402184a71f29e887a4ecf268c8941f85d8e8592a2d731cd472d7268aac178558f1c3b81a2dd6c09c9f6873c8f1e69016cf5d20fc13cbf12b59c802e5b5eeec7cb4100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003e01490157015801de01370149015b01ab01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff801d0000840300003d015d01520158014c01490158014d014701de015801490157015801de014701450156014801ae01feff380153015801de014501de015601490145015001de0149015a01490152015801ae01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+    "body_hex": "3e01490157015801de01370149015b01ab01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff801d0000840300000100010000000000785634120000c8d4489b66a0c300fe871534cbdf2e1af989058ca03bbbd3ac964f3e4a2b782c8ada5e731590f27027bffd10330f1a9bd73e304f040837e594ce41c698aa1d982402184a71f29e887a4ecf268c8941f85d8e8592a2d731cd472d7268aac178558f1c3b81a2dd6c09c9f6873c8f1e69016cf5d20fc13cbf12b59c802e5b5eeec7cb4100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003e01490157015801de01370149015b01ab01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff801d0000840300003d015d01520158014c01490158014d014701de015801490157015801de014701450156014801ae0100e0380153015801de014501de015601490145015001de0149015a01490152015801ae01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+    "body_sha1": "d5a756c5fe167cdd57e7c36ba5425afc27ac4f54",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a206170706c69636174696f6e2f782d6473646c0d0a436f6e74656e742d4c656e6774683a203933360d0a0d0a3e01490157015801de01370149015b01ab01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff801d0000840300000100010000000000785634120000c8d4489b66a0c300fe871534cbdf2e1af989058ca03bbbd3ac964f3e4a2b782c8ada5e731590f27027bffd10330f1a9bd73e304f040837e594ce41c698aa1d982402184a71f29e887a4ecf268c8941f85d8e8592a2d731cd472d7268aac178558f1c3b81a2dd6c09c9f6873c8f1e69016cf5d20fc13cbf12b59c802e5b5eeec7cb4100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003e01490157015801de01370149015b01ab01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff801d0000840300003d015d01520158014c01490158014d014701de015801490157015801de014701450156014801ae0100e0380153015801de014501de015601490145015001de0149015a01490152015801ae01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000"
    },
    "step": {
     "name": "download",
     "ok": true,
     "gamecd": "CPUF",
-    "detail": "served b0e7a0496abd.myg (936 bytes)"
+    "detail": "served ad6689c96e15.myg (936 bytes)"
    }
   },
   {
@@ -321,14 +321,14 @@
    "armed": {
     "CPUF": {
      "ref": "g4_myg_from_pcd",
-     "id": "96a0085fe9f5"
+     "id": "d5a756c5fe16"
     }
    },
    "request": {
     "method": "POST",
     "path": "/download",
-    "body_hex": "616374696f6e3d593239756447567564484d2a2667616d6563643d5131425652672a2a26636f6e74656e74733d4f545a684d4441344e575a6c4f5759314c6d31355a772a2a",
-    "body_text": "action=Y29udGVudHM*&gamecd=Q1BVRg**&contents=OTZhMDA4NWZlOWY1Lm15Zw**"
+    "body_hex": "616374696f6e3d593239756447567564484d2a2667616d6563643d5131425652672a2a26636f6e74656e74733d5a4456684e7a5532597a566d5a5445324c6d31355a772a2a",
+    "body_text": "action=Y29udGVudHM*&gamecd=Q1BVRg**&contents=ZDVhNzU2YzVmZTE2Lm15Zw**"
    },
    "response": {
     "status": 200,
@@ -346,15 +346,15 @@
       "936"
      ]
     ],
-    "body_hex": "3e01490157015801de01370149015b01ab01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff801d0000840300000100010000000000785634120000c8d4489b66a0c300fe871534cbdf2e1af989058ca03bbbd3ac964f3e4a2b782c8ada5e731590f27027bffd10330f1a9bd73e304f040837e594ce41c698aa1d982402184a71f29e887a4ecf268c8941f85d8e8592a2d731cd472d7268aac178558f1c3b81a2dd6c09c9f6873c8f1e69016cf5d20fc13cbf12b59c802e5b5eeec7cb4100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003e01490157015801de01370149015b01ab01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff801d0000840300003d015d01520158014c01490158014d014701de015801490157015801de014701450156014801ae01feff380153015801de014501de015601490145015001de0149015a01490152015801ae01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000",
-    "body_sha1": "96a0085fe9f54c7045943b989b6c7ff43ab528a8",
-    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a206170706c69636174696f6e2f782d6473646c0d0a436f6e74656e742d4c656e6774683a203933360d0a0d0a3e01490157015801de01370149015b01ab01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff801d0000840300000100010000000000785634120000c8d4489b66a0c300fe871534cbdf2e1af989058ca03bbbd3ac964f3e4a2b782c8ada5e731590f27027bffd10330f1a9bd73e304f040837e594ce41c698aa1d982402184a71f29e887a4ecf268c8941f85d8e8592a2d731cd472d7268aac178558f1c3b81a2dd6c09c9f6873c8f1e69016cf5d20fc13cbf12b59c802e5b5eeec7cb4100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003e01490157015801de01370149015b01ab01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff801d0000840300003d015d01520158014c01490158014d014701de015801490157015801de014701450156014801ae01feff380153015801de014501de015601490145015001de0149015a01490152015801ae01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+    "body_hex": "3e01490157015801de01370149015b01ab01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff801d0000840300000100010000000000785634120000c8d4489b66a0c300fe871534cbdf2e1af989058ca03bbbd3ac964f3e4a2b782c8ada5e731590f27027bffd10330f1a9bd73e304f040837e594ce41c698aa1d982402184a71f29e887a4ecf268c8941f85d8e8592a2d731cd472d7268aac178558f1c3b81a2dd6c09c9f6873c8f1e69016cf5d20fc13cbf12b59c802e5b5eeec7cb4100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003e01490157015801de01370149015b01ab01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff801d0000840300003d015d01520158014c01490158014d014701de015801490157015801de014701450156014801ae0100e0380153015801de014501de015601490145015001de0149015a01490152015801ae01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000",
+    "body_sha1": "d5a756c5fe167cdd57e7c36ba5425afc27ac4f54",
+    "wire_hex": "485454502f312e3020323030204f4b0d0a446174653a204d6f6e2c2030372044656320323032362031383a33303a303020474d540d0a436f6e74656e742d547970653a206170706c69636174696f6e2f782d6473646c0d0a436f6e74656e742d4c656e6774683a203933360d0a0d0a3e01490157015801de01370149015b01ab01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff801d0000840300000100010000000000785634120000c8d4489b66a0c300fe871534cbdf2e1af989058ca03bbbd3ac964f3e4a2b782c8ada5e731590f27027bffd10330f1a9bd73e304f040837e594ce41c698aa1d982402184a71f29e887a4ecf268c8941f85d8e8592a2d731cd472d7268aac178558f1c3b81a2dd6c09c9f6873c8f1e69016cf5d20fc13cbf12b59c802e5b5eeec7cb4100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003e01490157015801de01370149015b01ab01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff801d0000840300003d015d01520158014c01490158014d014701de015801490157015801de014701450156014801ae0100e0380153015801de014501de015601490145015001de0149015a01490152015801ae01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000"
    },
    "step": {
     "name": "download",
     "ok": true,
     "gamecd": "CPUF",
-    "detail": "served 96a0085fe9f5.myg (936 bytes)"
+    "detail": "served d5a756c5fe16.myg (936 bytes)"
    }
   },
   {
@@ -363,7 +363,7 @@
    "armed": {
     "CPUF": {
      "ref": "g4_pcd_mew_all",
-     "id": "b0e7a0496abd"
+     "id": "ad6689c96e15"
     }
    },
    "request": {
@@ -396,7 +396,7 @@
     "name": "download",
     "ok": false,
     "gamecd": "CPUF",
-    "detail": "asked for '44dpp.myg', but we listed 'b0e7a0496abd.myg'"
+    "detail": "asked for '44dpp.myg', but we listed 'ad6689c96e15.myg'"
    }
   },
   {
@@ -405,14 +405,14 @@
    "armed": {
     "CPUF": {
      "ref": "g4_pcd_mew_all",
-     "id": "b0e7a0496abd"
+     "id": "ad6689c96e15"
     }
    },
    "request": {
     "method": "POST",
     "path": "/download",
-    "body_hex": "616374696f6e3d593239756447567564484d2a2667616d6563643d5131425652672a2a26636f6e74656e74733d4c693476596a426c4e3245774e446b3259574a6b4c6d31355a772a2a",
-    "body_text": "action=Y29udGVudHM*&gamecd=Q1BVRg**&contents=Li4vYjBlN2EwNDk2YWJkLm15Zw**"
+    "body_hex": "616374696f6e3d593239756447567564484d2a2667616d6563643d5131425652672a2a26636f6e74656e74733d4c693476595751324e6a6735597a6b325a5445314c6d31355a772a2a",
+    "body_text": "action=Y29udGVudHM*&gamecd=Q1BVRg**&contents=Li4vYWQ2Njg5Yzk2ZTE1Lm15Zw**"
    },
    "response": {
     "status": 404,
@@ -438,7 +438,7 @@
     "name": "download",
     "ok": false,
     "gamecd": "CPUF",
-    "detail": "asked for '../b0e7a0496abd.myg', but we listed 'b0e7a0496abd.myg'"
+    "detail": "asked for '../ad6689c96e15.myg', but we listed 'ad6689c96e15.myg'"
    }
   },
   {
@@ -521,7 +521,7 @@
    "armed": {
     "CPUF": {
      "ref": "g4_pcd_mew_all",
-     "id": "b0e7a0496abd"
+     "id": "ad6689c96e15"
     }
    },
    "request": {
@@ -563,7 +563,7 @@
    "armed": {
     "CPUF": {
      "ref": "g4_wc4_dp_only",
-     "id": "5f0daacb6758"
+     "id": "45523794f464"
     }
    },
    "request": {
@@ -596,7 +596,7 @@
     "name": "count",
     "ok": true,
     "gamecd": "CPUF",
-    "detail": "count=0: armed event 5f0daacb6758 does not fit CPUF: the card can only be received by Diamond, Pearl, not Platinum [gamecd=CPUF]"
+    "detail": "count=0: armed event 45523794f464 does not fit CPUF: the card can only be received by Diamond, Pearl, not Platinum [gamecd=CPUF]"
    }
   },
   {
@@ -1062,7 +1062,7 @@
    "armed": {
     "CPUF": {
      "ref": "g4_pcd_mew_all",
-     "id": "b0e7a0496abd"
+     "id": "ad6689c96e15"
     }
    },
    "request": {
@@ -1104,7 +1104,7 @@
    "armed": {
     "CPUF": {
      "ref": "g4_pcd_mew_all",
-     "id": "b0e7a0496abd"
+     "id": "ad6689c96e15"
     }
    },
    "request": {
@@ -1146,7 +1146,7 @@
    "armed": {
     "CPUF": {
      "ref": "g4_pcd_mew_all",
-     "id": "b0e7a0496abd"
+     "id": "ad6689c96e15"
     }
    },
    "request": {
@@ -1188,7 +1188,7 @@
    "armed": {
     "CPUF": {
      "ref": "g4_pcd_mew_all",
-     "id": "b0e7a0496abd"
+     "id": "ad6689c96e15"
     }
    },
    "request": {

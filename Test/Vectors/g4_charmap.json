@@ -1,6 +1,10 @@
 {
  "terminator": 65535,
  "newline": 65534,
+ "newlines": [
+  57344,
+  65534
+ ],
  "int_start": 0,
  "int": [
   "",
