@@ -112,7 +112,8 @@ namespace Net
         else if (outcome.fellBack)
             state.listenNote = QStringLiteral("the system refused the chosen address, so it listens on every network of this computer");
         else
-            state.listenNote = QStringLiteral("listens on every network of this computer: macOS lets apps open ports below 1024 only there");
+            state.listenNote = QStringLiteral("listens on every network of this computer (the Mac default: macOS lets apps open ports "
+                                              "below 1024 only there)");
     }
 
     QString kindKey(ServiceState::Kind kind)
