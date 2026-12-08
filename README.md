@@ -23,8 +23,8 @@ Event files: `.myg`, `.pcd`, `.wc4` (Gen 4), `.pgf`, `.wc5`, `.bin` / `.wc5full`
 
 Get the latest version on the [Releases page](https://github.com/Vict0rious7/PokeGiftPlus/releases/latest), under **Assets**:
 
-- **Windows 10 / 11 (64-bit):** `PokeGiftPlus-windows.zip`. Unzip it, open the `PokeGiftPlus` folder, run `PokeGiftPlus.exe`. The app isn't signed, so Windows may show "Windows protected your PC": click **More info → Run anyway**. Nothing to install; the Visual C++ runtime is included.
-- **macOS (Intel or Apple Silicon):** `PokeGiftPlus-macos.zip`. Unzip, move `PokeGiftPlus.app` to Applications, right-click → **Open** the first time (not notarised).
+- **Windows 10 / 11 (64-bit):** `PokeGiftPlus-windows.zip`. Unzip it, open the `PokeGiftPlus` folder, run `PokeGiftPlus.exe`. The app isn't signed, so Windows may show "Windows protected your PC": click **More info → Run anyway**. When Windows Defender Firewall asks, **allow it on private networks** (the DS must reach it). Nothing to install; the Visual C++ runtime is included.
+- **macOS (Intel or Apple Silicon):** `PokeGiftPlus-macos.zip`. Unzip, move `PokeGiftPlus.app` to Applications and open it. The app isn't notarised, so the first time macOS says it can't be opened (on macOS 15, right-click → Open no longer gets past this): click **Done**, then open **System Settings → Privacy & Security**, scroll down to the message about PokeGiftPlus and click **Open Anyway**, confirm with your password, then **Open**. Only needed once. If the Mac's firewall is on, macOS asks whether PokeGiftPlus may **accept incoming network connections**: click **Allow** (the DS connects to it).
 - **Linux (x86-64):** `PokeGiftPlus-linux-x86_64.AppImage`. `chmod +x` it and run it.
 
 ## How to use
@@ -42,9 +42,9 @@ The window has five steps down the left; each gets a ✓ when it's done, and the
 ### Per system
 
 - Ports used: 53 (UDP + TCP), 80, 443, and for Gen 5 27900 (UDP) and 29900 (TCP).
-- **macOS**: no admin rights needed for ports 53/80/443. Allow incoming connections when macOS asks. Docker Desktop or Internet Sharing can hold port 53 or 80: the app says which port is taken.
-- **Windows**: allow PokeGiftPlus on private networks when the firewall asks. Port 53 is often held by Internet Connection Sharing (Mobile Hotspot), port 80 by IIS or another program using http.sys: the app says so.
-- **Linux**: ports below 1024 need a permission. The app shows the one command to run, with a Copy button: `sudo setcap 'cap_net_bind_service=+ep' <PokeGiftPlus>` for a built binary, or `sudo sysctl -w net.ipv4.ip_unprivileged_port_start=53` for the AppImage (until reboot). The servers bind to the chosen network's address only, so systemd-resolved on 127.0.0.53 is no problem.
+- **macOS**: no admin rights needed: macOS lets a normal user open ports below 1024 only on "every network" (0.0.0.0), not on one network's address, so on a Mac the services listen on every network of the computer (the DS is still told the chosen network's address; the Connect step shows where each service listens). Allow incoming connections if the firewall asks. Docker Desktop or Internet Sharing can hold port 53 or 80: the app says which port is taken.
+- **Windows**: allow PokeGiftPlus on private networks when the firewall asks. The services listen on the chosen network's address (on every network if Windows refuses that address). Port 53 is often held by Internet Connection Sharing (Mobile Hotspot), port 80 by IIS or another program using http.sys, and Hyper-V, WSL or Docker can reserve port ranges: the app says so, with the command that lists reserved ports.
+- **Linux**: the services listen on the chosen network's address. Ports below 1024 need a permission. The app shows the one command to run, with a Copy button: `sudo setcap 'cap_net_bind_service=+ep' <PokeGiftPlus>` for a built binary, or `sudo sysctl -w net.ipv4.ip_unprivileged_port_start=53` for the AppImage (until reboot). The servers bind to the chosen network's address only, so systemd-resolved on 127.0.0.53 is no problem.
 
 Data folder (certificate, events, choices, a log of DS sessions): `~/Library/Application Support/PokeGiftPlus/PokeGiftPlus/` on macOS, `%APPDATA%\PokeGiftPlus\PokeGiftPlus\` on Windows, `~/.local/share/PokeGiftPlus/PokeGiftPlus/` on Linux. **Settings → Open data folder** opens it.
 

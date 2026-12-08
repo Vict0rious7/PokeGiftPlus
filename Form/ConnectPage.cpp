@@ -103,7 +103,7 @@ ConnectPage::ConnectPage(AppContext *app, QWidget *parent) : QWidget(parent), ap
     dsForm_ = new QLabel;
     dl->addWidget(dsForm_);
     auto *srcRow = new QHBoxLayout;
-    ipSource_ = Ui::small({});
+    ipSource_ = Ui::note({});
     srcRow->addWidget(ipSource_, 1);
     auto *change = new QPushButton(tr("Change network…"));
     connect(change, &QPushButton::clicked, this, &ConnectPage::openSettings);
@@ -134,7 +134,7 @@ ConnectPage::ConnectPage(AppContext *app, QWidget *parent) : QWidget(parent), ap
     auto *fcBox = new QGroupBox(tr("Friend Codes (Black, White, Black 2, White 2)"));
     friendCodes_ = fcBox;
     auto *fl = new QVBoxLayout(fcBox);
-    fl->addWidget(Ui::small(tr("Only for a save that has been online before (Nintendo, Wiimmfi…): type the Friend Code the game shows in its "
+    fl->addWidget(Ui::note(tr("Only for a save that has been online before (Nintendo, Wiimmfi…): type the Friend Code the game shows in its "
                                "Pal Pad, or it stops with error 60000. A save that never went online needs nothing here.")));
     auto *grid = new QFormLayout;
     const QStringList names = { tr("Black"), tr("White"), tr("Black 2"), tr("White 2") };
@@ -261,8 +261,13 @@ void ConnectPage::refresh()
             color = Ui::failColor();
             break;
         }
-        auto *row = Ui::paragraph(QStringLiteral("<b>%1</b> <span style=\"color:%2\">● %3</span> — %4")
-                                      .arg(s.service, color.name(), state.toHtmlEscaped(), purpose.value(i)));
+        QString where;
+        if (s.kind == Net::ServiceState::Kind::Running)
+            where = s.anyAddress ? tr(" · listens on %1 (every network)").arg(s.address) : tr(" · listens on %1").arg(s.address);
+        auto *row = Ui::paragraph(QStringLiteral("<b>%1</b> <span style=\"color:%2\">● %3</span> — %4<span style=\"color: palette(placeholder-text)\">%5</span>")
+                                      .arg(s.service, color.name(), state.toHtmlEscaped(), purpose.value(i), where.toHtmlEscaped()));
+        if (!s.listenNote.isEmpty())
+            row->setToolTip(s.listenNote);
         services_->addWidget(row);
         if (!s.message.isEmpty())
         {

@@ -115,7 +115,7 @@ SessionCard::SessionCard(const Net::Session &s, QWidget *parent) : QFrame(parent
         details << QStringLiteral("%1  %2 %3  %4")
                        .arg(timeText(st.time), stepLabel(st.name), st.ok ? QStringLiteral("✓") : QStringLiteral("✗"), st.detail.toHtmlEscaped());
     }
-    auto *log = Ui::small(details.mid(std::max<qsizetype>(0, details.size() - 12)).join(QStringLiteral("<br>")));
+    auto *log = Ui::note(details.mid(std::max<qsizetype>(0, details.size() - 12)).join(QStringLiteral("<br>")));
     log->setVisible(false);
 
     auto *buttons = new QHBoxLayout;

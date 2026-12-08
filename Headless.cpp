@@ -6,10 +6,11 @@
  *              [--dns-port N] [--http-port N] [--https-port N] [--gs-avail-port N] [--gpcm-port N]
  *
  * stdout, one line each (fields separated by one space, detail last):
- *   import added <sha1> <title> | import skipped <file>: <reason>
+ *   import added <sha1> <title> | import present <sha1> <title> (already in the data folder) | import skipped <file>: <reason>
  *   armed <gamecd> <id> <title>
  *   friend-code <IRB|IRA|IRE|IRD> <code>
- *   service <DNS|HTTP|HTTPS|GameSpy check|GameSpy login> <state> <ip:port> [message]   (service names may hold a space)
+ *   service <DNS|HTTP|HTTPS|GameSpy check|GameSpy login> <state> <listen ip:port> [message]   (names may hold a space;
+ *           0.0.0.0 = every network of this computer, the macOS default; the DS is still told --ip)
  *   ready <ip>
  *   step <time> <ds ip> <gamecd or -> <step> ok|fail <detail>
  *   session <id> <ds ip> <gamecd or -> <result> <summary>
@@ -132,22 +133,43 @@ int runHeadless(const QStringList &arguments)
         out(QStringLiteral("certificate %1 until %2%3").arg(oneLine(certificates.subject()), certificates.notAfter(), e.isEmpty() ? QString() : " (" + e + ")"));
     }
 
-    QStringList imports = p.values("import") + p.positionalArguments();
-    QStringList armFiles;
+    // --import files, then the --arm files not already among them; each file once.
+    QStringList toImport;
+    QStringList seen;
+    for (const QString &f : p.values("import") + p.positionalArguments())
+    {
+        const QString canonical = QFileInfo(f).canonicalFilePath();
+        if (!seen.contains(canonical.isEmpty() ? f : canonical))
+        {
+            seen << (canonical.isEmpty() ? f : canonical);
+            toImport << f;
+        }
+    }
     for (const QString &a : p.values("arm"))
     {
-        const QString target = a.section('=', 1);
-        if (QFileInfo::exists(target))
-            armFiles << target;
+        const QString target = a.section('=', 1).trimmed();
+        const QString canonical = QFileInfo(target).canonicalFilePath();
+        if (!canonical.isEmpty() && !seen.contains(canonical))
+        {
+            seen << canonical;
+            toImport << target;
+        }
     }
-    const Event::ImportResult r = library.importPaths(imports + armFiles);
+    QStringList fresh, present;
+    for (const QString &f : toImport)
+    {
+        // A file already in the data folder (a script run again) is not news: "present", not "skipped".
+        const QString sha1 = QFileInfo(f).isFile() ? fileSha1(f) : QString();
+        if (const auto *e = sha1.isEmpty() ? nullptr : library.find(sha1))
+            out(QStringLiteral("import present %1 %2").arg(e->sha1, oneLine(e->title())));
+        else
+            fresh << f;
+    }
+    const Event::ImportResult r = library.importPaths(fresh);
     for (const auto &e : r.added)
         out(QStringLiteral("import added %1 %2").arg(e.sha1, oneLine(e.title())));
     for (const auto &s : r.skipped)
-    {
-        // Re-imports are normal in a script: say so on stdout without failing.
         out(QStringLiteral("import skipped %1: %2").arg(s.first, s.second));
-    }
 
     for (const QString &a : p.values("arm"))
     {
@@ -203,7 +225,11 @@ int runHeadless(const QStringList &arguments)
     const bool all = server.start(p.value("ip"), ports);
     for (const auto &s : server.states())
     {
-        QString extra = s.message.isEmpty() ? s.note : s.message;
+        QStringList parts;
+        for (const QString &t : { s.message, s.note, s.listenNote })
+            if (!t.isEmpty())
+                parts << t;
+        QString extra = parts.join(QStringLiteral("; "));
         if (!s.fixCommand.isEmpty())
             extra += " " + s.fixCommand;
         out(QStringLiteral("service %1 %2 %3%4").arg(s.service, Net::kindKey(s.kind), s.address, extra.isEmpty() ? QString() : " " + oneLine(extra)));

@@ -16,6 +16,7 @@ private slots:
     void httpFraming();
     void wholeSession();
     void portInUse();
+    void bindPolicy();
 };
 
 #endif

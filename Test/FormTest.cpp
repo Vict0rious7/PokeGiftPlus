@@ -83,6 +83,14 @@ void FormTest::diagnosis()
     QCOMPARE(int(d.action), int(Diagnosis::Action::FriendCode));
     QVERIFY(d.hint.contains("60000"));
 
+    // Gen 5 refused the profile (the app recorded gs-login as failed, error 60000).
+    auto refused = session({ { "gs-avail", true, -1 }, { "login", true, -1 }, { "gs-login", true, -1 }, { "gs-login", false, -1 } }, "IRDF");
+    refused.steps.last().detail = "the DS refused profile 170546303 (error 60000 on the DS): ...";
+    d = diagnose(refused, now);
+    QCOMPARE(d.highlight, QStringLiteral("gs-login"));
+    QCOMPARE(int(d.action), int(Diagnosis::Action::FriendCode));
+    QVERIFY(d.hint.startsWith("Error 60000"));
+
     // Gen 5 stopped before the online check: GameSpy unreachable (61002).
     d = diagnose(session({ { "dns", true, -1 }, { "conntest", true, -1 } }, "IRDF", true), now);
     QCOMPARE(d.highlight, QStringLiteral("gs-avail"));

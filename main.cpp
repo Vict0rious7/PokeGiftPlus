@@ -14,9 +14,32 @@
 #include <QLocale>
 #include <QStandardPaths>
 #include <QTimer>
+#ifdef Q_OS_WIN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#define WIN32_LEAN_AND_MEAN
+#include <cstdio>
+#include <windows.h>
+#endif
 
 namespace
 {
+    // The Windows build is a GUI program (no console window): in headless mode, write to the terminal it was started
+    // from, unless stdout/stderr are already redirected (to a file or a pipe).
+    void attachConsole()
+    {
+#ifdef Q_OS_WIN
+        if (AttachConsole(ATTACH_PARENT_PROCESS))
+        {
+            if (GetFileType(GetStdHandle(STD_OUTPUT_HANDLE)) == FILE_TYPE_UNKNOWN)
+                freopen("CONOUT$", "w", stdout);
+            if (GetFileType(GetStdHandle(STD_ERROR_HANDLE)) == FILE_TYPE_UNKNOWN)
+                freopen("CONOUT$", "w", stderr);
+        }
+#endif
+    }
+
     void setupApplication()
     {
         QCoreApplication::setApplicationName(QStringLiteral("PokeGiftPlus"));
@@ -77,6 +100,7 @@ int main(int argc, char *argv[])
     {
         if (QByteArray(argv[i]) == "--headless")
         {
+            attachConsole();
             QCoreApplication app(argc, argv);
             setupApplication();
             return runHeadless(app.arguments());

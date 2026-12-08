@@ -149,7 +149,7 @@ namespace Ui
         return l;
     }
 
-    QLabel *small(const QString &text, QWidget *parent)
+    QLabel *note(const QString &text, QWidget *parent)
     {
         auto *l = paragraph(text, parent);
         QFont f = l->font();

@@ -150,6 +150,14 @@ namespace Net
         return nullptr;
     }
 
+    const Session *SessionTracker::openSession(const QString &ip) const
+    {
+        for (auto it = sessions_.rbegin(); it != sessions_.rend(); ++it)
+            if (it->ip == ip && !it->closed)
+                return &*it;
+        return nullptr;
+    }
+
     const Session &SessionTracker::record(const QString &ip, SessionStep step)
     {
         if (!step.time.isValid())

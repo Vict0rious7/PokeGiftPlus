@@ -57,6 +57,17 @@ namespace
     }
 }
 
+namespace
+{
+    QString profileHint(const Net::Session &s)
+    {
+        return tr("Error 60000: this save already has a GameSpy profile from another server (Nintendo, Wiimmfi…). Type the "
+                  "Friend Code the game shows (Pal Pad) for %1 under Friend Codes on the Connect your DS step, then try again. "
+                  "Without one, the game can reset its Wi-Fi user info, which erases its friend list.")
+            .arg(AppContext::codeName(s.gamecd));
+    }
+}
+
 QString stepLabel(const QString &name)
 {
     if (name == "dns")
@@ -132,6 +143,12 @@ Diagnosis diagnose(const Net::Session &s, const QDateTime &now)
         if (st && !st->ok)
         {
             d.highlight = name;
+            if (name == "gs-login" && st->detail.contains(QLatin1String("60000")))
+            {
+                d.action = Diagnosis::Action::FriendCode;
+                d.hint = profileHint(s);
+                return d;
+            }
             d.hint = hintFor(name, d.action);
             return d;
         }
@@ -169,10 +186,7 @@ Diagnosis diagnose(const Net::Session &s, const QDateTime &now)
             d.highlight = "gs-login";
             d.expectedButMissing = false;
             d.action = Diagnosis::Action::FriendCode;
-            d.hint = tr("If the DS showed error 60000, this save already has a GameSpy profile from another server (Nintendo, "
-                        "Wiimmfi…). Type the Friend Code the game shows (Pal Pad) for %1 under Friend Codes on the Connect your "
-                        "DS step, then try again. Without one, the game can reset its Wi-Fi user info, which erases its friend list.")
-                         .arg(AppContext::codeName(s.gamecd));
+            d.hint = profileHint(s);
             return d;
         }
         d.hint = hintFor(d.highlight, d.action);

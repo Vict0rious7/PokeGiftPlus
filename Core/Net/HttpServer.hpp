@@ -39,8 +39,9 @@ namespace Net
     {
         Q_OBJECT
     public:
-        // Returns the full wire response for a request from a DS.
-        using Handler = std::function<QByteArray(const HttpRequest &request, const QString &peerIp, bool secure)>;
+        // Returns the full wire response for a request from a DS. cipher: what TLS negotiated ("SSLv3 RC4-MD5"), empty
+        // on plain HTTP.
+        using Handler = std::function<QByteArray(const HttpRequest &request, const QString &peerIp, bool secure, const QString &cipher)>;
 
         HttpServer(const QString &service, Handler handler, QObject *parent = nullptr);
         ~HttpServer() override;

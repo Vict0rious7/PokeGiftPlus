@@ -34,6 +34,88 @@ namespace Net
         }
     }
 
+    namespace
+    {
+        int anyFirstOverride = -1;
+        bool refuseSpecificForTests = false;
+    }
+
+    void setBindPolicyForTests(int anyFirst, bool refuseSpecific)
+    {
+        anyFirstOverride = anyFirst;
+        refuseSpecificForTests = refuseSpecific;
+    }
+
+    bool listensOnAnyFirst()
+    {
+        if (anyFirstOverride >= 0)
+            return anyFirstOverride == 1;
+#if defined(Q_OS_MACOS)
+        return true;
+#else
+        return false;
+#endif
+    }
+
+    BindOutcome bindWithPolicy(const QHostAddress &chosen, const std::function<bool(const QHostAddress &)> &open,
+                               const std::function<QPair<QAbstractSocket::SocketError, QString>()> &lastError)
+    {
+        const QHostAddress any(QHostAddress::AnyIPv4);
+        auto attempt = [&](const QHostAddress &a, QAbstractSocket::SocketError &error, QString &text) {
+            if (refuseSpecificForTests && a != any)
+            {
+                error = QAbstractSocket::SocketAccessError;
+                text = QStringLiteral("Permission denied (simulated)");
+                return false;
+            }
+            if (open(a))
+                return true;
+            const auto e = lastError();
+            error = e.first;
+            text = e.second;
+            return false;
+        };
+        BindOutcome out;
+        if (listensOnAnyFirst())
+        {
+            out.address = any;
+            out.ok = attempt(any, out.error, out.errorString);
+            return out;
+        }
+        out.address = chosen;
+        if (attempt(chosen, out.error, out.errorString))
+        {
+            out.ok = true;
+            return out;
+        }
+        if (out.error == QAbstractSocket::SocketAccessError)
+        {
+            QAbstractSocket::SocketError e2;
+            QString t2;
+            if (attempt(any, e2, t2))
+            {
+                out.ok = true;
+                out.address = any;
+                out.fellBack = true;
+            }
+            // else: report the first error (permission denied on the chosen IP), with its remedy
+        }
+        return out;
+    }
+
+    void describeListen(ServiceState &state, const BindOutcome &outcome, quint16 port)
+    {
+        state.address = QStringLiteral("%1:%2").arg(outcome.address.toString()).arg(port);
+        state.anyAddress = outcome.address == QHostAddress(QHostAddress::AnyIPv4);
+        if (!outcome.ok || !state.anyAddress)
+            state.listenNote.clear();
+        else if (outcome.fellBack)
+            state.listenNote = QStringLiteral("the system refused the chosen address, so it listens on every network of this computer");
+        else
+            state.listenNote = QStringLiteral("listens on every network of this computer (the Mac default: macOS lets apps open ports "
+                                              "below 1024 only there)");
+    }
+
     QString kindKey(ServiceState::Kind kind)
     {
         switch (kind)
@@ -89,9 +171,10 @@ namespace Net
                 state.fixCommand = QStringLiteral("sudo setcap 'cap_net_bind_service=+ep' \"%1\"").arg(QCoreApplication::applicationFilePath());
             }
 #elif defined(Q_OS_WIN)
-            state.message = QStringLiteral("Windows refused %1 to this app. Another program may have reserved it, or a security "
-                                           "program blocks it.")
+            state.message = QStringLiteral("Windows refused %1 to this app. Windows may have reserved it (Hyper-V, WSL and Docker "
+                                           "reserve port ranges; this command lists them), or a security program blocks it.")
                                 .arg(where);
+            state.fixCommand = QStringLiteral("netsh interface ipv4 show excludedportrange protocol=%1").arg(protocol.toLower());
 #else
             state.message = QStringLiteral("This system refused %1 to this app (permission denied).").arg(where);
 #endif

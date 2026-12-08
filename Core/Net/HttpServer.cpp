@@ -135,7 +135,8 @@ namespace Net
                     return;
                 }
                 done_ = true;
-                const QByteArray wire = handler_(req, peer_, secure_);
+                const QString cipher = session_ ? QString::fromStdString(session_->cipherName()) : QString();
+                const QByteArray wire = handler_(req, peer_, secure_, cipher);
                 if (session_)
                 {
                     session_->send(reinterpret_cast<const std::uint8_t *>(wire.constData()), static_cast<std::size_t>(wire.size()));
@@ -211,12 +212,16 @@ namespace Net
         state.service = service_;
         state.address = QStringLiteral("%1:%2").arg(ip.toString()).arg(port);
         server_ = new QTcpServer(this);
-        if (!server_->listen(ip, port))
+        const BindOutcome b = bindWithPolicy(
+            ip, [this, port](const QHostAddress &a) { return server_->listen(a, port); },
+            [this] { return qMakePair(server_->serverError(), server_->errorString()); });
+        if (!b.ok)
         {
-            describeBindError(state, server_->serverError(), server_->errorString(), port, ip.toString(), QStringLiteral("TCP"));
+            describeBindError(state, b.error, b.errorString, port, ip.toString(), QStringLiteral("TCP"));
             stop();
             return state;
         }
+        describeListen(state, b, port);
         connect(server_, &QTcpServer::newConnection, this, [this] {
             while (QTcpSocket *s = server_->nextPendingConnection())
             {

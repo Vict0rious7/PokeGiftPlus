@@ -63,7 +63,9 @@ namespace Net
         }
 
         // The full wire response for one HTTP request (also used by tests); records the session step.
-        QByteArray respond(const QString &method, const QString &path, const QByteArray &body, const QString &peerIp, bool secure);
+        // cipher: what TLS negotiated, shown in the step detail ("action=login · SSLv3 RC4-MD5").
+        QByteArray respond(const QString &method, const QString &path, const QByteArray &body, const QString &peerIp, bool secure,
+                           const QString &cipher = {});
 
     signals:
         void statesChanged();
@@ -76,6 +78,10 @@ namespace Net
         SessionTracker tracker_;
         QHash<QString, GameSpy::NasLogin> logins_; // NAS login token -> what GPCM needs
         QStringList loginOrder_;
+        // A Gen 5 DS refused the profile id of our GameSpy login (error 60000): records gs-login as failed, once.
+        void profileRefused(const QString &peerIp, QString gamecd, quint32 profileId, const QString &how);
+        // True when the DS's open session has a successful GameSpy login and nothing of the gift exchange after it.
+        bool stoppedAfterGameSpyLogin(const QString &peerIp) const;
         DnsServer *dns_;
         HttpServer *http_;
         HttpServer *https_;

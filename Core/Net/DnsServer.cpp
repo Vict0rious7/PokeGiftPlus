@@ -31,18 +31,25 @@ namespace Net
                 static_cast<std::uint8_t>(v4) };
 
         udp_ = new QUdpSocket(this);
-        if (!udp_->bind(ip, port))
+        const BindOutcome u = bindWithPolicy(
+            ip, [this, port](const QHostAddress &a) { return udp_->bind(a, port); },
+            [this] { return qMakePair(udp_->error(), udp_->errorString()); });
+        if (!u.ok)
         {
-            describeBindError(state, udp_->error(), udp_->errorString(), port, ip.toString(), QStringLiteral("UDP"));
+            describeBindError(state, u.error, u.errorString, port, ip.toString(), QStringLiteral("UDP"));
             stop();
             return state;
         }
+        describeListen(state, u, port);
         connect(udp_, &QUdpSocket::readyRead, this, &DnsServer::readUdp);
 
         tcp_ = new QTcpServer(this);
-        if (!tcp_->listen(ip, port))
+        const BindOutcome t = bindWithPolicy(
+            ip, [this, port](const QHostAddress &a) { return tcp_->listen(a, port); },
+            [this] { return qMakePair(tcp_->serverError(), tcp_->errorString()); });
+        if (!t.ok)
         {
-            describeBindError(state, tcp_->serverError(), tcp_->errorString(), port, ip.toString(), QStringLiteral("TCP"));
+            describeBindError(state, t.error, t.errorString, port, ip.toString(), QStringLiteral("TCP"));
             stop();
             return state;
         }
