@@ -1,0 +1,40 @@
+{
+ "cases": [
+  {
+   "hex": "3e01490157015801de01370149015b01ab01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "text": "Test Mew!"
+  },
+  {
+   "hex": "36014501de012d0150018801de013d01490147015601870158014901ab01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "text": "La Clé Secrète!"
+  },
+  {
+   "hex": "300145014d01580149015701de0159015201de015a01a0015901ab01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "text": "Faites un vœu!"
+  },
+  {
+   "hex": "36014d0152014901de0153015201490100e050014d0152014901de0158015b015301ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "text": "Line one\nline two"
+  },
+  {
+   "hex": "2b0157014c01b3015701de013a01330135012b012d0132013f01ab01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "text": "Ash's PIKACHU!"
+  },
+  {
+   "hex": "0b000c003201ffff",
+   "text": "おかH"
+  },
+  {
+   "hex": "01040204ffff",
+   "text": "가각"
+  },
+  {
+   "hex": "3601390100e04b014c01ffff",
+   "text": "LO\ngh"
+  },
+  {
+   "hex": "36013901feff4b014c01ffff",
+   "text": "LO\ngh"
+  }
+ ]
+}

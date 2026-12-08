@@ -1,0 +1,701 @@
+{
+ "known_codes": [
+  "ADAJ",
+  "ADAE",
+  "ADAF",
+  "ADAD",
+  "ADAI",
+  "ADAS",
+  "ADAK",
+  "APAJ",
+  "APAE",
+  "APAF",
+  "APAD",
+  "APAI",
+  "APAS",
+  "APAK",
+  "CPUJ",
+  "CPUE",
+  "CPUF",
+  "CPUD",
+  "CPUI",
+  "CPUS",
+  "CPUK",
+  "IPKJ",
+  "IPKE",
+  "IPKF",
+  "IPKD",
+  "IPKI",
+  "IPKS",
+  "IPKK",
+  "IPGJ",
+  "IPGE",
+  "IPGF",
+  "IPGD",
+  "IPGI",
+  "IPGS",
+  "IPGK",
+  "IRBJ",
+  "IRBO",
+  "IRBF",
+  "IRBD",
+  "IRBI",
+  "IRBS",
+  "IRBK",
+  "IRAJ",
+  "IRAO",
+  "IRAF",
+  "IRAD",
+  "IRAI",
+  "IRAS",
+  "IRAK",
+  "IREJ",
+  "IREO",
+  "IREF",
+  "IRED",
+  "IREI",
+  "IRES",
+  "IREK",
+  "IRDJ",
+  "IRDO",
+  "IRDF",
+  "IRDD",
+  "IRDI",
+  "IRDS",
+  "IRDK"
+ ],
+ "parse": [
+  {
+   "code": "ADAJ",
+   "game": {
+    "code": "ADAJ",
+    "game": "Diamond",
+    "gen": 4,
+    "lang": "ja"
+   }
+  },
+  {
+   "code": "ADAE",
+   "game": {
+    "code": "ADAE",
+    "game": "Diamond",
+    "gen": 4,
+    "lang": "en"
+   }
+  },
+  {
+   "code": "ADAF",
+   "game": {
+    "code": "ADAF",
+    "game": "Diamond",
+    "gen": 4,
+    "lang": "fr"
+   }
+  },
+  {
+   "code": "ADAD",
+   "game": {
+    "code": "ADAD",
+    "game": "Diamond",
+    "gen": 4,
+    "lang": "de"
+   }
+  },
+  {
+   "code": "ADAI",
+   "game": {
+    "code": "ADAI",
+    "game": "Diamond",
+    "gen": 4,
+    "lang": "it"
+   }
+  },
+  {
+   "code": "ADAS",
+   "game": {
+    "code": "ADAS",
+    "game": "Diamond",
+    "gen": 4,
+    "lang": "es"
+   }
+  },
+  {
+   "code": "ADAK",
+   "game": {
+    "code": "ADAK",
+    "game": "Diamond",
+    "gen": 4,
+    "lang": "ko"
+   }
+  },
+  {
+   "code": "APAJ",
+   "game": {
+    "code": "APAJ",
+    "game": "Pearl",
+    "gen": 4,
+    "lang": "ja"
+   }
+  },
+  {
+   "code": "APAE",
+   "game": {
+    "code": "APAE",
+    "game": "Pearl",
+    "gen": 4,
+    "lang": "en"
+   }
+  },
+  {
+   "code": "APAF",
+   "game": {
+    "code": "APAF",
+    "game": "Pearl",
+    "gen": 4,
+    "lang": "fr"
+   }
+  },
+  {
+   "code": "APAD",
+   "game": {
+    "code": "APAD",
+    "game": "Pearl",
+    "gen": 4,
+    "lang": "de"
+   }
+  },
+  {
+   "code": "APAI",
+   "game": {
+    "code": "APAI",
+    "game": "Pearl",
+    "gen": 4,
+    "lang": "it"
+   }
+  },
+  {
+   "code": "APAS",
+   "game": {
+    "code": "APAS",
+    "game": "Pearl",
+    "gen": 4,
+    "lang": "es"
+   }
+  },
+  {
+   "code": "APAK",
+   "game": {
+    "code": "APAK",
+    "game": "Pearl",
+    "gen": 4,
+    "lang": "ko"
+   }
+  },
+  {
+   "code": "CPUJ",
+   "game": {
+    "code": "CPUJ",
+    "game": "Platinum",
+    "gen": 4,
+    "lang": "ja"
+   }
+  },
+  {
+   "code": "CPUE",
+   "game": {
+    "code": "CPUE",
+    "game": "Platinum",
+    "gen": 4,
+    "lang": "en"
+   }
+  },
+  {
+   "code": "CPUF",
+   "game": {
+    "code": "CPUF",
+    "game": "Platinum",
+    "gen": 4,
+    "lang": "fr"
+   }
+  },
+  {
+   "code": "CPUD",
+   "game": {
+    "code": "CPUD",
+    "game": "Platinum",
+    "gen": 4,
+    "lang": "de"
+   }
+  },
+  {
+   "code": "CPUI",
+   "game": {
+    "code": "CPUI",
+    "game": "Platinum",
+    "gen": 4,
+    "lang": "it"
+   }
+  },
+  {
+   "code": "CPUS",
+   "game": {
+    "code": "CPUS",
+    "game": "Platinum",
+    "gen": 4,
+    "lang": "es"
+   }
+  },
+  {
+   "code": "CPUK",
+   "game": {
+    "code": "CPUK",
+    "game": "Platinum",
+    "gen": 4,
+    "lang": "ko"
+   }
+  },
+  {
+   "code": "IPKJ",
+   "game": {
+    "code": "IPKJ",
+    "game": "HeartGold",
+    "gen": 4,
+    "lang": "ja"
+   }
+  },
+  {
+   "code": "IPKE",
+   "game": {
+    "code": "IPKE",
+    "game": "HeartGold",
+    "gen": 4,
+    "lang": "en"
+   }
+  },
+  {
+   "code": "IPKF",
+   "game": {
+    "code": "IPKF",
+    "game": "HeartGold",
+    "gen": 4,
+    "lang": "fr"
+   }
+  },
+  {
+   "code": "IPKD",
+   "game": {
+    "code": "IPKD",
+    "game": "HeartGold",
+    "gen": 4,
+    "lang": "de"
+   }
+  },
+  {
+   "code": "IPKI",
+   "game": {
+    "code": "IPKI",
+    "game": "HeartGold",
+    "gen": 4,
+    "lang": "it"
+   }
+  },
+  {
+   "code": "IPKS",
+   "game": {
+    "code": "IPKS",
+    "game": "HeartGold",
+    "gen": 4,
+    "lang": "es"
+   }
+  },
+  {
+   "code": "IPKK",
+   "game": {
+    "code": "IPKK",
+    "game": "HeartGold",
+    "gen": 4,
+    "lang": "ko"
+   }
+  },
+  {
+   "code": "IPGJ",
+   "game": {
+    "code": "IPGJ",
+    "game": "SoulSilver",
+    "gen": 4,
+    "lang": "ja"
+   }
+  },
+  {
+   "code": "IPGE",
+   "game": {
+    "code": "IPGE",
+    "game": "SoulSilver",
+    "gen": 4,
+    "lang": "en"
+   }
+  },
+  {
+   "code": "IPGF",
+   "game": {
+    "code": "IPGF",
+    "game": "SoulSilver",
+    "gen": 4,
+    "lang": "fr"
+   }
+  },
+  {
+   "code": "IPGD",
+   "game": {
+    "code": "IPGD",
+    "game": "SoulSilver",
+    "gen": 4,
+    "lang": "de"
+   }
+  },
+  {
+   "code": "IPGI",
+   "game": {
+    "code": "IPGI",
+    "game": "SoulSilver",
+    "gen": 4,
+    "lang": "it"
+   }
+  },
+  {
+   "code": "IPGS",
+   "game": {
+    "code": "IPGS",
+    "game": "SoulSilver",
+    "gen": 4,
+    "lang": "es"
+   }
+  },
+  {
+   "code": "IPGK",
+   "game": {
+    "code": "IPGK",
+    "game": "SoulSilver",
+    "gen": 4,
+    "lang": "ko"
+   }
+  },
+  {
+   "code": "IRBJ",
+   "game": {
+    "code": "IRBJ",
+    "game": "Black",
+    "gen": 5,
+    "lang": "ja"
+   }
+  },
+  {
+   "code": "IRBO",
+   "game": {
+    "code": "IRBO",
+    "game": "Black",
+    "gen": 5,
+    "lang": "en"
+   }
+  },
+  {
+   "code": "IRBF",
+   "game": {
+    "code": "IRBF",
+    "game": "Black",
+    "gen": 5,
+    "lang": "fr"
+   }
+  },
+  {
+   "code": "IRBD",
+   "game": {
+    "code": "IRBD",
+    "game": "Black",
+    "gen": 5,
+    "lang": "de"
+   }
+  },
+  {
+   "code": "IRBI",
+   "game": {
+    "code": "IRBI",
+    "game": "Black",
+    "gen": 5,
+    "lang": "it"
+   }
+  },
+  {
+   "code": "IRBS",
+   "game": {
+    "code": "IRBS",
+    "game": "Black",
+    "gen": 5,
+    "lang": "es"
+   }
+  },
+  {
+   "code": "IRBK",
+   "game": {
+    "code": "IRBK",
+    "game": "Black",
+    "gen": 5,
+    "lang": "ko"
+   }
+  },
+  {
+   "code": "IRAJ",
+   "game": {
+    "code": "IRAJ",
+    "game": "White",
+    "gen": 5,
+    "lang": "ja"
+   }
+  },
+  {
+   "code": "IRAO",
+   "game": {
+    "code": "IRAO",
+    "game": "White",
+    "gen": 5,
+    "lang": "en"
+   }
+  },
+  {
+   "code": "IRAF",
+   "game": {
+    "code": "IRAF",
+    "game": "White",
+    "gen": 5,
+    "lang": "fr"
+   }
+  },
+  {
+   "code": "IRAD",
+   "game": {
+    "code": "IRAD",
+    "game": "White",
+    "gen": 5,
+    "lang": "de"
+   }
+  },
+  {
+   "code": "IRAI",
+   "game": {
+    "code": "IRAI",
+    "game": "White",
+    "gen": 5,
+    "lang": "it"
+   }
+  },
+  {
+   "code": "IRAS",
+   "game": {
+    "code": "IRAS",
+    "game": "White",
+    "gen": 5,
+    "lang": "es"
+   }
+  },
+  {
+   "code": "IRAK",
+   "game": {
+    "code": "IRAK",
+    "game": "White",
+    "gen": 5,
+    "lang": "ko"
+   }
+  },
+  {
+   "code": "IREJ",
+   "game": {
+    "code": "IREJ",
+    "game": "Black 2",
+    "gen": 5,
+    "lang": "ja"
+   }
+  },
+  {
+   "code": "IREO",
+   "game": {
+    "code": "IREO",
+    "game": "Black 2",
+    "gen": 5,
+    "lang": "en"
+   }
+  },
+  {
+   "code": "IREF",
+   "game": {
+    "code": "IREF",
+    "game": "Black 2",
+    "gen": 5,
+    "lang": "fr"
+   }
+  },
+  {
+   "code": "IRED",
+   "game": {
+    "code": "IRED",
+    "game": "Black 2",
+    "gen": 5,
+    "lang": "de"
+   }
+  },
+  {
+   "code": "IREI",
+   "game": {
+    "code": "IREI",
+    "game": "Black 2",
+    "gen": 5,
+    "lang": "it"
+   }
+  },
+  {
+   "code": "IRES",
+   "game": {
+    "code": "IRES",
+    "game": "Black 2",
+    "gen": 5,
+    "lang": "es"
+   }
+  },
+  {
+   "code": "IREK",
+   "game": {
+    "code": "IREK",
+    "game": "Black 2",
+    "gen": 5,
+    "lang": "ko"
+   }
+  },
+  {
+   "code": "IRDJ",
+   "game": {
+    "code": "IRDJ",
+    "game": "White 2",
+    "gen": 5,
+    "lang": "ja"
+   }
+  },
+  {
+   "code": "IRDO",
+   "game": {
+    "code": "IRDO",
+    "game": "White 2",
+    "gen": 5,
+    "lang": "en"
+   }
+  },
+  {
+   "code": "IRDF",
+   "game": {
+    "code": "IRDF",
+    "game": "White 2",
+    "gen": 5,
+    "lang": "fr"
+   }
+  },
+  {
+   "code": "IRDD",
+   "game": {
+    "code": "IRDD",
+    "game": "White 2",
+    "gen": 5,
+    "lang": "de"
+   }
+  },
+  {
+   "code": "IRDI",
+   "game": {
+    "code": "IRDI",
+    "game": "White 2",
+    "gen": 5,
+    "lang": "it"
+   }
+  },
+  {
+   "code": "IRDS",
+   "game": {
+    "code": "IRDS",
+    "game": "White 2",
+    "gen": 5,
+    "lang": "es"
+   }
+  },
+  {
+   "code": "IRDK",
+   "game": {
+    "code": "IRDK",
+    "game": "White 2",
+    "gen": 5,
+    "lang": "ko"
+   }
+  },
+  {
+   "code": "ADAP",
+   "game": {
+    "code": "ADAP",
+    "game": "Diamond",
+    "gen": 4,
+    "lang": "en"
+   }
+  },
+  {
+   "code": "IRBE",
+   "game": {
+    "code": "IRBE",
+    "game": "Black",
+    "gen": 5,
+    "lang": "en"
+   }
+  },
+  {
+   "code": "XXXX",
+   "game": null
+  },
+  {
+   "code": "IRB",
+   "game": null
+  },
+  {
+   "code": "IRBX",
+   "game": null
+  },
+  {
+   "code": "irbf",
+   "game": {
+    "code": "IRBF",
+    "game": "Black",
+    "gen": 5,
+    "lang": "fr"
+   }
+  },
+  {
+   "code": "",
+   "game": null
+  },
+  {
+   "code": "IRBFF",
+   "game": null
+  }
+ ],
+ "attr_lang": {
+  "ja": "J",
+  "en": "E",
+  "fr": "F",
+  "de": "G",
+  "it": "I",
+  "es": "S",
+  "ko": "K"
+ },
+ "lang_id": {
+  "ja": 1,
+  "en": 2,
+  "fr": 3,
+  "it": 4,
+  "de": 5,
+  "es": 7,
+  "ko": 8
+ }
+}

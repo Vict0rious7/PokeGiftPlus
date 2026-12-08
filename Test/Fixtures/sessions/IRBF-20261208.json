@@ -1,0 +1,313 @@
+[
+ {
+  "t": 0.0,
+  "request": {
+   "method": "GET",
+   "path": "/",
+   "headers": [
+    [
+     "Host",
+     "conntest.nintendowifi.net"
+    ],
+    [
+     "Connection",
+     "close"
+    ]
+   ],
+   "body_b64": ""
+  },
+  "response": {
+   "status": 200,
+   "reason": "OK",
+   "headers": [
+    [
+     "Date",
+     "Mon, 07 Dec 2026 23:03:04 GMT"
+    ],
+    [
+     "Server",
+     "WSGIServer/0.2 CPython/3.12.16"
+    ],
+    [
+     "Content-Type",
+     "text/html; charset=utf-8"
+    ],
+    [
+     "Content-Length",
+     "0"
+    ]
+   ],
+   "body_b64": ""
+  }
+ },
+ {
+  "t": 0.265,
+  "request": {
+   "method": "POST",
+   "path": "/ac",
+   "headers": [
+    [
+     "Content-type",
+     "application/x-www-form-urlencoded"
+    ],
+    [
+     "Host",
+     "nas.nintendowifi.net"
+    ],
+    [
+     "User-Agent",
+     "Nitro WiFi SDK/5.3"
+    ],
+    [
+     "HTTP_X_GAMECD",
+     "IRBF"
+    ],
+    [
+     "Connection",
+     "close"
+    ],
+    [
+     "Content-Length",
+     "262"
+    ]
+   ],
+   "body_b64": "YWN0aW9uPVlXTmpkR055WldGMFpRKiomc2RrdmVyPU1EQTFNREF6JnVzZXJpZD1ORGc1TlRnMk5qZ3hNamN4TXcqKiZwYXNzd2Q9TlRjMiZic3NpZD1NREJtTURjM056YzNOemMzJmFwaW5mbz1NREE2TURBd01EQXdNQzB3TUEqKiZnYW1lY2Q9U1ZKQ1JnKiombWFrZXJjZD1NREUqJnVuaXRjZD1NQSoqJm1hY2Fkcj1NREF3T1dKbU1URXlNak16Jmxhbmc9TURJKiZiaXJ0aD1NREV3TVEqKiZkZXZ0aW1lPU1qWXhNakEzTWpNd016VTAmZGV2bmFtZT1SQUJUQUEqKg=="
+  },
+  "response": {
+   "status": 200,
+   "reason": "OK",
+   "headers": [
+    [
+     "Date",
+     "Mon, 07 Dec 2026 23:03:05 GMT"
+    ],
+    [
+     "Server",
+     "WSGIServer/0.2 CPython/3.12.16"
+    ],
+    [
+     "Content-Type",
+     "text/plain;charset=ISO-8859-1"
+    ],
+    [
+     "Content-Length",
+     "82"
+    ]
+   ],
+   "body_b64": "cmV0cnk9TUEqKiZyZXR1cm5jZD1NREF5JnVzZXJpZD1ORGc1TlRnMk5qZ3hNamN4TXcqKiZkYXRldGltZT1NakF5TmpFeU1EY3lNekF6TURVKg=="
+  }
+ },
+ {
+  "t": 0.298,
+  "request": {
+   "method": "POST",
+   "path": "/ac",
+   "headers": [
+    [
+     "Content-type",
+     "application/x-www-form-urlencoded"
+    ],
+    [
+     "Host",
+     "nas.nintendowifi.net"
+    ],
+    [
+     "User-Agent",
+     "Nitro WiFi SDK/5.3"
+    ],
+    [
+     "HTTP_X_GAMECD",
+     "IRBF"
+    ],
+    [
+     "Connection",
+     "close"
+    ],
+    [
+     "Content-Length",
+     "278"
+    ]
+   ],
+   "body_b64": "YWN0aW9uPWJHOW5hVzQqJmdzYnJjZD1TVkpCU2pObU16VmxhREEqJnNka3Zlcj1NREExTURBeiZ1c2VyaWQ9TkRnNU5UZzJOamd4TWpjeE13KiomcGFzc3dkPU5UYzImYnNzaWQ9TURCbU1EYzNOemMzTnpjMyZhcGluZm89TURBNk1EQXdNREF3TUMwd01BKiomZ2FtZWNkPVNWSkNSZyoqJm1ha2VyY2Q9TURFKiZ1bml0Y2Q9TUEqKiZtYWNhZHI9TURBd09XSm1NVEV5TWpNeiZsYW5nPU1ESSomYmlydGg9TURFd01RKiomZGV2dGltZT1Nall4TWpBM01qTXdNelUyJmRldm5hbWU9UkFCVEFBKio="
+  },
+  "response": {
+   "status": 200,
+   "reason": "OK",
+   "headers": [
+    [
+     "Date",
+     "Mon, 07 Dec 2026 23:03:05 GMT"
+    ],
+    [
+     "Server",
+     "WSGIServer/0.2 CPython/3.12.16"
+    ],
+    [
+     "Content-Type",
+     "text/plain;charset=ISO-8859-1"
+    ],
+    [
+     "Content-Length",
+     "253"
+    ]
+   ],
+   "body_b64": "Y2hhbGxlbmdlPVVrcExTVUpEUlZvKiZsb2NhdG9yPVpHeHpNUzV1YVc1MFpXNWtiM2RwWm1rdWJtVjAmcmV0cnk9TUEqKiZyZXR1cm5jZD1NREF4JnRva2VuPVRrUlRaRTVLY1hKaFpubDRPV3BvZEdwTldUVm1WRVp6YjJwMWFYcGxlVFJCVmtSblMzZE1jRW8zUTNKWlVtUjFTV1ZxUTJ4eGJXaFZTRVZITnpKUWVuVjJSRTVPTVVZeGJHTjVTVVY0WWs1MmFsbHdSRlZYZGt0RlF6QjZWR3RHVkZkaiZkYXRldGltZT1NakF5TmpFeU1EY3lNekF6TURVKg=="
+  }
+ },
+ {
+  "t": 1.131,
+  "request": {
+   "method": "POST",
+   "path": "/ac",
+   "headers": [
+    [
+     "Content-type",
+     "application/x-www-form-urlencoded"
+    ],
+    [
+     "Host",
+     "nas.nintendowifi.net"
+    ],
+    [
+     "User-Agent",
+     "Nitro WiFi SDK/5.3"
+    ],
+    [
+     "HTTP_X_GAMECD",
+     "IRBF"
+    ],
+    [
+     "Connection",
+     "close"
+    ],
+    [
+     "Content-Length",
+     "267"
+    ]
+   ],
+   "body_b64": "c2RrdmVyPU1EQTFNREF6JnVzZXJpZD1ORGc1TlRnMk5qZ3hNamN4TXcqKiZwYXNzd2Q9TlRjMiZic3NpZD1NREJtTURjM056YzNOemMzJmFwaW5mbz1NREE2TURBd01EQXdNQzB3TUEqKiZnYW1lY2Q9U1ZKQ1JnKiombWFrZXJjZD1NREUqJnVuaXRjZD1NQSoqJm1hY2Fkcj1NREF3T1dKbU1URXlNak16Jmxhbmc9TURJKiZiaXJ0aD1NREV3TVEqKiZkZXZ0aW1lPU1qWXhNakEzTWpNd05EQXkmZGV2bmFtZT1SQUJUQUEqKiZhY3Rpb249VTFaRFRFOUQmc3ZjPU9UQXdNQSoq"
+  },
+  "response": {
+   "status": 200,
+   "reason": "OK",
+   "headers": [
+    [
+     "Date",
+     "Mon, 07 Dec 2026 23:03:05 GMT"
+    ],
+    [
+     "Server",
+     "WSGIServer/0.2 CPython/3.12.16"
+    ],
+    [
+     "Content-Type",
+     "text/plain;charset=ISO-8859-1"
+    ],
+    [
+     "Content-Length",
+     "158"
+    ]
+   ],
+   "body_b64": "cmV0cnk9TUEqKiZyZXR1cm5jZD1NREEzJnN0YXR1c2RhdGE9V1EqKiZzdmNob3N0PVpHeHpNUzV1YVc1MFpXNWtiM2RwWm1rdWJtVjAmdG9rZW49UVVGQlFVRkJRVUZCUVVGQlFVRkJRVUZCUVVGQlFVRkJRVUZCUVVGQlFVRSomZGF0ZXRpbWU9TWpBeU5qRXlNRGN5TXpBek1EVSo="
+  }
+ },
+ {
+  "t": 1.168,
+  "request": {
+   "method": "POST",
+   "path": "/download",
+   "headers": [
+    [
+     "Host",
+     "dls1.nintendowifi.net"
+    ],
+    [
+     "User-Agent",
+     "Nitro WiFi SDK/5.3"
+    ],
+    [
+     "Content-Type",
+     "application/x-www-form-urlencoded"
+    ],
+    [
+     "Content-Length",
+     "238"
+    ]
+   ],
+   "body_b64": "Z2FtZWNkPVNWSkJUdyUyQSUyQSZyaGdhbWVjZD1TVkpDUmclMkElMkEmcGFzc3dkPVYxZzVlRGRhYURaS00yRkNRelI2VVElMkElMkEmdG9rZW49JnVzZXJpZD1ORGc1TlRnMk5qZ3hNamN4TXclMkElMkEmbWFjYWRyPU1EQXdPV0ptTVRFeU1qTXomYWN0aW9uPWJHbHpkQSUyQSUyQSZhdHRyMT1UVmxUVkVWU1dWOUcmYXBpbmZvPU1EQTZNREF3TURBd01DMHdNQSUyQSUyQSZvZmZzZXQ9TUElMkElMkEmbnVtPU1UQSUyQQ=="
+  },
+  "response": {
+   "status": 200,
+   "reason": "OK",
+   "headers": [
+    [
+     "Date",
+     "Mon, 07 Dec 2026 23:03:05 GMT"
+    ],
+    [
+     "Server",
+     "WSGIServer/0.2 CPython/3.12.16"
+    ],
+    [
+     "Content-Type",
+     "text/plain"
+    ],
+    [
+     "Content-Length",
+     "45"
+    ]
+   ],
+   "body_b64": "RzAwMzJfdmljdGluaV9mci5wZ2YJCU1ZU1RFUllfRgkyMDAwMDAJCTcyMA0K"
+  }
+ },
+ {
+  "t": 1.25,
+  "request": {
+   "method": "POST",
+   "path": "/download",
+   "headers": [
+    [
+     "Host",
+     "dls1.nintendowifi.net"
+    ],
+    [
+     "User-Agent",
+     "Nitro WiFi SDK/5.3"
+    ],
+    [
+     "Content-Type",
+     "application/x-www-form-urlencoded"
+    ],
+    [
+     "Content-Length",
+     "253"
+    ]
+   ],
+   "body_b64": "Z2FtZWNkPVNWSkJUdyUyQSUyQSZyaGdhbWVjZD1TVkpDUmclMkElMkEmcGFzc3dkPVYxZzVlRGRhYURaS00yRkNRelI2VVElMkElMkEmdG9rZW49JnVzZXJpZD1ORGc1TlRnMk5qZ3hNamN4TXclMkElMkEmbWFjYWRyPU1EQXdPV0ptTVRFeU1qTXomYWN0aW9uPVkyOXVkR1Z1ZEhNJTJBJmF0dHIxPVRWbFRWRVZTV1Y5RyZhcGluZm89TURBNk1EQXdNREF3TUMwd01BJTJBJTJBJmNvbnRlbnRzPVJ6QXdNekpmZG1samRHbHVhVjltY2k1d1oyWSUyQQ=="
+  },
+  "response": {
+   "status": 200,
+   "reason": "OK",
+   "headers": [
+    [
+     "Date",
+     "Mon, 07 Dec 2026 23:03:06 GMT"
+    ],
+    [
+     "Server",
+     "WSGIServer/0.2 CPython/3.12.16"
+    ],
+    [
+     "Content-Type",
+     "application/x-dsdl"
+    ],
+    [
+     "Content-Length",
+     "720"
+    ]
+   ],
+   "body_sha1": "6d5f0cee7f9b1895d19f507d190e3f9ea9bf2419",
+   "body_size": 720
+  }
+ }
+]

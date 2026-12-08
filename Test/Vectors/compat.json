@@ -1,0 +1,724 @@
+{
+ "cases": [
+  {
+   "ref": "g4_pcd_mew_all",
+   "code": "ADAF",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g4_pcd_mew_all",
+   "code": "APAE",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g4_pcd_mew_all",
+   "code": "CPUF",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g4_pcd_mew_all",
+   "code": "IPKE",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g4_pcd_mew_all",
+   "code": "IPGF",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g4_pcd_mew_all",
+   "code": "IRBF",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IRBF is a Gen 5 game (Black)"
+  },
+  {
+   "ref": "g4_pcd_mew_all",
+   "code": "IRAO",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IRAO is a Gen 5 game (White)"
+  },
+  {
+   "ref": "g4_pcd_mew_all",
+   "code": "IREF",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IREF is a Gen 5 game (Black 2)"
+  },
+  {
+   "ref": "g4_pcd_mew_all",
+   "code": "IRDO",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IRDO is a Gen 5 game (White 2)"
+  },
+  {
+   "ref": "g4_pcd_mew_all",
+   "code": "IRBJ",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IRBJ is a Gen 5 game (Black)"
+  },
+  {
+   "ref": "g4_wc4_dp_only",
+   "code": "ADAF",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g4_wc4_dp_only",
+   "code": "APAE",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g4_wc4_dp_only",
+   "code": "CPUF",
+   "ok": false,
+   "why_not": "the card can only be received by Diamond, Pearl, not Platinum"
+  },
+  {
+   "ref": "g4_wc4_dp_only",
+   "code": "IPKE",
+   "ok": false,
+   "why_not": "the card can only be received by Diamond, Pearl, not HeartGold"
+  },
+  {
+   "ref": "g4_wc4_dp_only",
+   "code": "IPGF",
+   "ok": false,
+   "why_not": "the card can only be received by Diamond, Pearl, not SoulSilver"
+  },
+  {
+   "ref": "g4_wc4_dp_only",
+   "code": "IRBF",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IRBF is a Gen 5 game (Black)"
+  },
+  {
+   "ref": "g4_wc4_dp_only",
+   "code": "IRAO",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IRAO is a Gen 5 game (White)"
+  },
+  {
+   "ref": "g4_wc4_dp_only",
+   "code": "IREF",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IREF is a Gen 5 game (Black 2)"
+  },
+  {
+   "ref": "g4_wc4_dp_only",
+   "code": "IRDO",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IRDO is a Gen 5 game (White 2)"
+  },
+  {
+   "ref": "g4_wc4_dp_only",
+   "code": "IRBJ",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IRBJ is a Gen 5 game (Black)"
+  },
+  {
+   "ref": "g4_pcd_hgss_item",
+   "code": "ADAF",
+   "ok": false,
+   "why_not": "the card can only be received by HeartGold, SoulSilver, not Diamond"
+  },
+  {
+   "ref": "g4_pcd_hgss_item",
+   "code": "APAE",
+   "ok": false,
+   "why_not": "the card can only be received by HeartGold, SoulSilver, not Pearl"
+  },
+  {
+   "ref": "g4_pcd_hgss_item",
+   "code": "CPUF",
+   "ok": false,
+   "why_not": "the card can only be received by HeartGold, SoulSilver, not Platinum"
+  },
+  {
+   "ref": "g4_pcd_hgss_item",
+   "code": "IPKE",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g4_pcd_hgss_item",
+   "code": "IPGF",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g4_pcd_hgss_item",
+   "code": "IRBF",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IRBF is a Gen 5 game (Black)"
+  },
+  {
+   "ref": "g4_pcd_hgss_item",
+   "code": "IRAO",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IRAO is a Gen 5 game (White)"
+  },
+  {
+   "ref": "g4_pcd_hgss_item",
+   "code": "IREF",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IREF is a Gen 5 game (Black 2)"
+  },
+  {
+   "ref": "g4_pcd_hgss_item",
+   "code": "IRDO",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IRDO is a Gen 5 game (White 2)"
+  },
+  {
+   "ref": "g4_pcd_hgss_item",
+   "code": "IRBJ",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IRBJ is a Gen 5 game (Black)"
+  },
+  {
+   "ref": "g4_pcd_platinum_key",
+   "code": "ADAF",
+   "ok": false,
+   "why_not": "the card can only be received by Platinum, not Diamond"
+  },
+  {
+   "ref": "g4_pcd_platinum_key",
+   "code": "APAE",
+   "ok": false,
+   "why_not": "the card can only be received by Platinum, not Pearl"
+  },
+  {
+   "ref": "g4_pcd_platinum_key",
+   "code": "CPUF",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g4_pcd_platinum_key",
+   "code": "IPKE",
+   "ok": false,
+   "why_not": "the card can only be received by Platinum, not HeartGold"
+  },
+  {
+   "ref": "g4_pcd_platinum_key",
+   "code": "IPGF",
+   "ok": false,
+   "why_not": "the card can only be received by Platinum, not SoulSilver"
+  },
+  {
+   "ref": "g4_pcd_platinum_key",
+   "code": "IRBF",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IRBF is a Gen 5 game (Black)"
+  },
+  {
+   "ref": "g4_pcd_platinum_key",
+   "code": "IRAO",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IRAO is a Gen 5 game (White)"
+  },
+  {
+   "ref": "g4_pcd_platinum_key",
+   "code": "IREF",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IREF is a Gen 5 game (Black 2)"
+  },
+  {
+   "ref": "g4_pcd_platinum_key",
+   "code": "IRDO",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IRDO is a Gen 5 game (White 2)"
+  },
+  {
+   "ref": "g4_pcd_platinum_key",
+   "code": "IRBJ",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IRBJ is a Gen 5 game (Black)"
+  },
+  {
+   "ref": "g4_pcd_manaphy_egg",
+   "code": "ADAF",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g4_pcd_manaphy_egg",
+   "code": "APAE",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g4_pcd_manaphy_egg",
+   "code": "CPUF",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g4_pcd_manaphy_egg",
+   "code": "IPKE",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g4_pcd_manaphy_egg",
+   "code": "IPGF",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g4_pcd_manaphy_egg",
+   "code": "IRBF",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IRBF is a Gen 5 game (Black)"
+  },
+  {
+   "ref": "g4_pcd_manaphy_egg",
+   "code": "IRAO",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IRAO is a Gen 5 game (White)"
+  },
+  {
+   "ref": "g4_pcd_manaphy_egg",
+   "code": "IREF",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IREF is a Gen 5 game (Black 2)"
+  },
+  {
+   "ref": "g4_pcd_manaphy_egg",
+   "code": "IRDO",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IRDO is a Gen 5 game (White 2)"
+  },
+  {
+   "ref": "g4_pcd_manaphy_egg",
+   "code": "IRBJ",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IRBJ is a Gen 5 game (Black)"
+  },
+  {
+   "ref": "g5_pgf_victini",
+   "code": "ADAF",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; ADAF is a Gen 4 game (Diamond)"
+  },
+  {
+   "ref": "g5_pgf_victini",
+   "code": "APAE",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; APAE is a Gen 4 game (Pearl)"
+  },
+  {
+   "ref": "g5_pgf_victini",
+   "code": "CPUF",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; CPUF is a Gen 4 game (Platinum)"
+  },
+  {
+   "ref": "g5_pgf_victini",
+   "code": "IPKE",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; IPKE is a Gen 4 game (HeartGold)"
+  },
+  {
+   "ref": "g5_pgf_victini",
+   "code": "IPGF",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; IPGF is a Gen 4 game (SoulSilver)"
+  },
+  {
+   "ref": "g5_pgf_victini",
+   "code": "IRBF",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g5_pgf_victini",
+   "code": "IRAO",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g5_pgf_victini",
+   "code": "IREF",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g5_pgf_victini",
+   "code": "IRDO",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g5_pgf_victini",
+   "code": "IRBJ",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g5_wc5_item",
+   "code": "ADAF",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; ADAF is a Gen 4 game (Diamond)"
+  },
+  {
+   "ref": "g5_wc5_item",
+   "code": "APAE",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; APAE is a Gen 4 game (Pearl)"
+  },
+  {
+   "ref": "g5_wc5_item",
+   "code": "CPUF",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; CPUF is a Gen 4 game (Platinum)"
+  },
+  {
+   "ref": "g5_wc5_item",
+   "code": "IPKE",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; IPKE is a Gen 4 game (HeartGold)"
+  },
+  {
+   "ref": "g5_wc5_item",
+   "code": "IPGF",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; IPGF is a Gen 4 game (SoulSilver)"
+  },
+  {
+   "ref": "g5_wc5_item",
+   "code": "IRBF",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g5_wc5_item",
+   "code": "IRAO",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g5_wc5_item",
+   "code": "IREF",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g5_wc5_item",
+   "code": "IRDO",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g5_wc5_item",
+   "code": "IRBJ",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g5_pgf_black2_only",
+   "code": "ADAF",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; ADAF is a Gen 4 game (Diamond)"
+  },
+  {
+   "ref": "g5_pgf_black2_only",
+   "code": "APAE",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; APAE is a Gen 4 game (Pearl)"
+  },
+  {
+   "ref": "g5_pgf_black2_only",
+   "code": "CPUF",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; CPUF is a Gen 4 game (Platinum)"
+  },
+  {
+   "ref": "g5_pgf_black2_only",
+   "code": "IPKE",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; IPKE is a Gen 4 game (HeartGold)"
+  },
+  {
+   "ref": "g5_pgf_black2_only",
+   "code": "IPGF",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; IPGF is a Gen 4 game (SoulSilver)"
+  },
+  {
+   "ref": "g5_pgf_black2_only",
+   "code": "IRBF",
+   "ok": false,
+   "why_not": "the card can only be received by Black 2, not Black"
+  },
+  {
+   "ref": "g5_pgf_black2_only",
+   "code": "IRAO",
+   "ok": false,
+   "why_not": "the card can only be received by Black 2, not White"
+  },
+  {
+   "ref": "g5_pgf_black2_only",
+   "code": "IREF",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g5_pgf_black2_only",
+   "code": "IRDO",
+   "ok": false,
+   "why_not": "the card can only be received by Black 2, not White 2"
+  },
+  {
+   "ref": "g5_pgf_black2_only",
+   "code": "IRBJ",
+   "ok": false,
+   "why_not": "the card can only be received by Black 2, not Black"
+  },
+  {
+   "ref": "g5_pgf_power",
+   "code": "ADAF",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; ADAF is a Gen 4 game (Diamond)"
+  },
+  {
+   "ref": "g5_pgf_power",
+   "code": "APAE",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; APAE is a Gen 4 game (Pearl)"
+  },
+  {
+   "ref": "g5_pgf_power",
+   "code": "CPUF",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; CPUF is a Gen 4 game (Platinum)"
+  },
+  {
+   "ref": "g5_pgf_power",
+   "code": "IPKE",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; IPKE is a Gen 4 game (HeartGold)"
+  },
+  {
+   "ref": "g5_pgf_power",
+   "code": "IPGF",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; IPGF is a Gen 4 game (SoulSilver)"
+  },
+  {
+   "ref": "g5_pgf_power",
+   "code": "IRBF",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g5_pgf_power",
+   "code": "IRAO",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g5_pgf_power",
+   "code": "IREF",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g5_pgf_power",
+   "code": "IRDO",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g5_pgf_power",
+   "code": "IRBJ",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g5_wc5full_bw_fr",
+   "code": "ADAF",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; ADAF is a Gen 4 game (Diamond)"
+  },
+  {
+   "ref": "g5_wc5full_bw_fr",
+   "code": "APAE",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; APAE is a Gen 4 game (Pearl)"
+  },
+  {
+   "ref": "g5_wc5full_bw_fr",
+   "code": "CPUF",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; CPUF is a Gen 4 game (Platinum)"
+  },
+  {
+   "ref": "g5_wc5full_bw_fr",
+   "code": "IPKE",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; IPKE is a Gen 4 game (HeartGold)"
+  },
+  {
+   "ref": "g5_wc5full_bw_fr",
+   "code": "IPGF",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; IPGF is a Gen 4 game (SoulSilver)"
+  },
+  {
+   "ref": "g5_wc5full_bw_fr",
+   "code": "IRBF",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g5_wc5full_bw_fr",
+   "code": "IRAO",
+   "ok": false,
+   "why_not": "the file is restricted to fr games; IRAO is en"
+  },
+  {
+   "ref": "g5_wc5full_bw_fr",
+   "code": "IREF",
+   "ok": false,
+   "why_not": "the card can only be received by Black, White, not Black 2"
+  },
+  {
+   "ref": "g5_wc5full_bw_fr",
+   "code": "IRDO",
+   "ok": false,
+   "why_not": "the card can only be received by Black, White, not White 2"
+  },
+  {
+   "ref": "g5_wc5full_bw_fr",
+   "code": "IRBJ",
+   "ok": false,
+   "why_not": "the file is restricted to fr games; IRBJ is ja"
+  },
+  {
+   "ref": "g5_bin_b2w2_en",
+   "code": "ADAF",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; ADAF is a Gen 4 game (Diamond)"
+  },
+  {
+   "ref": "g5_bin_b2w2_en",
+   "code": "APAE",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; APAE is a Gen 4 game (Pearl)"
+  },
+  {
+   "ref": "g5_bin_b2w2_en",
+   "code": "CPUF",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; CPUF is a Gen 4 game (Platinum)"
+  },
+  {
+   "ref": "g5_bin_b2w2_en",
+   "code": "IPKE",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; IPKE is a Gen 4 game (HeartGold)"
+  },
+  {
+   "ref": "g5_bin_b2w2_en",
+   "code": "IPGF",
+   "ok": false,
+   "why_not": "this is a Gen 5 event; IPGF is a Gen 4 game (SoulSilver)"
+  },
+  {
+   "ref": "g5_bin_b2w2_en",
+   "code": "IRBF",
+   "ok": false,
+   "why_not": "the card can only be received by Black 2, White 2, not Black"
+  },
+  {
+   "ref": "g5_bin_b2w2_en",
+   "code": "IRAO",
+   "ok": false,
+   "why_not": "the card can only be received by Black 2, White 2, not White"
+  },
+  {
+   "ref": "g5_bin_b2w2_en",
+   "code": "IREF",
+   "ok": false,
+   "why_not": "the file is restricted to en games; IREF is fr"
+  },
+  {
+   "ref": "g5_bin_b2w2_en",
+   "code": "IRDO",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g5_bin_b2w2_en",
+   "code": "IRBJ",
+   "ok": false,
+   "why_not": "the card can only be received by Black 2, White 2, not Black"
+  },
+  {
+   "ref": "g4_myg_from_pcd",
+   "code": "ADAF",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g4_myg_from_pcd",
+   "code": "APAE",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g4_myg_from_pcd",
+   "code": "CPUF",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g4_myg_from_pcd",
+   "code": "IPKE",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g4_myg_from_pcd",
+   "code": "IPGF",
+   "ok": true,
+   "why_not": null
+  },
+  {
+   "ref": "g4_myg_from_pcd",
+   "code": "IRBF",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IRBF is a Gen 5 game (Black)"
+  },
+  {
+   "ref": "g4_myg_from_pcd",
+   "code": "IRAO",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IRAO is a Gen 5 game (White)"
+  },
+  {
+   "ref": "g4_myg_from_pcd",
+   "code": "IREF",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IREF is a Gen 5 game (Black 2)"
+  },
+  {
+   "ref": "g4_myg_from_pcd",
+   "code": "IRDO",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IRDO is a Gen 5 game (White 2)"
+  },
+  {
+   "ref": "g4_myg_from_pcd",
+   "code": "IRBJ",
+   "ok": false,
+   "why_not": "this is a Gen 4 event; IRBJ is a Gen 5 game (Black)"
+  }
+ ]
+}

@@ -1,0 +1,90 @@
+{
+ "encode": [
+  {
+   "plain_hex": "6c6f67696e",
+   "encoded": "bG9naW4*"
+  },
+  {
+   "plain_hex": "646c73312e6e696e74656e646f776966692e6e6574",
+   "encoded": "ZGxzMS5uaW50ZW5kb3dpZmkubmV0"
+  },
+  {
+   "plain_hex": "",
+   "encoded": ""
+  },
+  {
+   "plain_hex": "41",
+   "encoded": "QQ**"
+  },
+  {
+   "plain_hex": "4142",
+   "encoded": "QUI*"
+  },
+  {
+   "plain_hex": "414243",
+   "encoded": "QUJD"
+  },
+  {
+   "plain_hex": "30",
+   "encoded": "MA**"
+  },
+  {
+   "plain_hex": "4d5953544552595f46",
+   "encoded": "TVlTVEVSWV9G"
+  },
+  {
+   "plain_hex": "fffe0020e9",
+   "encoded": "--4AIOk*"
+  }
+ ],
+ "parse_body": [
+  {
+   "body": "action=bG9naW4*&gamecd=Q1BVRg**&sdkver=MDAzMDAz",
+   "params": {
+    "action": "login",
+    "gamecd": "CPUF",
+    "sdkver": "003003"
+   }
+  },
+  {
+   "body": "gamecd=SVJBTw**&rhgamecd=SVJCRg**&action=Y291bnQ*&attr1=TVlTVEVSWV9G&token=QUFB",
+   "params": {
+    "gamecd": "IRAO",
+    "rhgamecd": "IRBF",
+    "action": "count",
+    "attr1": "MYSTERY_F",
+    "token": "AAA"
+   }
+  },
+  {
+   "body": "action=Y29udGVudHM*&gamecd=Q1BVRg**&contents=YWJjZGVmMDEyMzQ1Lm15Zw**",
+   "params": {
+    "action": "contents",
+    "gamecd": "CPUF",
+    "contents": "abcdef012345.myg"
+   }
+  },
+  {
+   "body": "weird=not*base64!&empty=&noeq",
+   "params": {
+    "weird": "not*base64!",
+    "empty": ""
+   }
+  }
+ ],
+ "format_body": [
+  {
+   "pairs": [
+    [
+     "returncd",
+     "001"
+    ],
+    [
+     "datetime",
+     "20261207183000"
+    ]
+   ],
+   "body": "returncd=MDAx&datetime=MjAyNjEyMDcxODMwMDA*"
+  }
+ ]
+}
