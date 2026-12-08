@@ -100,15 +100,30 @@ public:
 
 ## Network and permissions
 
-| Port | Bind | Purpose |
+| Port | Purpose |
+|---|---|
+| 53 udp+tcp | DNS |
+| 80 tcp | conntest |
+| 443 tcp | NAS + DLS1 over SSLv3 |
+| 27900 udp | GameSpy availability check (Gen 5) |
+| 29900 tcp | GameSpy presence login, GPCM (Gen 5) |
+
+Where the services listen (the same rule for all five):
+
+| OS | Listens on | Why |
 |---|---|---|
-| 53 udp+tcp | the chosen LAN interface's IP (not 0.0.0.0: avoids systemd-resolved and others on Linux) | DNS |
-| 80 tcp | same | conntest |
-| 443 tcp | same | NAS + DLS1 over SSLv3 |
+| macOS | 0.0.0.0 (every network of the computer) | macOS lets a normal user open ports < 1024 only on the any-address; a specific IP gives "permission denied" (seen on macOS 15.5) |
+| Linux | the chosen LAN interface's IP | not 0.0.0.0: avoids systemd-resolved (127.0.0.53:53) and others; 0.0.0.0 is tried only if the chosen IP is refused with "permission denied" |
+| Windows | the chosen LAN interface's IP | same fallback to 0.0.0.0 on "permission denied" |
+
+Whatever it listens on, the DS is told the chosen IP (DNS answers, the IP shown). A chosen IP that isn't on the
+computer is reported even where the services would listen on 0.0.0.0. The window and headless output say where each
+service listens.
 
 - The app lists the machine's IPv4 interfaces and picks the default-route one; the user can change it. That IP is
   what the DS gets as DNS and what Nintendo domains resolve to.
-- macOS 10.14+: no root needed for ports < 1024. The firewall may ask to allow incoming connections.
+- macOS 10.14+: no root needed for ports < 1024 **on the any-address only**. The firewall, when on, asks to allow
+  incoming connections.
 - Windows: the firewall asks on first start; port 53 can be taken by Internet Connection Sharing, port 80 by
   IIS/http.sys: detect "address in use" and say which service usually holds it.
 - Linux: ports < 1024 need `cap_net_bind_service`. The app detects the failure and shows the one command to run
