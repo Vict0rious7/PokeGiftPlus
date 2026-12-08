@@ -255,7 +255,7 @@ jobs:
             ## Download
 
             - **Windows (10 or 11, 64-bit):** `PokeGiftPlus-windows.zip` below. Unzip it anywhere (not inside the zip view) and run `PokeGiftPlus.exe` in the `PokeGiftPlus` folder. Windows may say "Windows protected your PC" because the app isn't signed: click **More info → Run anyway**. Allow it on private networks when the firewall asks.
-            - **macOS (Intel or Apple Silicon):** `PokeGiftPlus-macos.zip` below. Unzip, move `PokeGiftPlus.app` to Applications, then right-click it → **Open** the first time (the app isn't notarised). Allow incoming connections when macOS asks.
+            - **macOS (Intel or Apple Silicon):** `PokeGiftPlus-macos.zip` below. Unzip, move `PokeGiftPlus.app` to Applications and open it. The app isn't notarised: the first time, click **Done**, then **System Settings → Privacy & Security → Open Anyway** (on macOS 15, right-click → Open no longer works for this). If the firewall is on, allow incoming connections when macOS asks.
             - **Linux (x86-64):** `PokeGiftPlus-linux-x86_64.AppImage` below. Make it executable (`chmod +x`) and run it. Ports below 1024 need one command, which the app shows with a Copy button.
 
             You bring your own Wii certificate and event files: the app never ships or downloads them.
