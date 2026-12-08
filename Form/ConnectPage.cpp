@@ -261,8 +261,13 @@ void ConnectPage::refresh()
             color = Ui::failColor();
             break;
         }
-        auto *row = Ui::paragraph(QStringLiteral("<b>%1</b> <span style=\"color:%2\">● %3</span> — %4")
-                                      .arg(s.service, color.name(), state.toHtmlEscaped(), purpose.value(i)));
+        QString where;
+        if (s.kind == Net::ServiceState::Kind::Running)
+            where = s.anyAddress ? tr(" · listens on %1 (every network)").arg(s.address) : tr(" · listens on %1").arg(s.address);
+        auto *row = Ui::paragraph(QStringLiteral("<b>%1</b> <span style=\"color:%2\">● %3</span> — %4<span style=\"color: palette(placeholder-text)\">%5</span>")
+                                      .arg(s.service, color.name(), state.toHtmlEscaped(), purpose.value(i), where.toHtmlEscaped()));
+        if (!s.listenNote.isEmpty())
+            row->setToolTip(s.listenNote);
         services_->addWidget(row);
         if (!s.message.isEmpty())
         {

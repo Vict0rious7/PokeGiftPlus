@@ -5,6 +5,7 @@
 #include "SettingsDialog.hpp"
 #include "AppContext.hpp"
 #include "Widgets.hpp"
+#include <Core/Net/BindError.hpp>
 #include <Core/Net/Interfaces.hpp>
 #include <QCheckBox>
 #include <QComboBox>
@@ -37,6 +38,9 @@ SettingsDialog::SettingsDialog(AppContext *app, QWidget *parent) : QDialog(paren
     interface_->setCurrentIndex(std::max(0, current));
     form->addRow(tr("Network"), interface_);
     form->addRow(QString(), Ui::note(tr("The address the DS uses as DNS. Change it only if this computer is on several networks.")));
+    if (Net::listensOnAnyFirst())
+        form->addRow(QString(), Ui::note(tr("On a Mac the services listen on every network of this computer (0.0.0.0): macOS lets apps "
+                                            "open ports below 1024 only there. The DS is still told the address above.")));
 
     startOnLaunch_ = new QCheckBox(tr("Start the server when the app opens"));
     startOnLaunch_->setChecked(app->startOnLaunch());

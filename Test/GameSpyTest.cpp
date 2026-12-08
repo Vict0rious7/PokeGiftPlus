@@ -6,6 +6,7 @@
 #include "GameSpyTest.hpp"
 #include "Helpers.hpp"
 #include <Core/Net/Profiles.hpp>
+#include <Form/Diagnosis.hpp>
 #include <Core/Net/Server.hpp>
 #include <Core/Util/Md5.hpp>
 #include <Core/Wfc/GameSpy.hpp>
@@ -300,6 +301,15 @@ void GameSpyTest::profileRefused()
         const Net::SessionStep *login = s->lastStep("gs-login");
         detail = login->detail;
         ok = login->ok;
+        if (!ok)
+        {
+            // The earlier "gs-login ok" stays in the step log, but the summary and the Live timeline show the failure.
+            QVERIFY(s->summary().contains(QStringLiteral("gs-login ✗")));
+            QVERIFY(!s->summary().contains(QStringLiteral("gs-login ✓")));
+            const Diagnosis d = diagnose(*s, QDateTime::currentDateTimeUtc());
+            QCOMPARE(d.highlight, QStringLiteral("gs-login"));
+            QCOMPARE(int(d.action), int(Diagnosis::Action::FriendCode));
+        }
         server.stop();
     };
     bool ok0 = true, ok1 = true, ok2 = false;

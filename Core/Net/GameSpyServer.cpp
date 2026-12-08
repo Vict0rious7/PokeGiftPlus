@@ -72,8 +72,12 @@ namespace Net
         avail.service = QStringLiteral("GameSpy check");
         avail.address = QStringLiteral("%1:%2").arg(ip.toString()).arg(availablePort);
         udp_ = new QUdpSocket(this);
-        if (udp_->bind(ip, availablePort))
+        const BindOutcome u = bindWithPolicy(
+            ip, [this, availablePort](const QHostAddress &a) { return udp_->bind(a, availablePort); },
+            [this] { return qMakePair(udp_->error(), udp_->errorString()); });
+        if (u.ok)
         {
+            describeListen(avail, u, availablePort);
             avail.kind = ServiceState::Kind::Running;
             connect(udp_, &QUdpSocket::readyRead, this, [this] {
                 while (udp_ && udp_->hasPendingDatagrams())
@@ -92,7 +96,7 @@ namespace Net
         }
         else
         {
-            describeBindError(avail, udp_->error(), udp_->errorString(), availablePort, ip.toString(), QStringLiteral("UDP"));
+            describeBindError(avail, u.error, u.errorString, availablePort, ip.toString(), QStringLiteral("UDP"));
             udp_->deleteLater();
             udp_ = nullptr;
         }
@@ -101,8 +105,12 @@ namespace Net
         login.service = QStringLiteral("GameSpy login");
         login.address = QStringLiteral("%1:%2").arg(ip.toString()).arg(gpcmPort);
         tcp_ = new QTcpServer(this);
-        if (tcp_->listen(ip, gpcmPort))
+        const BindOutcome t = bindWithPolicy(
+            ip, [this, gpcmPort](const QHostAddress &a) { return tcp_->listen(a, gpcmPort); },
+            [this] { return qMakePair(tcp_->serverError(), tcp_->errorString()); });
+        if (t.ok)
         {
+            describeListen(login, t, gpcmPort);
             login.kind = ServiceState::Kind::Running;
             connect(tcp_, &QTcpServer::newConnection, this, [this] {
                 while (QTcpSocket *s = tcp_->nextPendingConnection())
@@ -111,7 +119,7 @@ namespace Net
         }
         else
         {
-            describeBindError(login, tcp_->serverError(), tcp_->errorString(), gpcmPort, ip.toString(), QStringLiteral("TCP"));
+            describeBindError(login, t.error, t.errorString, gpcmPort, ip.toString(), QStringLiteral("TCP"));
             tcp_->deleteLater();
             tcp_ = nullptr;
         }

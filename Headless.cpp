@@ -9,7 +9,8 @@
  *   import added <sha1> <title> | import present <sha1> <title> (already in the data folder) | import skipped <file>: <reason>
  *   armed <gamecd> <id> <title>
  *   friend-code <IRB|IRA|IRE|IRD> <code>
- *   service <DNS|HTTP|HTTPS|GameSpy check|GameSpy login> <state> <ip:port> [message]   (service names may hold a space)
+ *   service <DNS|HTTP|HTTPS|GameSpy check|GameSpy login> <state> <listen ip:port> [message]   (names may hold a space;
+ *           0.0.0.0 = every network of this computer, the macOS default; the DS is still told --ip)
  *   ready <ip>
  *   step <time> <ds ip> <gamecd or -> <step> ok|fail <detail>
  *   session <id> <ds ip> <gamecd or -> <result> <summary>
@@ -224,7 +225,11 @@ int runHeadless(const QStringList &arguments)
     const bool all = server.start(p.value("ip"), ports);
     for (const auto &s : server.states())
     {
-        QString extra = s.message.isEmpty() ? s.note : s.message;
+        QStringList parts;
+        for (const QString &t : { s.message, s.note, s.listenNote })
+            if (!t.isEmpty())
+                parts << t;
+        QString extra = parts.join(QStringLiteral("; "));
         if (!s.fixCommand.isEmpty())
             extra += " " + s.fixCommand;
         out(QStringLiteral("service %1 %2 %3%4").arg(s.service, Net::kindKey(s.kind), s.address, extra.isEmpty() ? QString() : " " + oneLine(extra)));

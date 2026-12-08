@@ -210,10 +210,93 @@ void NetTest::wholeSession()
     QVERIFY(QFile::exists(dir.filePath("sessions.jsonl")));
 }
 
+void NetTest::bindPolicy()
+{
+    using Net::BindOutcome;
+    const QHostAddress chosen("192.168.1.20"), any(QHostAddress::AnyIPv4);
+    QList<QHostAddress> tried;
+    QAbstractSocket::SocketError next = QAbstractSocket::SocketAccessError;
+    auto open = [&](const QHostAddress &a) {
+        tried << a;
+        return a == any && next == QAbstractSocket::UnknownSocketError; // only the any-address can succeed
+    };
+    auto lastError = [&] { return qMakePair(next, QStringLiteral("Permission denied")); };
+
+    // Chosen IP first; permission denied there -> the any-address.
+    Net::setBindPolicyForTests(0, false);
+    next = QAbstractSocket::UnknownSocketError;
+    auto realOpen = [&](const QHostAddress &a) {
+        tried << a;
+        return a == any;
+    };
+    auto accessError = [&] { return qMakePair(QAbstractSocket::SocketAccessError, QStringLiteral("Permission denied")); };
+    BindOutcome o = Net::bindWithPolicy(chosen, realOpen, accessError);
+    QVERIFY(o.ok);
+    QVERIFY(o.fellBack);
+    QCOMPARE(o.address, any);
+    QCOMPARE(tried, QList<QHostAddress>({ chosen, any }));
+
+    // Address in use on the chosen IP: no retry elsewhere, the error is reported.
+    tried.clear();
+    auto inUse = [&] { return qMakePair(QAbstractSocket::AddressInUseError, QStringLiteral("in use")); };
+    o = Net::bindWithPolicy(chosen, [&](const QHostAddress &a) { tried << a; return false; }, inUse);
+    QVERIFY(!o.ok);
+    QCOMPARE(o.error, QAbstractSocket::AddressInUseError);
+    QCOMPARE(tried.size(), 1);
+
+    // Both refused: the first error (permission denied on the chosen IP) is the one reported.
+    tried.clear();
+    next = QAbstractSocket::SocketAccessError;
+    o = Net::bindWithPolicy(chosen, open, lastError);
+    QVERIFY(!o.ok);
+    QCOMPARE(o.error, QAbstractSocket::SocketAccessError);
+    QCOMPARE(tried.size(), 2);
+
+    // Any-address first (the macOS default): one attempt, on 0.0.0.0.
+    Net::setBindPolicyForTests(1, false);
+    tried.clear();
+    o = Net::bindWithPolicy(chosen, realOpen, accessError);
+    QVERIFY(o.ok);
+    QVERIFY(!o.fellBack);
+    QCOMPARE(tried, QList<QHostAddress>({ any }));
+
+    // The whole server, with the system refusing every specific address (as macOS does below 1024):
+    // all five services start on 0.0.0.0, and DNS still tells the DS the chosen address.
+    Net::setBindPolicyForTests(0, true);
+    QTemporaryDir dir;
+    Event::Library lib(dir.path());
+    lib.load();
+    Net::Certificates certs(dir.path());
+    Net::Profiles profiles(dir.path());
+    Net::Server server(&lib, &certs, &profiles);
+    const Net::Ports ports { freePort(), freePort(), freePort(), freePort(), freePort() };
+    const bool started = server.start("127.0.0.1", ports);
+    const auto states = server.states();
+    QUdpSocket udp;
+    udp.bind(QHostAddress::LocalHost, 0);
+    udp.writeDatagram(toQ(Util::fromHex("beef0100000100000000000004646c73310c6e696e74656e646f77696669036e65740000010001")), QHostAddress::LocalHost,
+                      ports.dns);
+    QTRY_VERIFY_WITH_TIMEOUT(udp.hasPendingDatagrams(), 3000);
+    const QByteArray reply = udp.receiveDatagram().data();
+    server.stop();
+    Net::setBindPolicyForTests(-1, false);
+    QVERIFY(started);
+    QCOMPARE(states.size(), 5);
+    for (const auto &s : states)
+    {
+        QCOMPARE(int(s.kind), int(Net::ServiceState::Kind::Running));
+        QVERIFY(s.anyAddress);
+        QVERIFY(s.address.startsWith("0.0.0.0:"));
+        QVERIFY(s.listenNote.contains("refused the chosen address"));
+    }
+    QCOMPARE(reply.right(4), QByteArray::fromHex("7f000001"));
+}
+
 void NetTest::portInUse()
 {
+    // Held on 0.0.0.0: conflicts both with a listener on 127.0.0.1 (Linux, Windows) and on 0.0.0.0 (macOS).
     QTcpServer holder;
-    QVERIFY(holder.listen(QHostAddress::LocalHost, 0));
+    QVERIFY(holder.listen(QHostAddress::AnyIPv4, 0));
     QTemporaryDir dir;
     Event::Library lib(dir.path());
     lib.load();

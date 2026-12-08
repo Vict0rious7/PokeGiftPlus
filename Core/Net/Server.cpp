@@ -8,6 +8,7 @@
 #include "HttpServer.hpp"
 #include <QDateTime>
 #include <QDir>
+#include <QNetworkInterface>
 #include <QRegularExpression>
 #include <QTimer>
 
@@ -189,6 +190,20 @@ namespace Net
                 s.kind = ServiceState::Kind::NoAddress;
                 s.message = ip.isEmpty() ? QStringLiteral("This computer has no network address: connect it to the DS's Wi-Fi network.")
                                          : QStringLiteral("%1 isn't a valid IPv4 address.").arg(ip);
+                states_ << s;
+            }
+            emit statesChanged();
+            return false;
+        }
+        // Services may listen on 0.0.0.0 (macOS), so check here that the DS will be told an address of this computer.
+        if (!address.isLoopback() && !QNetworkInterface::allAddresses().contains(address))
+        {
+            for (const char *name : { "DNS", "HTTP", "HTTPS", "GameSpy check", "GameSpy login" })
+            {
+                ServiceState s;
+                s.service = QString::fromLatin1(name);
+                s.kind = ServiceState::Kind::NoAddress;
+                s.message = QStringLiteral("The address %1 isn't on this computer any more (Wi-Fi changed?). Pick the network again in Settings.").arg(ip);
                 states_ << s;
             }
             emit statesChanged();
