@@ -31,7 +31,7 @@ Get the latest version on the [Releases page](https://github.com/Vict0rious7/Pok
 
 The window has five steps down the left; each gets a ✓ when it's done, and the banner on top always says what to do next.
 
-1. **Certificate**: drop your `WII_NWC_1_CERT.p12` (password: leave empty for the usual `alpine`), or `NWC.crt` + `NWC.key`. The app shows its subject and expiry date, and makes its own server certificate from it.
+1. **Certificate** (how to get it: [flewkey's write-up](https://flewkey.com/blog/2020-07-12-nds-constraint.html), [KaeruTeam/nds-constraint](https://github.com/KaeruTeam/nds-constraint)): drop your `WII_NWC_1_CERT.p12` (password: leave empty for the usual `alpine`), or `NWC.crt` + `NWC.key`. The app shows its subject and expiry date, and makes its own server certificate from it.
 2. **Events**: drop event files, a folder or a `.zip`. Each one is checked: title, generation, games, content (Pokémon by name and number, or item number), card number. Files the DS can't receive are refused with the reason (a `.pgt` has no wonder card, a file is the wrong size...).
 3. **Choose**: pick your game and its language, then one of the events that fit it (the others are greyed out with the reason). Tick "Same event for every language" to offer it to all of them.
 4. **Connect your DS**: the address to type as **Primary and Secondary DNS** on the DS, in big, with a Copy button and the DS's 3-digits-per-group form. The DNS, HTTP, HTTPS and GameSpy services with their state. **Friend Codes (Gen 5)**: only for a Black/White/Black 2/White 2 save that has been online before (Nintendo, Wiimmfi…), type the Friend Code the game shows in its Pal Pad, or the game stops with error 60000. A save that never went online needs nothing. The Wi-Fi the DS needs (2.4 GHz, open or WEP for DS-mode games; no internet needed), where the DNS goes in the Nintendo WFC settings, how to unlock Mystery Gift (Diamond, Pearl, Platinum) and the menu path in each game.
@@ -97,6 +97,6 @@ GPL-3.0 (see `LICENSE`), like PokeFinderPlus.
 - Protocol: what the author's v1 Docker server did on real hardware (Gen 4, March 2026), what the emulator harness observed with all nine games (Gen 5 GameSpy login, `rhgamecd`, Gen 5 list lines), and [AltWFC's dwc_network_server_emulator](https://github.com/barronwaffles/dwc_network_server_emulator) for DLS1 and GameSpy.
 - Friend Code checksum: [Tockdom wiki](https://wiki.tockdom.com/wiki/Friend_Code).
 - File formats and the Gen 4 character table: [PKHeX](https://github.com/kwsch/PKHeX) (GPL-3.0); `.pcd` → `.myg` and `.pgf` → DLS1 file: [MysteryGiftConvert](https://github.com/AdmiralCurtiss/MysteryGiftConvert) (MIT).
-- Why a Wii certificate works for the DS: [nds-constraint](https://github.com/KaeruTeam/nds-constraint).
+- Why a Wii certificate works for the DS, and where it comes from: [flewkey's nds-constrain't write-up](https://flewkey.com/blog/2020-07-12-nds-constraint.html) and [KaeruTeam/nds-constraint](https://github.com/KaeruTeam/nds-constraint).
 - The inflate in `Core/Event/Zip.cpp` follows the structure of Mark Adler's `puff.c` (zlib licence).
 - No Nintendo or Pokémon artwork: species are shown by name only, and the icon is an original gift box.

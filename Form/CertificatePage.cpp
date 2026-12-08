@@ -18,9 +18,10 @@
 
 namespace
 {
-    // No public step-by-step guide to extract the file from your own Wii was found (UX notes, open question):
-    // this links the project that documents why it works.
-    const char *const guideUrl = "https://github.com/KaeruTeam/nds-constraint";
+    // The two write-ups the author followed for v1 (2026-12-08): flewkey's explains the exploit and where the
+    // Wii certificate comes from; KaeruTeam's repository has the tools.
+    const char *const writeupUrl = "https://flewkey.com/blog/2020-07-12-nds-constraint.html";
+    const char *const toolsUrl = "https://github.com/KaeruTeam/nds-constraint";
 }
 
 CertificatePage::CertificatePage(AppContext *app, QWidget *parent) : QWidget(parent), app_(app)
@@ -32,7 +33,8 @@ CertificatePage::CertificatePage(AppContext *app, QWidget *parent) : QWidget(par
                      "accepts this computer as Nintendo's server."));
     layout->addWidget(Ui::paragraph(tr("We can't give you this file: you extract it from your own Wii. It stays on this computer; "
                                        "the app never uploads, shares or publishes it.")));
-    layout->addWidget(Ui::link(QString::fromLatin1(guideUrl), tr("Why a Wii certificate works for the DS (nds-constraint)")));
+    layout->addWidget(Ui::link(QString::fromLatin1(writeupUrl), tr("How it works and where the certificate comes from (flewkey's write-up)")));
+    layout->addWidget(Ui::link(QString::fromLatin1(toolsUrl), tr("Tools and notes: nds-constraint (KaeruTeam)")));
 
     if (!Net::Certificates::tlsAvailable())
     {
