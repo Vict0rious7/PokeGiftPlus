@@ -5,6 +5,7 @@
 #include "Dls1.hpp"
 #include <cctype>
 #include <cstdio>
+#include <tuple>
 
 namespace Wfc
 {

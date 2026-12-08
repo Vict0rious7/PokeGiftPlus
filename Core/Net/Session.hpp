@@ -91,6 +91,8 @@ namespace Net
             return sessions_;
         }
         const Session *session(int id) const;
+        // The open session of a DS address, or nullptr.
+        const Session *openSession(const QString &ip) const;
         QDateTime lastSeen(const QString &code) const
         {
             return seen_.value(code);

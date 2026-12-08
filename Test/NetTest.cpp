@@ -186,6 +186,10 @@ void NetTest::wholeSession()
     QCOMPARE(bin.size(), 720);
     QCOMPARE(bin, toQ(Event::buildWc5full(Util::fromHex(vectorFile("g5_pgf_victini").toHex().toStdString()), { "Black", "White", "Black 2", "White 2" }, "fr")));
 
+    // A request over TLS shows the cipher in its step.
+    server.respond("POST", "/ac", post("/ac", { { "action", "login" }, { "gamecd", "IPGF" } }).split('\n').last(), "127.0.0.1", true, "SSLv3 RC4-MD5");
+    QVERIFY(server.sessions()->sessions().last().steps.last().detail.endsWith(" · SSLv3 RC4-MD5"));
+
     // HTTPS without a certificate: the connection is refused with a reason recorded as a failed login.
     QSignalSpy spy(&server, &Net::Server::stepRecorded);
     exchange(ports.https, QByteArray::fromHex("16030000410100003d0300"));

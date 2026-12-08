@@ -8,6 +8,7 @@
 #include "HttpServer.hpp"
 #include <QDateTime>
 #include <QDir>
+#include <QRegularExpression>
 #include <QTimer>
 
 namespace Net
@@ -26,6 +27,10 @@ namespace Net
         hooks.loadProfile = [this](std::uint32_t pid) { return profiles_->fields(pid); };
         hooks.saveProfile = [this](std::uint32_t pid, const std::map<std::string, std::string> &f) { profiles_->setFields(pid, f); };
         gamespy_ = new GameSpyServer(hooks, this);
+        connect(gamespy_, &GameSpyServer::droppedAfterLogin, this, [this](const QString &peer, const QString &code, quint32 pid) {
+            if (stoppedAfterGameSpyLogin(peer))
+                profileRefused(peer, code, pid, QStringLiteral("the DS closed the GameSpy connection right after the login"));
+        });
         connect(gamespy_, &GameSpyServer::step, this, [this](const QString &peer, const QString &name, bool ok, const QString &detail, const QString &code) {
             SessionStep step;
             step.name = name;
@@ -34,7 +39,9 @@ namespace Net
             step.gamecd = code;
             tracker_.record(peer, step);
         });
-        auto handler = [this](const HttpRequest &r, const QString &peer, bool secure) { return respond(r.method, r.path, r.body, peer, secure); };
+        auto handler = [this](const HttpRequest &r, const QString &peer, bool secure, const QString &cipher) {
+            return respond(r.method, r.path, r.body, peer, secure, cipher);
+        };
         http_ = new HttpServer(QStringLiteral("HTTP"), handler, this);
         https_ = new HttpServer(QStringLiteral("HTTPS"), handler, this);
         tracker_.setLogPath(QDir(library_->dataDir()).filePath("sessions.jsonl"));
@@ -78,7 +85,45 @@ namespace Net
         stop();
     }
 
-    QByteArray Server::respond(const QString &method, const QString &path, const QByteArray &body, const QString &peerIp, bool secure)
+    bool Server::stoppedAfterGameSpyLogin(const QString &peerIp) const
+    {
+        const Session *s = tracker_.openSession(peerIp);
+        if (!s)
+            return false;
+        for (auto it = s->steps.rbegin(); it != s->steps.rend(); ++it)
+        {
+            if (it->name == "gs-login")
+                return it->ok;
+            if (it->name == "svcloc" || it->name == "list" || it->name == "count" || it->name == "download" || it->name == "profile")
+                return false;
+        }
+        return false;
+    }
+
+    void Server::profileRefused(const QString &peerIp, QString gamecd, quint32 profileId, const QString &how)
+    {
+        const Session *s = tracker_.openSession(peerIp);
+        const SessionStep *login = s ? s->lastStep("gs-login") : nullptr;
+        if (gamecd.isEmpty() && login)
+            gamecd = login->gamecd;
+        if (!profileId && login)
+        {
+            const auto m = QRegularExpression(QStringLiteral("profile (\\d+)")).match(login->detail);
+            profileId = m.hasMatch() ? m.captured(1).toUInt() : 0;
+        }
+        SessionStep step;
+        step.name = QStringLiteral("gs-login");
+        step.ok = false;
+        step.gamecd = gamecd;
+        step.detail = QStringLiteral("the DS refused profile %1 (error 60000 on the DS): %2. Its save holds another GameSpy "
+                                     "profile: type the Friend Code it shows (Pal Pad) under Friend Codes, then try again")
+                          .arg(profileId)
+                          .arg(how);
+        tracker_.record(peerIp, step);
+    }
+
+    QByteArray Server::respond(const QString &method, const QString &path, const QByteArray &body, const QString &peerIp, bool secure,
+                               const QString &cipher)
     {
         Wfc::Request req { method.toStdString(), path.toStdString(), body.toStdString() };
         const auto lookup = [this](const std::string &code) { return library_->armedFor(QString::fromStdString(code)); };
@@ -110,13 +155,20 @@ namespace Net
         {
             step.detail = QString::fromUtf8(r.step.detail.c_str()); // event titles are UTF-8
         }
-        if (!secure && step.name != "conntest" && step.name != "unknown")
+        if (secure && !cipher.isEmpty())
+        {
+            step.detail += QStringLiteral(" · ") + cipher;
+        }
+        else if (!secure && step.name != "conntest" && step.name != "unknown")
         {
             step.detail += QStringLiteral(" (plain HTTP)");
         }
         step.gamecd = QString::fromLatin1(r.step.gamecd.c_str());
         step.count = r.step.count;
         step.eventTitle = QString::fromStdString(r.step.eventTitle);
+        // A Gen 5 DS that starts over with a conntest right after our GameSpy login refused the profile (60000).
+        if (step.name == "conntest" && stoppedAfterGameSpyLogin(peerIp))
+            profileRefused(peerIp, {}, 0, QStringLiteral("it started over with a connection test right after the GameSpy login"));
         tracker_.record(peerIp, step);
         const Bytes wire = r.wire();
         return QByteArray(reinterpret_cast<const char *>(wire.data()), static_cast<qsizetype>(wire.size()));

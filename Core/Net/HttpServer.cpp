@@ -135,7 +135,8 @@ namespace Net
                     return;
                 }
                 done_ = true;
-                const QByteArray wire = handler_(req, peer_, secure_);
+                const QString cipher = session_ ? QString::fromStdString(session_->cipherName()) : QString();
+                const QByteArray wire = handler_(req, peer_, secure_, cipher);
                 if (session_)
                 {
                     session_->send(reinterpret_cast<const std::uint8_t *>(wire.constData()), static_cast<std::size_t>(wire.size()));

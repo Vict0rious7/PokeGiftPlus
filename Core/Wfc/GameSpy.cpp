@@ -188,6 +188,8 @@ namespace GameSpy
     std::string Gpcm::handle(const Message &m)
     {
         const std::string id = get(m, "id", "1");
+        if (profileId_ != 0)
+            messagesAfterLogin_++;
         if (m.command == "login")
         {
             const std::string token = get(m, "authtoken");
@@ -203,6 +205,7 @@ namespace GameSpy
             const ProfileChoice choice = hooks_.chooseProfile ? hooks_.chooseProfile(*nas) : ProfileChoice { mintProfileId(nas->userId, nas->gsbrcd), "new" };
             profileId_ = choice.profileId;
             gamecd_ = nas->gamecd;
+            messagesAfterLogin_ = 0;
             const std::string pid = std::to_string(profileId_);
             const std::string nick = (nas->gsbrcd.empty() ? std::string("nds") : nas->gsbrcd.substr(0, 4)) + pid;
             std::string detail = "profile " + pid + " (" + choice.source + "), Friend Code " + formatFriendCode(friendCode(profileId_, gen5GameId()));

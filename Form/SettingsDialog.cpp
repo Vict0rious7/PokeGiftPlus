@@ -36,7 +36,7 @@ SettingsDialog::SettingsDialog(AppContext *app, QWidget *parent) : QDialog(paren
     const int current = interface_->findData(app->interfaceIp());
     interface_->setCurrentIndex(std::max(0, current));
     form->addRow(tr("Network"), interface_);
-    form->addRow(QString(), Ui::small(tr("The address the DS uses as DNS. Change it only if this computer is on several networks.")));
+    form->addRow(QString(), Ui::note(tr("The address the DS uses as DNS. Change it only if this computer is on several networks.")));
 
     startOnLaunch_ = new QCheckBox(tr("Start the server when the app opens"));
     startOnLaunch_->setChecked(app->startOnLaunch());
@@ -45,7 +45,7 @@ SettingsDialog::SettingsDialog(AppContext *app, QWidget *parent) : QDialog(paren
     auto *open = new QPushButton(tr("Open data folder"));
     connect(open, &QPushButton::clicked, this, [app] { QDesktopServices::openUrl(QUrl::fromLocalFile(app->library.dataDir())); });
     form->addRow(tr("Data"), open);
-    form->addRow(QString(), Ui::small(QDir::toNativeSeparators(app->library.dataDir())));
+    form->addRow(QString(), Ui::note(QDir::toNativeSeparators(app->library.dataDir())));
     layout->addLayout(form);
 
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);

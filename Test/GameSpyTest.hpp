@@ -19,6 +19,7 @@ private slots:
     void gpcmDance();
     void profilesStore();
     void onSockets();
+    void profileRefused();
 };
 
 #endif

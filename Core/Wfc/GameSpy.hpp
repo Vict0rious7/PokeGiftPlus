@@ -117,6 +117,16 @@ namespace GameSpy
         {
             return profileId_;
         }
+        std::string gamecd() const
+        {
+            return gamecd_;
+        }
+        // The DS closed the connection right after our login answer, without a single message (no getprofile,
+        // status, ka...): what Black/White/Black 2/White 2 do when the profile id isn't their save's (error 60000).
+        bool droppedAfterLogin() const
+        {
+            return profileId_ != 0 && messagesAfterLogin_ == 0 && !loggedOut_;
+        }
 
     private:
         std::string handle(const Message &m);
@@ -127,6 +137,7 @@ namespace GameSpy
         std::uint32_t profileId_ = 0;
         std::string gamecd_;
         bool loggedOut_ = false;
+        int messagesAfterLogin_ = 0;
         std::vector<Event> events_;
     };
 

@@ -24,7 +24,11 @@ namespace Net
                 socket->setParent(this);
                 peer_ = QHostAddress(socket->peerAddress().toIPv4Address()).toString();
                 connect(socket, &QTcpSocket::readyRead, this, [this] { read(); });
-                connect(socket, &QTcpSocket::disconnected, this, [this] { deleteLater(); });
+                connect(socket, &QTcpSocket::disconnected, this, [this] {
+                    if (gpcm_.droppedAfterLogin())
+                        emit server_->droppedAfterLogin(peer_, QString::fromStdString(gpcm_.gamecd()), gpcm_.profileId());
+                    deleteLater();
+                });
                 QTimer::singleShot(10 * 60 * 1000, this, [this] { socket_->abort(); }); // the DS sends ka while it stays
                 socket->write(QByteArray::fromStdString(gpcm_.greeting()));
             }

@@ -89,9 +89,10 @@ namespace Net
                 state.fixCommand = QStringLiteral("sudo setcap 'cap_net_bind_service=+ep' \"%1\"").arg(QCoreApplication::applicationFilePath());
             }
 #elif defined(Q_OS_WIN)
-            state.message = QStringLiteral("Windows refused %1 to this app. Another program may have reserved it, or a security "
-                                           "program blocks it.")
+            state.message = QStringLiteral("Windows refused %1 to this app. Windows may have reserved it (Hyper-V, WSL and Docker "
+                                           "reserve port ranges; this command lists them), or a security program blocks it.")
                                 .arg(where);
+            state.fixCommand = QStringLiteral("netsh interface ipv4 show excludedportrange protocol=%1").arg(protocol.toLower());
 #else
             state.message = QStringLiteral("This system refused %1 to this app (permission denied).").arg(where);
 #endif

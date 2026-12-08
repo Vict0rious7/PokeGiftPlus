@@ -18,7 +18,8 @@ namespace Ui
     // Big bold title + an intro paragraph, added to a layout.
     void addHeader(QVBoxLayout *layout, const QString &title, const QString &intro = {});
     QLabel *paragraph(const QString &text, QWidget *parent = nullptr);
-    QLabel *small(const QString &text, QWidget *parent = nullptr);
+    // Smaller, dimmed text (not "small": a macro in the Windows headers).
+    QLabel *note(const QString &text, QWidget *parent = nullptr);
     QFrame *line();
     // Opens links in the browser (rich-text label).
     QLabel *link(const QString &url, const QString &text);

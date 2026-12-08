@@ -7,6 +7,9 @@ option(TEST "Build tests" OFF)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# Sources are UTF-8 ("Pokémon", "✓", "→" in string literals): MSVC otherwise reads them in the system code page.
+add_compile_options("$<$<C_COMPILER_ID:MSVC>:/utf-8>" "$<$<CXX_COMPILER_ID:MSVC>:/utf-8>")
+
 # Same layout as PokeFinder / PokeTimerPlus: Core, Form (Qt Widgets), Test, main.cpp.
 add_library(PokeGiftPlusIncludes INTERFACE)
 target_include_directories(PokeGiftPlusIncludes INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})

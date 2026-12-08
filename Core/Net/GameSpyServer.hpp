@@ -31,6 +31,8 @@ namespace Net
     signals:
         // A session step: gs-avail or gs-login.
         void step(const QString &peerIp, const QString &name, bool ok, const QString &detail, const QString &gamecd);
+        // The DS left right after our GameSpy login answer (error 60000 when its save holds another profile).
+        void droppedAfterLogin(const QString &peerIp, const QString &gamecd, quint32 profileId);
 
     private:
         GameSpy::Gpcm::Hooks hooks_;

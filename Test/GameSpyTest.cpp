@@ -49,6 +49,27 @@ namespace
     }
 }
 
+namespace
+{
+    // NAS login over the app's handler, then a GPCM login on the socket; returns the connected GPCM socket.
+    void gameSpyLogin(Net::Server &server, const Net::Ports &ports, QTcpSocket &gpcm, const QString &peer)
+    {
+        const QByteArray body = "action=" + QByteArray::fromStdString(Wfc::b64encode("login")) + "&gsbrcd="
+            + QByteArray::fromStdString(Wfc::b64encode("IRAJ2a5qhqt")) + "&userid=" + QByteArray::fromStdString(Wfc::b64encode("6295690606888"))
+            + "&gamecd=" + QByteArray::fromStdString(Wfc::b64encode("IRDF"));
+        const QByteArray wire = server.respond("POST", "/ac", body, peer, true, "SSLv3 RC4-MD5");
+        const auto nas = Wfc::parseBody(wire.mid(wire.indexOf("\r\n\r\n") + 4).toStdString());
+        gpcm.connectToHost(QHostAddress::LocalHost, ports.gpcm);
+        QVERIFY(gpcm.waitForConnected(3000));
+        const auto lc1 = GameSpy::parse(readMessage(gpcm).toStdString());
+        const std::string client(32, 'c');
+        gpcm.write(QByteArray::fromStdString("\\login\\\\challenge\\" + client + "\\authtoken\\" + nas.at("token") + "\\response\\"
+                                             + GameSpy::loginHash(nas.at("challenge"), nas.at("token"), client, lc1.fields.at("challenge"))
+                                             + "\\id\\1\\final\\"));
+        QVERIFY(readMessage(gpcm).startsWith("\\lc\\2\\"));
+    }
+}
+
 void GameSpyTest::md5()
 {
     QCOMPARE(QString::fromStdString(Util::md5Hex("abc")), QStringLiteral("900150983cd24fb0d6963f7d28e17f72"));
@@ -238,4 +259,60 @@ void GameSpyTest::onSockets()
     gpcm.write("\\logout\\\\final\\");
     QTRY_COMPARE_WITH_TIMEOUT(gpcm.state(), QAbstractSocket::UnconnectedState, 3000);
     server.stop();
+}
+
+void GameSpyTest::profileRefused()
+{
+    // GameSpy runs on 127.0.0.1, so every DS here is 127.0.0.1: one Server per case.
+    auto run = [](int variant, bool &ok, QString &detail) {
+        QTemporaryDir dir;
+        Event::Library lib(dir.path());
+        lib.load();
+        Net::Certificates certs(dir.path());
+        Net::Profiles profiles(dir.path());
+        Net::Server server(&lib, &certs, &profiles);
+        const Net::Ports ports { freePort(), freePort(), freePort(), freePort(), freePort() };
+        server.start("127.0.0.1", ports);
+        QTcpSocket gpcm;
+        gameSpyLogin(server, ports, gpcm, "127.0.0.1");
+        QTRY_VERIFY_WITH_TIMEOUT(server.sessions()->openSession("127.0.0.1") && server.sessions()->openSession("127.0.0.1")->lastStep("gs-login"), 3000);
+        if (variant == 0)
+        {
+            // 60000: the DS drops the connection without a word after our login answer.
+            gpcm.abort();
+        }
+        else if (variant == 1)
+        {
+            // 60000, seen from HTTP: the DS starts over with a conntest (GPCM still open).
+            server.respond("GET", "/", {}, "127.0.0.1", false);
+        }
+        else
+        {
+            // A save that accepts the profile: GPCM messages, then the gift exchange. No failure.
+            gpcm.write("\\getprofile\\\\profileid\\880804480\\id\\2\\final\\");
+            readMessage(gpcm);
+            server.respond("POST", "/ac", "action=" + QByteArray::fromStdString(Wfc::b64encode("SVCLOC")), "127.0.0.1", true, "SSLv3 RC4-MD5");
+            gpcm.abort();
+            server.respond("GET", "/", {}, "127.0.0.1", false);
+        }
+        QTest::qWait(200);
+        const Net::Session *s = server.sessions()->openSession("127.0.0.1");
+        const Net::SessionStep *login = s->lastStep("gs-login");
+        detail = login->detail;
+        ok = login->ok;
+        server.stop();
+    };
+    bool ok0 = true, ok1 = true, ok2 = false;
+    QString detail0, detail1, detail2;
+    run(0, ok0, detail0);
+    QVERIFY(!ok0);
+    QVERIFY(detail0.contains("60000"));
+    QVERIFY(detail0.contains("880804480"));
+    QVERIFY(detail0.contains("closed the GameSpy connection"));
+    run(1, ok1, detail1);
+    QVERIFY(!ok1);
+    QVERIFY(detail1.contains("started over with a connection test"));
+    run(2, ok2, detail2);
+    QVERIFY(ok2);
+    QVERIFY(detail2.contains("(new)"));
 }

@@ -34,7 +34,7 @@ EventsPage::EventsPage(AppContext *app, QWidget *parent) : QWidget(parent), app_
     auto *layout = new QVBoxLayout(this);
     Ui::addHeader(layout, tr("Events"), tr("Import the Mystery Gift files you want to offer. Accepted: <code>.myg .pcd .wc4 .pgf .wc5 "
                                            ".bin .wc5full</code> and <code>.zip</code> packs or whole folders."));
-    layout->addWidget(Ui::small(sourcesHtml()));
+    layout->addWidget(Ui::note(sourcesHtml()));
 
     auto *drop = new Ui::DropZone(tr("Drop event files, a folder or a .zip here"));
     connect(drop, &Ui::DropZone::dropped, this, &EventsPage::importPaths);
