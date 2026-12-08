@@ -1,0 +1,5 @@
+add_executable(tlsprobe tlsprobe.cpp)
+target_link_libraries(tlsprobe PRIVATE PokeGiftPlusTls)
+if(WIN32)
+    target_link_libraries(tlsprobe PRIVATE ws2_32)
+endif()
