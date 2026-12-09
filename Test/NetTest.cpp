@@ -294,9 +294,16 @@ void NetTest::bindPolicy()
 
 void NetTest::portInUse()
 {
-    // Held on 0.0.0.0: conflicts both with a listener on 127.0.0.1 (Linux, Windows) and on 0.0.0.0 (macOS).
+    // A port another program holds. Linux and macOS: held on 0.0.0.0, it conflicts with a listener on 127.0.0.1
+    // (Linux) and on 0.0.0.0 (macOS). Windows lets a program take a specific address on a port someone else holds on
+    // 0.0.0.0 (the more specific listener gets that address's traffic: no conflict, the app really receives the DS),
+    // so there the other program holds the address the app asks for (first Windows CI run, 2026-12-09).
     QTcpServer holder;
+#ifdef Q_OS_WIN
+    QVERIFY(holder.listen(QHostAddress::LocalHost, 0));
+#else
     QVERIFY(holder.listen(QHostAddress::AnyIPv4, 0));
+#endif
     QTemporaryDir dir;
     Event::Library lib(dir.path());
     lib.load();
