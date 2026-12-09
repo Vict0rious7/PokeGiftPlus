@@ -52,6 +52,40 @@ void LibraryTest::importAndReject()
     QCOMPARE(lib.events().size(), 1);
 }
 
+void LibraryTest::languageFromFolder()
+{
+    QCOMPARE(Event::langHintFromPath("/x/DLS1-Files-master/ADAD/10dp.myg"), QStringLiteral("de"));
+    QCOMPARE(Event::langHintFromPath("pack.zip/CPUF/180dpp.myg"), QStringLiteral("fr"));
+    QCOMPARE(Event::langHintFromPath("C:\\events\\IRAO\\meloetta.bin"), QStringLiteral("en"));
+    QCOMPARE(Event::langHintFromPath("ADAD.myg"), QString()); // a file name isn't a folder
+    QCOMPARE(Event::langHintFromPath("/x/A3FJ/a.myg"), QString()); // not a Pokémon game code
+
+    QTemporaryDir dir;
+    Event::Library lib(dir.path());
+    QVERIFY(lib.load());
+    // A file dropped on its own: language unknown.
+    auto r = lib.importData("mew.pcd", vectorFile("g4_pcd_mew_all"));
+    QCOMPARE(int(r.added[0].fitsLanguage("de")), int(Event::LibraryEvent::LangFit::Unknown));
+    // The same file from two game-code folders: both languages are learnt, nothing is added twice.
+    r = lib.importData("ADAD/mew.pcd", vectorFile("g4_pcd_mew_all"));
+    QCOMPARE(r.added.size(), 0);
+    QCOMPARE(r.hinted, 1);
+    QVERIFY(r.skipped.isEmpty());
+    r = lib.importData("ADAE/mew.myg", vectorFile("g4_myg_from_pcd")); // the same gift as a .myg
+    QCOMPARE(r.hinted, 1);
+    r = lib.importData("ADAE/mew.pcd", vectorFile("g4_pcd_mew_all")); // nothing new to learn
+    QCOMPARE(r.hinted, 0);
+    QCOMPARE(r.skipped.size(), 1);
+    QCOMPARE(lib.events()[0].langHints, QStringList({ "de", "en" }));
+    QCOMPARE(int(lib.events()[0].fitsLanguage("en")), int(Event::LibraryEvent::LangFit::Yes));
+    QCOMPARE(int(lib.events()[0].fitsLanguage("fr")), int(Event::LibraryEvent::LangFit::No));
+
+    // Kept across restarts.
+    Event::Library again(dir.path());
+    QVERIFY(again.load());
+    QCOMPARE(again.events()[0].langHints, QStringList({ "de", "en" }));
+}
+
 void LibraryTest::importZipAndFolder()
 {
     QTemporaryDir dir;

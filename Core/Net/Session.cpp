@@ -83,7 +83,28 @@ namespace Net
                 return Result::Failed;
             }
         }
+        if (closed && onlyConnectionTest())
+        {
+            return Result::ConnectionTest;
+        }
         return closed ? Result::Stalled : Result::InProgress;
+    }
+
+    bool Session::onlyConnectionTest() const
+    {
+        bool lookup = false, conntest = false;
+        for (const auto &s : steps)
+        {
+            if (!s.ok || !s.gamecd.isEmpty())
+                return false;
+            if (s.name == "conntest")
+                conntest = true;
+            else if (s.name == "dns" && s.detail.startsWith(QLatin1String("conntest.")))
+                lookup = true;
+            else
+                return false;
+        }
+        return lookup && conntest;
     }
 
     QString Session::resultKey(Result r)
@@ -100,6 +121,8 @@ namespace Net
             return "failed";
         case Result::Stalled:
             return "stalled";
+        case Result::ConnectionTest:
+            return "connection-test";
         }
         return {};
     }

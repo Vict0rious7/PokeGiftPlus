@@ -1,6 +1,8 @@
 /*
  * This file is part of PokeGiftPlus.
- * Step 3: pick the game and language, then a compatible event. One event per full game code.
+ * The Gifts tab: import events, then pick a game, its language and one of the events meant for that language
+ * (a dropdown), and press Activate event. One event is active at a time: the server offers it to that exact game
+ * and language, every other game gets nothing (Victor, 2026-12-09). The full library (filters, delete) is a dialog.
  */
 
 #ifndef FORM_CHOOSEPAGE_HPP
@@ -9,12 +11,9 @@
 #include <QWidget>
 
 class AppContext;
-class QCheckBox;
 class QComboBox;
 class QLabel;
-class QListWidget;
 class QPushButton;
-class QTreeWidget;
 
 class ChoosePage : public QWidget
 {
@@ -22,26 +21,36 @@ class ChoosePage : public QWidget
 public:
     explicit ChoosePage(AppContext *app, QWidget *parent = nullptr);
     void refresh();
-    // Preselects a code (from a Live hint).
+    // Files, folders and .zip packs; says what was added.
+    void importPaths(const QStringList &paths);
+    // Preselects a code (from a Live hint, or the active event).
     void selectCode(const QString &code);
     QString currentCode() const;
+    // The event picked in the dropdown (sha1), empty if none.
+    QString currentEvent() const;
+
+signals:
+    void openLibrary();
 
 private:
     void fillLanguages();
-    void fillEvents();
-    void updatePreview();
-    void apply();
+    void fillEvents(bool force = false);
+    void updateState();
+    void toggleActive();
 
     AppContext *app_;
     QComboBox *game_;
     QComboBox *language_;
     QLabel *code_;
-    QListWidget *events_;
-    QLabel *preview_;
-    QCheckBox *allLanguages_;
-    QPushButton *apply_;
-    QLabel *message_;
-    QTreeWidget *chosen_;
+    QComboBox *event_;
+    QLabel *details_;
+    QLabel *unknown_;
+    QPushButton *activate_;
+    QLabel *active_;
+    QPushButton *stop_;
+    QPushButton *library_;
+    QLabel *imported_;
+    QString filledKey_; // what the event dropdown was last built from: rebuilt only when it changes
 };
 
 #endif

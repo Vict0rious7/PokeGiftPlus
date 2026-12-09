@@ -156,25 +156,33 @@ Dumped and available for testing: ADAF APAF CPUF CPUJ IPKF IPGF IRBF IRAF IREF I
 
 ## User flow (main window)
 
-A single window, steps down the left (or tabs), each with a ✓ when done:
+One window. Changed 2026-12-09 from five steps down the left to tabs, after the first real-DS test (Victor: the
+steps felt unintuitive, the certificate didn't deserve its own page, Connect felt bloated):
 
-1. **Certificate** — explains what it is, a link to how to get it from your own Wii, a file picker / drop zone
-   for the `.p12` (password field, default `alpine`), or NWC.crt + NWC.key. Shows subject and expiry once loaded.
-   Stored in the app data folder.
-2. **Events** — drop files / a folder / a .zip; links to the two sources; list with title, gen, games, content
-   (species name as text, #1–649; no Nintendo/Pokémon artwork), card id; search and filter by game; delete.
-3. **Choose** — pick game (and language) → pick a compatible event. Show what will be received.
-4. **Connect your DS** — the IP to type as Primary and Secondary DNS, large and copyable; Wi-Fi needs (2.4 GHz,
-   open or WEP for DS-mode games; Black 2 / White 2 on DSi/3DS may accept WPA2; no internet needed; access point
-   options); where the DNS goes in Nintendo WFC settings; how to unlock Mystery Gift (DPPt, HGSS); the menu path
-   per gen. A Start/Stop server switch with each service's state (DNS / HTTP / HTTPS: running, port in use, no
-   permission).
-5. **Live** — one card per DS session: timeline dns → conntest → login → svcloc → count → list → download with
-   ✓/✗, the failing step highlighted with a plain hint (dns never seen → the DS isn't using this computer as DNS;
-   conntest ok, login failed → certificate problem; count 0 → nothing chosen for that game), and a Copy button
-   for a one-line summary for bug reports.
+- **First launch: the certificate, alone** — explains what it is, links to how to get it from your own Wii, a drop
+  zone / file picker for the `.p12` (password field, default `alpine`), or NWC.crt + NWC.key. Once installed it
+  lives in Settings (subject and expiry, Change…).
+- **Gifts** — import (buttons, or a drop anywhere in the window; links to the two sources), then game + language +
+  an event dropdown listing only the events meant for that game and language (Gen 4: the DLS1 game-code folder it
+  came from; Gen 5: the file's language byte, overridden by the folder; events of unknown language are counted with
+  a note, not listed), then **Activate event**. **One active event at a time** (Victor, 2026-12-09): the server
+  offers it to that one game code; every other code gets nothing (`Library::activate`). The button is checked while
+  the picked game/language/event are the active ones; changing the selection shows it unchecked, the active event
+  stays until another is activated or Stop is pressed. **Event library…** dialog: list with title, gen, games,
+  language, content, card id, file; filter by game, search; delete. Headless `--arm` can still arm several codes.
+- **DS setup** — the IP to type as Primary and Secondary DNS, large and copyable; the server on one line
+  (Start/Stop, Details = each service's state, opened by itself when one isn't running); Friend Codes folded; then
+  how-tos in sub-tabs: Wi-Fi needs, DS settings, Gen 4 / Gen 5 menus and Mystery Gift unlock.
+- **Live** — brought forward by itself when a DS starts a new session. One card per DS session: timeline dns →
+  conntest → login → svcloc → count → list → download with ✓/✗, the failing step highlighted with a plain hint
+  (dns never seen → the DS isn't using this computer as DNS; conntest ok then nas looked up but no login →
+  certificate problem; count 0 → nothing chosen for that game; only conntest's lookup and GET → the WFC settings'
+  connection test, a green card), and a Copy button for a one-line summary for bug reports.
 
-Settings: theme (Auto/Dark/Light), network interface, start server on launch, open data folder.
+A banner above the tabs says the most blocking thing to do next; the status bar says certificate, events, the active
+event's code, server and services, with Settings… at its right end.
+
+Settings: theme (Auto/Dark/Light), network interface, Wii certificate, start server on launch, open data folder.
 
 ## Data folder
 

@@ -13,16 +13,18 @@
 #include "Widgets.hpp"
 #include <AppVersion.hpp>
 #include <QApplication>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QDir>
 #include <QDragEnterEvent>
 #include <QEvent>
 #include <QFileInfo>
 #include <QHBoxLayout>
-#include <QListWidget>
 #include <QMimeData>
 #include <QPushButton>
 #include <QStackedWidget>
 #include <QStatusBar>
+#include <QTabWidget>
 #include <QTimer>
 #include <QVBoxLayout>
 
@@ -30,29 +32,23 @@ MainWindow::MainWindow(AppContext *app, QWidget *parent) : QMainWindow(parent), 
 {
     setWindowTitle(QStringLiteral("PokeGiftPlus %1").arg(QStringLiteral(POKEGIFTPLUS_VERSION)));
     setAcceptDrops(true);
-    resize(1040, 720);
+    resize(1040, 760);
 
-    auto *central = new QWidget;
-    auto *h = new QHBoxLayout(central);
+    root_ = new QStackedWidget;
 
-    // Steps
-    auto *left = new QVBoxLayout;
-    steps_ = new QListWidget;
-    steps_->setFixedWidth(210);
-    steps_->setSpacing(3);
-    QFont f = steps_->font();
-    f.setPointSizeF(f.pointSizeF() * 1.1);
-    steps_->setFont(f);
-    for (const QString &name : { tr("Certificate"), tr("Events"), tr("Choose"), tr("Connect your DS"), tr("Live") })
-        steps_->addItem(name);
-    left->addWidget(steps_, 1);
-    auto *settings = new QPushButton(tr("Settings…"));
-    connect(settings, &QPushButton::clicked, this, &MainWindow::openSettings);
-    left->addWidget(settings);
-    h->addLayout(left);
+    // First launch: the certificate, alone.
+    auto *first = new QWidget;
+    auto *fl = new QVBoxLayout(first);
+    auto *welcome = new QLabel(tr("<b>Welcome to PokeGiftPlus.</b> One thing to set up first, once: your Wii certificate."));
+    welcome->setWordWrap(true);
+    fl->addWidget(welcome);
+    certificate_ = new CertificatePage(app_);
+    fl->addWidget(certificate_, 1);
+    root_->addWidget(first);
 
-    // Banner + pages
-    auto *right = new QVBoxLayout;
+    // Then: banner + tabs.
+    auto *main = new QWidget;
+    auto *right = new QVBoxLayout(main);
     auto *banner = new QFrame;
     banner->setObjectName(QStringLiteral("banner"));
     banner->setStyleSheet(QStringLiteral("QFrame#banner { background: palette(alternate-base); border: 1px solid palette(mid); border-radius: 8px; }"));
@@ -69,41 +65,55 @@ MainWindow::MainWindow(AppContext *app, QWidget *parent) : QMainWindow(parent), 
     bannerAction_ = new QPushButton;
     connect(bannerAction_, &QPushButton::clicked, this, [this] {
         if (bannerTarget_ >= 0)
-            showStep(bannerTarget_);
+            showTab(bannerTarget_);
     });
     bl->addWidget(bannerAction_);
     right->addWidget(banner);
 
-    pages_ = new QStackedWidget;
-    certificate_ = new CertificatePage(app_);
-    events_ = new EventsPage(app_);
-    choose_ = new ChoosePage(app_);
-    connect_ = new ConnectPage(app_);
+    tabs_ = new QTabWidget;
+    tabs_->setDocumentMode(true);
+    gifts_ = new ChoosePage(app_);
+    setup_ = new ConnectPage(app_);
     live_ = new LivePage(app_);
-    for (QWidget *w : std::initializer_list<QWidget *> { certificate_, events_, choose_, connect_, live_ })
-        pages_->addWidget(w);
-    right->addWidget(pages_, 1);
-    h->addLayout(right, 1);
-    setCentralWidget(central);
+    tabs_->addTab(gifts_, tr("Gifts"));
+    tabs_->addTab(setup_, tr("DS setup"));
+    tabs_->addTab(live_, tr("Live"));
+    right->addWidget(tabs_, 1);
+    root_->addWidget(main);
+    setCentralWidget(root_);
     status_ = new QLabel;
     statusBar()->addWidget(status_, 1);
+    auto *settings = new QPushButton(tr("Settings…"));
+    connect(settings, &QPushButton::clicked, this, &MainWindow::openSettings);
+    statusBar()->addPermanentWidget(settings);
 
-    connect(steps_, &QListWidget::currentRowChanged, pages_, &QStackedWidget::setCurrentIndex);
-    connect(connect_, &ConnectPage::openSettings, this, &MainWindow::openSettings);
+    connect(tabs_, &QTabWidget::currentChanged, this, [this] { bannerAction_->setVisible(bannerTarget_ >= 0 && bannerTarget_ != currentTab()); });
+    connect(gifts_, &ChoosePage::openLibrary, this, &MainWindow::openLibrary);
+    connect(setup_, &ConnectPage::openSettings, this, &MainWindow::openSettings);
     connect(live_, &LivePage::action, this, [this](Diagnosis::Action a, const QString &code) {
         if (a == Diagnosis::Action::Certificate)
-            showStep(Certificate);
+            openCertificateDialog(app_, this);
         else if (a == Diagnosis::Action::Network)
-            showStep(Connect);
+            showTab(Setup);
         else if (a == Diagnosis::Action::FriendCode)
         {
-            showStep(Connect);
-            connect_->showFriendCodes();
+            showTab(Setup);
+            setup_->showFriendCodes();
         }
         else if (a == Diagnosis::Action::Choose)
         {
-            choose_->selectCode(code);
-            showStep(Choose);
+            gifts_->selectCode(code);
+            showTab(Gifts);
+        }
+    });
+    // A DS that starts a new session brings the Live tab forward.
+    for (const auto &s : app_->server->sessions()->sessions())
+        lastSessionId_ = std::max(lastSessionId_, s.id);
+    connect(app_->server->sessions(), &Net::SessionTracker::sessionChanged, this, [this](int id) {
+        if (id > lastSessionId_)
+        {
+            lastSessionId_ = id;
+            showTab(Live);
         }
     });
     refreshTimer_->setSingleShot(true);
@@ -115,28 +125,29 @@ MainWindow::MainWindow(AppContext *app, QWidget *parent) : QMainWindow(parent), 
     connect(clock, &QTimer::timeout, this, &MainWindow::scheduleRefresh);
     clock->start(15000);
 
-    // Start on the first step not done.
-    int first = Live;
-    for (int s = Certificate; s <= Connect; s++)
-    {
-        if (!stepDone(s))
-        {
-            first = s;
-            break;
-        }
-    }
     refresh();
-    showStep(first);
+    // Start where there is something to do: choosing, then the server, else watching.
+    if (app_->library.armed().isEmpty())
+        showTab(Gifts);
+    else if (bannerTarget_ == Setup)
+        showTab(Setup);
+    else
+        showTab(Live);
 }
 
-void MainWindow::showStep(int step)
+void MainWindow::showTab(int tab)
 {
-    steps_->setCurrentRow(step);
+    tabs_->setCurrentIndex(tab);
 }
 
-int MainWindow::currentStep() const
+int MainWindow::currentTab() const
 {
-    return steps_->currentRow();
+    return tabs_->currentIndex();
+}
+
+bool MainWindow::certificateScreen() const
+{
+    return root_->currentIndex() == 0;
 }
 
 void MainWindow::openSettings()
@@ -145,50 +156,31 @@ void MainWindow::openSettings()
     dialog.exec();
 }
 
+void MainWindow::openLibrary()
+{
+    QDialog dialog(this);
+    dialog.setWindowTitle(tr("Event library"));
+    dialog.resize(1000, 640);
+    auto *layout = new QVBoxLayout(&dialog);
+    auto *page = new EventsPage(app_);
+    layout->addWidget(page, 1);
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    layout->addWidget(buttons);
+    dialog.exec();
+}
+
 void MainWindow::scheduleRefresh()
 {
     refreshTimer_->start();
 }
 
-bool MainWindow::stepDone(int step) const
-{
-    switch (step)
-    {
-    case Certificate:
-        return app_->certificates.hasServerCreds();
-    case Events:
-        return !app_->library.events().isEmpty();
-    case Choose:
-        return !app_->library.armed().isEmpty();
-    case Connect:
-    {
-        if (!app_->server->isRunning())
-            return false;
-        for (const auto &s : app_->server->states())
-            if (s.kind != Net::ServiceState::Kind::Running)
-                return false;
-        return true;
-    }
-    case Live:
-        for (const auto &s : app_->server->sessions()->sessions())
-            if (s.result() == Net::Session::Result::Delivered)
-                return true;
-        return false;
-    }
-    return false;
-}
-
 void MainWindow::refresh()
 {
-    const QStringList names = { tr("Certificate"), tr("Events"), tr("Choose"), tr("Connect your DS"), tr("Live") };
-    for (int i = 0; i < names.size(); i++)
-    {
-        steps_->item(i)->setText(QStringLiteral("%1. %2%3").arg(i + 1).arg(names[i], stepDone(i) ? QStringLiteral("  ✓") : QString()));
-    }
+    root_->setCurrentIndex(app_->certificates.hasServerCreds() ? 1 : 0);
     certificate_->refresh();
-    events_->refresh();
-    choose_->refresh();
-    connect_->refresh();
+    gifts_->refresh();
+    setup_->refresh();
     live_->refresh();
 
     // Next-step banner: the most blocking problem first.
@@ -199,52 +191,39 @@ void MainWindow::refresh()
     for (const auto &s : states)
         if (app_->server->isRunning() && s.kind != Net::ServiceState::Kind::Running)
             serviceProblem = serviceProblem.isEmpty() ? s.service : serviceProblem;
-    if (!app_->certificates.hasWiiCert())
-    {
-        title = tr("Add your Wii certificate");
-        body = tr("The DS only talks to a server signed with a Nintendo certificate. You provide your own; this app never ships one.");
-        action = tr("Add certificate");
-        target = Certificate;
-    }
-    else if (!app_->certificates.hasServerCreds())
-    {
-        title = tr("The server certificate couldn't be made");
-        body = tr("Your .p12 was saved but the server certificate wasn't generated. Install it again or check the password.");
-        action = tr("Certificate");
-        target = Certificate;
-    }
-    else if (app_->library.events().isEmpty())
+    if (app_->library.events().isEmpty())
     {
         title = tr("Import an event");
-        body = tr("Add the event files you want to offer (.myg, .pcd, .pgf…).");
-        action = tr("Open events");
-        target = Events;
+        body = tr("Add the event files you want to offer (.myg, .pcd, .pgf…), then choose one for your game.");
+        action = tr("Gifts");
+        target = Gifts;
     }
     else if (app_->library.armed().isEmpty())
     {
-        title = tr("Choose which event each game gets");
-        body = tr("A game with no event chosen receives nothing.");
-        action = tr("Choose events");
-        target = Choose;
+        title = tr("Activate an event");
+        body = tr("On the Gifts tab, pick your game, its language and an event, then press Activate event.");
+        action = tr("Gifts");
+        target = Gifts;
     }
     else if (!app_->server->isRunning())
     {
         title = tr("Start the server");
         body = tr("The DS needs this computer's DNS, HTTP and HTTPS services running.");
-        action = tr("Connect your DS");
-        target = Connect;
+        action = tr("DS setup");
+        target = Setup;
     }
     else if (!serviceProblem.isEmpty())
     {
         title = tr("The %1 service isn't running").arg(serviceProblem);
-        body = tr("The DS can't go through without it. See why on the Connect your DS step.");
+        body = tr("The DS can't go through without it. See why on the DS setup tab.");
         action = tr("See why");
-        target = Connect;
+        target = Setup;
     }
     else
     {
         title = tr("Ready for your DS");
-        body = tr("Set your DS's DNS to %1, then open Mystery Gift and receive via Wi-Fi.").arg(app_->server->ip());
+        body = tr("Set your DS's DNS to %1, then open Mystery Gift and receive via Wi-Fi. The Live tab opens when it connects.")
+                   .arg(app_->server->ip());
         action = tr("Watch live");
         target = Live;
     }
@@ -252,19 +231,27 @@ void MainWindow::refresh()
     bannerBody_->setText(body);
     bannerAction_->setText(action);
     bannerTarget_ = target;
-    bannerAction_->setVisible(target >= 0 && target != currentStep());
+    bannerAction_->setVisible(target >= 0 && target != currentTab());
 
+    // Status bar: where each part stands.
+    QStringList parts;
+    parts << (app_->certificates.hasServerCreds() ? tr("Certificate ✓") : tr("Certificate ✗"));
+    const auto events = app_->library.events().size();
+    parts << (events == 1 ? tr("1 event") : tr("%1 events").arg(events));
+    const auto armed = app_->library.armed();
+    parts << (armed.isEmpty() ? tr("No event active") : tr("Active for %1").arg(QStringList(armed.keys()).join(", ")));
     if (app_->server->isRunning())
     {
-        QStringList parts;
+        QStringList services;
         for (const auto &s : states)
-            parts << s.service + (s.kind == Net::ServiceState::Kind::Running ? QStringLiteral(" ✓") : QStringLiteral(" ✗"));
-        status_->setText(tr("Server on %1 — %2").arg(app_->server->ip(), parts.join(QStringLiteral("  "))));
+            services << s.service + (s.kind == Net::ServiceState::Kind::Running ? QStringLiteral(" ✓") : QStringLiteral(" ✗"));
+        parts << tr("Server on %1: %2").arg(app_->server->ip(), services.join(QStringLiteral("  ")));
     }
     else
     {
-        status_->setText(tr("Server stopped"));
+        parts << tr("Server stopped");
     }
+    status_->setText(parts.join(QStringLiteral("  ·  ")));
 }
 
 void MainWindow::changeEvent(QEvent *event)
@@ -288,7 +275,7 @@ void MainWindow::dragEnterEvent(QDragEnterEvent *event)
 
 void MainWindow::dropEvent(QDropEvent *event)
 {
-    // Anywhere in the window: certificates go to step 1, everything else to the library.
+    // Anywhere in the window: certificates go to the certificate, everything else to the event library.
     QStringList certs, others;
     for (const QUrl &u : event->mimeData()->urls())
     {
@@ -297,23 +284,24 @@ void MainWindow::dropEvent(QDropEvent *event)
         const QString ext = QFileInfo(u.toLocalFile()).suffix().toLower();
         (QStringList { "p12", "pfx", "crt", "key", "pem" }.contains(ext) ? certs : others) << u.toLocalFile();
     }
-    if (!certs.isEmpty())
-    {
-        showStep(Certificate);
-        certificate_->importFiles(certs);
-    }
+    event->acceptProposedAction();
     if (!others.isEmpty())
     {
-        showStep(Events);
-        events_->importPaths(others);
+        showTab(Gifts);
+        gifts_->importPaths(others);
     }
-    event->acceptProposedAction();
+    if (!certs.isEmpty())
+    {
+        if (certificateScreen())
+            certificate_->importFiles(certs);
+        else
+            openCertificateDialog(app_, this, certs);
+    }
 }
 
 void MainWindow::saveScreenshots(const QString &folder)
 {
     QDir().mkpath(folder);
-    const QStringList files = { "1-certificate", "2-events", "3-choose", "4-connect", "5-live" };
     const QString saved = app_->theme();
     for (const QString &theme : { QStringLiteral("light"), QStringLiteral("dark") })
     {
@@ -321,21 +309,32 @@ void MainWindow::saveScreenshots(const QString &folder)
         QApplication::processEvents();
         Ui::refreshStyles(this);
         refresh();
+        auto save = [&](const QString &name) {
+            QApplication::processEvents();
+            grab().save(QDir(folder).filePath(QStringLiteral("%1-%2.png").arg(name, theme)));
+        };
+        if (certificateScreen())
+            save(QStringLiteral("0-certificate"));
+        const QStringList files = { "1-gifts", "2-setup", "3-live" };
         for (int i = 0; i < files.size(); i++)
         {
-            showStep(i);
+            showTab(i);
             refresh(); // colours computed from the palette
-            QApplication::processEvents();
-            grab().save(QDir(folder).filePath(QStringLiteral("%1-%2.png").arg(files[i], theme)));
-            if (i == Connect)
+            save(files[i]);
+            if (i == Setup)
             {
-                connect_->showFriendCodes();
-                QApplication::processEvents();
-                grab().save(QDir(folder).filePath(QStringLiteral("4b-friend-codes-%1.png").arg(theme)));
-                if (auto *toggle = connect_->findChild<QPushButton *>(QStringLiteral("friendCodesToggle")))
+                setup_->showFriendCodes();
+                save(QStringLiteral("2b-friend-codes"));
+                if (auto *toggle = setup_->findChild<QPushButton *>(QStringLiteral("friendCodesToggle")))
                     toggle->setChecked(false);
             }
         }
+        EventsPage library(app_);
+        library.resize(1000, 600);
+        library.grab().save(QDir(folder).filePath(QStringLiteral("4-library-%1.png").arg(theme)));
+        CertificatePage cert(app_);
+        cert.resize(720, 480);
+        cert.grab().save(QDir(folder).filePath(QStringLiteral("5-certificate-dialog-%1.png").arg(theme)));
         SettingsDialog dialog(app_, this);
         dialog.adjustSize();
         dialog.grab().save(QDir(folder).filePath(QStringLiteral("6-settings-%1.png").arg(theme)));

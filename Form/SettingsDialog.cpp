@@ -4,6 +4,7 @@
 
 #include "SettingsDialog.hpp"
 #include "AppContext.hpp"
+#include "CertificatePage.hpp"
 #include "Widgets.hpp"
 #include <Core/Net/BindError.hpp>
 #include <Core/Net/Interfaces.hpp>
@@ -13,6 +14,8 @@
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QFormLayout>
+#include <QHBoxLayout>
+#include <QLabel>
 #include <QPushButton>
 #include <QUrl>
 #include <QVBoxLayout>
@@ -41,6 +44,19 @@ SettingsDialog::SettingsDialog(AppContext *app, QWidget *parent) : QDialog(paren
     if (Net::listensOnAnyFirst())
         form->addRow(QString(), Ui::note(tr("On a Mac the services listen on every network of this computer (0.0.0.0): macOS lets apps "
                                             "open ports below 1024 only there. The DS is still told the address above.")));
+
+    auto *certRow = new QHBoxLayout;
+    auto *certState = new QLabel(app->certificates.hasServerCreds() ? tr("installed, valid until %1").arg(app->certificates.notAfter())
+                                                                    : tr("missing"));
+    auto *cert = new QPushButton(tr("Change…"));
+    connect(cert, &QPushButton::clicked, this, [this, certState] {
+        openCertificateDialog(app_, this);
+        certState->setText(app_->certificates.hasServerCreds() ? tr("installed, valid until %1").arg(app_->certificates.notAfter())
+                                                               : tr("missing"));
+    });
+    certRow->addWidget(certState, 1);
+    certRow->addWidget(cert);
+    form->addRow(tr("Wii certificate"), certRow);
 
     startOnLaunch_ = new QCheckBox(tr("Start the server when the app opens"));
     startOnLaunch_->setChecked(app->startOnLaunch());

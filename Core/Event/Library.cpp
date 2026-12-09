@@ -11,6 +11,7 @@
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QRegularExpression>
 #include <QSaveFile>
 
 namespace Event
@@ -80,6 +81,44 @@ namespace Event
         return o;
     }
 
+    QString langHintFromPath(const QString &path)
+    {
+        const QStringList parts = path.split(QRegularExpression(QStringLiteral("[/\\\\]")), Qt::SkipEmptyParts);
+        for (qsizetype i = parts.size() - 2; i >= 0; i--)
+        {
+            if (parts[i].size() == 4)
+            {
+                if (auto game = parseCode(parts[i].toStdString()))
+                    return QString::fromStdString(game->lang);
+            }
+        }
+        return {};
+    }
+
+    QStringList LibraryEvent::languages() const
+    {
+        // The folder wins: DLS1-Files' Japanese and Korean Gen 5 files (IRAJ, IRAK) all carry the English byte (2), so
+        // that byte doesn't stop a game of another language from receiving the file.
+        if (!langHints.isEmpty())
+            return langHints;
+        if (parsed.langs)
+        {
+            QStringList list;
+            for (const auto &l : *parsed.langs)
+                list << QString::fromStdString(l);
+            return list;
+        }
+        return langHints;
+    }
+
+    LibraryEvent::LangFit LibraryEvent::fitsLanguage(const QString &lang) const
+    {
+        const QStringList list = languages();
+        if (list.isEmpty())
+            return LangFit::Unknown;
+        return list.contains(lang) ? LangFit::Yes : LangFit::No;
+    }
+
     QString LibraryEvent::fileName() const
     {
         return sha1 + "." + extensionFor(parsed.format);
@@ -123,6 +162,8 @@ namespace Event
             e.originalName = o.value("name").toString(file);
             e.added = QDateTime::fromString(o.value("added").toString(), Qt::ISODate);
             e.parsed = *result.parsed;
+            for (const auto &l : o.value("lang_hints").toArray())
+                e.langHints << l.toString();
             events_.append(e);
         }
         // Files in events/ that library.json doesn't list (it was lost or the app stopped mid-import).
@@ -203,6 +244,8 @@ namespace Event
                 importFile(path, info.fileName(), result);
             }
         }
+        if (result.hinted > 0)
+            saveLibrary();
         return result;
     }
 
@@ -219,20 +262,20 @@ namespace Event
             result.skipped.append({ shownName, QStringLiteral("too large to be an event file or an event pack") });
             return;
         }
-        const QByteArray data = f.readAll();
-        if (shownName.endsWith(".zip", Qt::CaseInsensitive))
-        {
-            ImportResult inner = importData(shownName, data);
-            result.added += inner.added;
-            result.skipped += inner.skipped;
-            return;
-        }
-        importOne(shownName, data, result);
+        importZipOrFile(shownName, f.readAll(), langHintFromPath(QFileInfo(path).absoluteFilePath()), result);
     }
 
     ImportResult Library::importData(const QString &name, const QByteArray &data)
     {
         ImportResult result;
+        importZipOrFile(name, data, langHintFromPath(name), result);
+        if (result.hinted > 0)
+            saveLibrary();
+        return result;
+    }
+
+    void Library::importZipOrFile(const QString &name, const QByteArray &data, const QString &langHint, ImportResult &result)
+    {
         if (name.endsWith(".zip", Qt::CaseInsensitive))
         {
             std::string error;
@@ -240,7 +283,7 @@ namespace Event
             if (!entries)
             {
                 result.skipped.append({ name, QString::fromStdString(error) });
-                return result;
+                return;
             }
             for (const auto &e : *entries)
             {
@@ -265,15 +308,16 @@ namespace Event
                     result.skipped.append({ shown, QString::fromStdString(e.error) });
                     continue;
                 }
-                importOne(shown, QByteArray(reinterpret_cast<const char *>(e.data.data()), static_cast<qsizetype>(e.data.size())), result);
+                const QString inner = langHintFromPath(entryName);
+                importOne(shown, QByteArray(reinterpret_cast<const char *>(e.data.data()), static_cast<qsizetype>(e.data.size())),
+                          inner.isEmpty() ? langHint : inner, result);
             }
-            return result;
+            return;
         }
-        importOne(name, data, result);
-        return result;
+        importOne(name, data, langHint, result);
     }
 
-    void Library::importOne(const QString &name, const QByteArray &data, ImportResult &result)
+    void Library::importOne(const QString &name, const QByteArray &data, const QString &langHint, ImportResult &result)
     {
         const QString base = QFileInfo(name).fileName();
         auto parsed = parse(base.toStdString(), toBytes(data));
@@ -283,8 +327,16 @@ namespace Event
             return;
         }
         const QString sha1 = QString::fromLatin1(QCryptographicHash::hash(data, QCryptographicHash::Sha1).toHex());
-        for (const auto &e : events_)
+        for (auto &e : events_)
         {
+            const bool same = e.sha1 == sha1 || (e.parsed.gen == 4 && parsed.parsed->gen == 4 && e.parsed.payloadSha1 == parsed.parsed->payloadSha1);
+            if (same && !langHint.isEmpty() && !e.langHints.contains(langHint))
+            {
+                // Already here, but now we know (one more of) its languages: the library is saved once at the end.
+                e.langHints << langHint;
+                result.hinted++;
+                return;
+            }
             if (e.sha1 == sha1)
             {
                 result.skipped.append({ name, QStringLiteral("already in your library as \"%1\"").arg(e.title()) });
@@ -303,6 +355,8 @@ namespace Event
         e.originalName = base;
         e.added = QDateTime::currentDateTimeUtc();
         e.parsed = *parsed.parsed;
+        if (!langHint.isEmpty())
+            e.langHints << langHint;
         QSaveFile f(QDir(dir_).filePath("events/" + e.fileName()));
         if (!f.open(QIODevice::WriteOnly) || f.write(data) != data.size() || !f.commit())
         {
@@ -355,7 +409,15 @@ namespace Event
         {
             return QStringLiteral("%1 isn't a game code this app knows").arg(code);
         }
-        return QString::fromStdString(whyNotCompatible(event.parsed, *game));
+        Parsed parsed = event.parsed;
+        if (parsed.langs && !event.langHints.isEmpty())
+        {
+            // Served by Nintendo to the games of its folder's language (see LibraryEvent::languages).
+            parsed.langs = std::vector<std::string> {};
+            for (const auto &l : event.langHints)
+                parsed.langs->push_back(l.toStdString());
+        }
+        return QString::fromStdString(whyNotCompatible(parsed, *game));
     }
 
     QString Library::arm(const QString &code, const QString &sha1)
@@ -389,6 +451,25 @@ namespace Event
         return {};
     }
 
+    QString Library::activate(const QString &code, const QString &sha1)
+    {
+        const auto before = armed_;
+        armed_.clear();
+        const QString err = arm(code, sha1);
+        if (!err.isEmpty())
+        {
+            armed_ = before;
+            saveState();
+        }
+        return err;
+    }
+
+    void Library::deactivateAll()
+    {
+        armed_.clear();
+        saveState();
+    }
+
     std::optional<Wfc::ArmedEvent> Library::armedFor(const QString &code) const
     {
         const LibraryEvent *e = find(armed_.value(code.toUpper()));
@@ -420,6 +501,8 @@ namespace Event
             o["file"] = e.fileName();
             o["name"] = e.originalName;
             o["added"] = e.added.toString(Qt::ISODate);
+            if (!e.langHints.isEmpty())
+                o["lang_hints"] = QJsonArray::fromStringList(e.langHints);
             list.append(o);
         }
         return writeJson(QDir(dir_).filePath("library.json"), QJsonDocument(QJsonObject { { "version", 1 }, { "events", list } }));

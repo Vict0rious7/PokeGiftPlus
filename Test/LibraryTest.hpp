@@ -14,6 +14,7 @@ class LibraryTest : public QObject
 private slots:
     void importAndReject();
     void importZipAndFolder();
+    void languageFromFolder();
     void armAndPersist();
     void removeDisarms();
     void sessionsGroupAndClose();

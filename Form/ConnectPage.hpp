@@ -1,7 +1,7 @@
 /*
  * This file is part of PokeGiftPlus.
- * Step 4: the IP to type as DNS on the DS, the Wi-Fi it needs, where the settings are, how to get to Mystery Gift,
- * and the server switch with each service's state.
+ * The DS setup tab: the IP to type as DNS on the DS with the server on one line (each service's state only when asked
+ * or when one isn't running), Friend Codes (folded), then how-tos: the Wi-Fi it needs, the DS settings, Mystery Gift.
  */
 
 #ifndef FORM_CONNECTPAGE_HPP
@@ -32,6 +32,8 @@ private:
     QLabel *dsForm_;
     QLabel *ipSource_;
     QPushButton *toggle_;
+    QLabel *serverLine_;
+    QPushButton *servicesToggle_;
     QVBoxLayout *services_;
     QWidget *servicesBox_;
     QWidget *friendCodes_;

@@ -38,4 +38,8 @@ private:
     QString p12Path_;
 };
 
+// The certificate page in a dialog (Settings, a Live card's "Certificate" button, a .p12 dropped later on); files are
+// imported straight away.
+void openCertificateDialog(AppContext *app, QWidget *parent, const QStringList &files = {});
+
 #endif

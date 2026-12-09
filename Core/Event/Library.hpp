@@ -26,6 +26,20 @@ namespace Event
         QString originalName; // file name as imported
         QDateTime added;
         Parsed parsed;
+        // Languages read from the folders it was imported from (DLS1-Files keeps one folder per game code, e.g. ADAD =
+        // German Diamond). Gen 4 files don't say their language; Gen 5 ones do (parsed.langs).
+        QStringList langHints;
+
+        enum class LangFit
+        {
+            Yes,
+            No,
+            Unknown // a Gen 4 file imported from a folder that isn't a game code
+        };
+        // Whether the event is meant for games in this language tag ("fr").
+        LangFit fitsLanguage(const QString &lang) const;
+        // The languages it is meant for ("de", "en"…), empty if unknown.
+        QStringList languages() const;
 
         QString id() const
         {
@@ -43,6 +57,7 @@ namespace Event
     {
         QList<LibraryEvent> added;
         QList<QPair<QString, QString>> skipped; // file name, plain reason
+        int hinted = 0; // already in the library: its language was learnt from the folder this time
     };
 
     class Library
@@ -82,6 +97,11 @@ namespace Event
         QStringList codesArmedWith(const QString &sha1) const;
         // Arms (or, with an empty sha1, disarms) an event for a code; returns the plain reason when it can't.
         QString arm(const QString &code, const QString &sha1);
+        // The app's way: one active event, offered to one game code only; every other code gets nothing. Returns the
+        // plain reason when it can't (and changes nothing then).
+        QString activate(const QString &code, const QString &sha1);
+        // No event offered to any game.
+        void deactivateAll();
         // What DLS1 needs for a code (reads the file), or nullopt.
         std::optional<Wfc::ArmedEvent> armedFor(const QString &code) const;
         // Plain reason why an event can't be armed for a code; empty if it can.
@@ -95,8 +115,9 @@ namespace Event
         void setSettings(const QJsonObject &settings);
 
     private:
-        void importOne(const QString &name, const QByteArray &data, ImportResult &result);
+        void importOne(const QString &name, const QByteArray &data, const QString &langHint, ImportResult &result);
         void importFile(const QString &path, const QString &shownName, ImportResult &result);
+        void importZipOrFile(const QString &name, const QByteArray &data, const QString &langHint, ImportResult &result);
         bool saveLibrary() const;
         bool saveState() const;
 
@@ -105,6 +126,9 @@ namespace Event
         QMap<QString, QString> armed_;
         QJsonObject settings_;
     };
+
+    // The language tag of the innermost folder of a path named like a game code ("…/ADAD/10dp.myg" -> "de"), or empty.
+    QString langHintFromPath(const QString &path);
 
     // JSON form of a parsed event (used by library.json and the tests).
     QJsonObject toJson(const Parsed &parsed);

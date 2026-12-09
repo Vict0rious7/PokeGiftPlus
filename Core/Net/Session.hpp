@@ -35,7 +35,8 @@ namespace Net
             Delivered, // "Gift sent"
             NoGift, // count 0
             Failed,
-            Stalled // closed before the end: "Stopped responding"
+            Stalled, // closed before the end: "Stopped responding"
+            ConnectionTest // only DNS + conntest, then nothing: the DS's own connection test (WFC settings), a pass
         };
 
         int id = 0;
@@ -56,7 +57,10 @@ namespace Net
         // "dns ✓ · conntest ✓ · login ✗" in the canonical order, one entry per step seen.
         QString summary() const;
         QJsonObject toJson() const;
-        static QString resultKey(Result r); // in-progress, delivered, no-gift, failed, stalled
+        // Only the DNS lookup and GET of conntest, all ok: what the WFC settings' connection test does (a game asks for
+        // nas.nintendowifi.net next).
+        bool onlyConnectionTest() const;
+        static QString resultKey(Result r); // in-progress, delivered, no-gift, failed, stalled, connection-test
     };
 
     // Step order for timelines and summaries: Gen 4, and Gen 5 (GameSpy check and login, no count).

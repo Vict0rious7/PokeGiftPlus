@@ -31,8 +31,8 @@ namespace
         if (step == "login")
         {
             action = Diagnosis::Action::Certificate;
-            return tr("Certificate problem: the DS refused the secure connection. Check the certificate on the Certificate "
-                      "step and make sure the HTTPS service is running.");
+            return tr("Certificate problem: the DS refused the secure connection. Check the certificate (button below, or "
+                      "Settings) and make sure the HTTPS service is running.");
         }
         if (step == "gs-avail")
         {
@@ -62,7 +62,7 @@ namespace
     QString profileHint(const Net::Session &s)
     {
         return tr("Error 60000: this save already has a GameSpy profile from another server (Nintendo, Wiimmfi…). Type the "
-                  "Friend Code the game shows (Pal Pad) for %1 under Friend Codes on the Connect your DS step, then try again. "
+                  "Friend Code the game shows (Pal Pad) for %1 under Friend Codes on the DS setup tab, then try again. "
                   "Without one, the game can reset its Wi-Fi user info, which erases its friend list.")
             .arg(AppContext::codeName(s.gamecd));
     }
@@ -105,6 +105,8 @@ QString resultLabel(Net::Session::Result r)
         return tr("Failed");
     case Net::Session::Result::Stalled:
         return tr("Stopped responding");
+    case Net::Session::Result::ConnectionTest:
+        return tr("Connection test OK");
     }
     return {};
 }
@@ -120,12 +122,19 @@ Diagnosis diagnose(const Net::Session &s, const QDateTime &now)
         d.hint = tr("Gift sent: %1. Load your save and collect it from the delivery person.").arg(title);
         return d;
     }
+    if (result == Net::Session::Result::ConnectionTest)
+    {
+        d.hint = tr("The DS's connection test (Nintendo WFC settings) reached this computer. Now open Mystery Gift in the game "
+                    "and receive via Wi-Fi.");
+        return d;
+    }
     if (result == Net::Session::Result::NoGift)
     {
         d.highlight = s.order().contains("count") ? "count" : "list"; // Gen 5 never asks count
         if (Event::parseCode(s.gamecd.toStdString()))
         {
-            d.hint = tr("Nothing is chosen for %1. Choose an event for %2 and try again.").arg(AppContext::codeName(s.gamecd), s.gamecd);
+            d.hint = tr("No event is active for %1. On the Gifts tab, pick %1, an event, press Activate event, and try again.")
+                         .arg(AppContext::codeName(s.gamecd));
             d.action = Diagnosis::Action::Choose;
         }
         else

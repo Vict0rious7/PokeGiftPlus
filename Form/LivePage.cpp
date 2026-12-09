@@ -23,6 +23,7 @@ namespace
         switch (r)
         {
         case Net::Session::Result::Delivered:
+        case Net::Session::Result::ConnectionTest:
             return Ui::okColor().name();
         case Net::Session::Result::Failed:
         case Net::Session::Result::Stalled:
@@ -45,8 +46,9 @@ SessionCard::SessionCard(const Net::Session &s, QWidget *parent) : QFrame(parent
     auto *layout = new QVBoxLayout(this);
 
     auto *head = new QHBoxLayout;
+    const QString name = result == Net::Session::Result::ConnectionTest ? tr("DS connection test") : AppContext::codeName(s.gamecd);
     auto *title = new QLabel(QStringLiteral("<b>%1</b>  <span style=\"color: palette(placeholder-text)\">%2 · %3</span>")
-                                 .arg(AppContext::codeName(s.gamecd).toHtmlEscaped(), s.ip, timeText(s.start)));
+                                 .arg(name.toHtmlEscaped(), s.ip, timeText(s.start)));
     title->setToolTip(s.start.toLocalTime().toString(Qt::ISODate));
     head->addWidget(title, 1);
     auto *badge = new QLabel(resultLabel(result));
@@ -59,7 +61,11 @@ SessionCard::SessionCard(const Net::Session &s, QWidget *parent) : QFrame(parent
     auto *line = new QHBoxLayout;
     line->setSpacing(2);
     bool pendingShown = false;
-    for (const QString &name : s.order())
+    // A connection test only goes as far as conntest: don't show the game's later steps as missing.
+    QStringList order = s.order();
+    if (result == Net::Session::Result::ConnectionTest)
+        order = order.mid(0, order.indexOf("conntest") + 1);
+    for (const QString &name : order)
     {
         const auto *st = s.lastStep(name);
         QString mark = QStringLiteral("·");
@@ -102,7 +108,7 @@ SessionCard::SessionCard(const Net::Session &s, QWidget *parent) : QFrame(parent
     if (!d.hint.isEmpty())
     {
         auto *hint = Ui::paragraph(d.hint.toHtmlEscaped());
-        if (result != Net::Session::Result::Delivered)
+        if (result != Net::Session::Result::Delivered && result != Net::Session::Result::ConnectionTest)
             hint->setStyleSheet(QStringLiteral("color: %1;").arg(result == Net::Session::Result::NoGift ? Ui::warnColor().name()
                                                                                                          : Ui::failColor().name()));
         layout->addWidget(hint);
@@ -141,7 +147,7 @@ SessionCard::SessionCard(const Net::Session &s, QWidget *parent) : QFrame(parent
         actionText = tr("Certificate");
         break;
     case Diagnosis::Action::Choose:
-        actionText = tr("Choose an event for %1").arg(s.gamecd);
+        actionText = tr("Activate an event for %1").arg(s.gamecd);
         break;
     case Diagnosis::Action::FriendCode:
         actionText = tr("Friend Codes");
@@ -201,7 +207,7 @@ void LivePage::refresh()
     QString text;
     if (!app_->server->isRunning())
     {
-        text = tr("The server is stopped: start it on the Connect your DS step.");
+        text = tr("The server is stopped: start it on the DS setup tab.");
     }
     else if (!recent)
     {

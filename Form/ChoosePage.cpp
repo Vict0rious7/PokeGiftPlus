@@ -4,17 +4,15 @@
 
 #include "ChoosePage.hpp"
 #include "AppContext.hpp"
+#include "EventsPage.hpp"
 #include "Widgets.hpp"
 #include <Core/Event/GameCodes.hpp>
-#include <QCheckBox>
 #include <QComboBox>
+#include <QFileDialog>
 #include <QFormLayout>
 #include <QHBoxLayout>
-#include <QHeaderView>
-#include <QListWidget>
 #include <QLocale>
 #include <QPushButton>
-#include <QTreeWidget>
 #include <QVBoxLayout>
 
 namespace
@@ -56,9 +54,41 @@ namespace
 ChoosePage::ChoosePage(AppContext *app, QWidget *parent) : QWidget(parent), app_(app)
 {
     auto *layout = new QVBoxLayout(this);
-    Ui::addHeader(layout, tr("Choose"),
-                  tr("Pick your game and its language, then the event it should receive. A DS only receives the event chosen for its "
-                     "exact game and language."));
+    Ui::addHeader(layout, tr("Gifts"),
+                  tr("Pick your game, its language and an event, then press <b>Activate event</b>. One event is active at a "
+                     "time: only that game and language receive it."));
+
+    // Import: buttons here, or drop files anywhere in the window.
+    auto *importRow = new QHBoxLayout;
+    auto *files = new QPushButton(tr("Import files…"));
+    connect(files, &QPushButton::clicked, this, [this] {
+        const QStringList f = QFileDialog::getOpenFileNames(this, tr("Event files"), {},
+                                                            tr("Event files (*.myg *.pcd *.wc4 *.pgf *.wc5 *.bin *.wc5full *.zip)"));
+        if (!f.isEmpty())
+            importPaths(f);
+    });
+    auto *folder = new QPushButton(tr("Import a folder…"));
+    connect(folder, &QPushButton::clicked, this, [this] {
+        const QString d = QFileDialog::getExistingDirectory(this, tr("Folder of event files"));
+        if (!d.isEmpty())
+            importPaths({ d });
+    });
+    library_ = new QPushButton;
+    connect(library_, &QPushButton::clicked, this, &ChoosePage::openLibrary);
+    importRow->addWidget(files);
+    importRow->addWidget(folder);
+    importRow->addStretch();
+    importRow->addWidget(library_);
+    layout->addLayout(importRow);
+    layout->addWidget(Ui::note(tr("Or drop files, a folder or a .zip anywhere in this window. Events: "
+                                  "<a href=\"https://github.com/InternalLoss/DLS1-Files\">InternalLoss/DLS1-Files</a> (import the whole "
+                                  "folder: its game-code folders tell each event's language) or the "
+                                  "<a href=\"https://github.com/projectpokemon/EventsGallery\">Project Pokémon Events Gallery</a>. "
+                                  "The app never downloads anything for you.")));
+    imported_ = Ui::paragraph({});
+    imported_->hide();
+    layout->addWidget(imported_);
+    layout->addWidget(Ui::line());
 
     auto *form = new QFormLayout;
     game_ = new QComboBox;
@@ -68,73 +98,71 @@ ChoosePage::ChoosePage(AppContext *app, QWidget *parent) : QWidget(parent), app_
     auto *gl = new QHBoxLayout;
     gl->addWidget(game_);
     gl->addWidget(language_);
+    code_ = new QLabel;
+    gl->addWidget(code_);
     gl->addStretch();
     form->addRow(tr("Game"), gl);
-    code_ = new QLabel;
-    form->addRow(tr("Game code"), code_);
+    event_ = new QComboBox;
+    event_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    event_->setMinimumContentsLength(40);
+    auto *eventColumn = new QVBoxLayout;
+    eventColumn->addWidget(event_);
+    details_ = Ui::note({});
+    eventColumn->addWidget(details_);
+    unknown_ = Ui::note({});
+    eventColumn->addWidget(unknown_);
+    form->addRow(tr("Event"), eventColumn);
     layout->addLayout(form);
 
-    events_ = new QListWidget;
-    events_->setAlternatingRowColors(true);
-    events_->setWordWrap(true);
-    layout->addWidget(events_, 2);
-    preview_ = Ui::paragraph({});
-    layout->addWidget(preview_);
-
     auto *row = new QHBoxLayout;
-    allLanguages_ = new QCheckBox;
-    apply_ = new QPushButton(tr("Use this event"));
-    apply_->setDefault(true);
-    row->addWidget(allLanguages_);
+    activate_ = new QPushButton;
+    activate_->setCheckable(true);
+    activate_->setMinimumWidth(220);
+    activate_->setDefault(true);
+    row->addWidget(activate_);
     row->addStretch();
-    row->addWidget(apply_);
     layout->addLayout(row);
-    message_ = Ui::paragraph({});
-    message_->hide();
-    layout->addWidget(message_);
 
-    layout->addWidget(Ui::line());
-    layout->addWidget(new QLabel(tr("<b>Chosen so far</b>")));
-    chosen_ = new QTreeWidget;
-    chosen_->setRootIsDecorated(false);
-    chosen_->setHeaderLabels({ tr("Code"), tr("Game"), tr("Event"), tr("Last seen") });
-    chosen_->header()->setSectionResizeMode(2, QHeaderView::Stretch);
-    chosen_->setMaximumHeight(160);
-    layout->addWidget(chosen_, 1);
-    auto *clearRow = new QHBoxLayout;
-    auto *clear = new QPushButton(tr("Offer nothing"));
-    clear->setToolTip(tr("The selected game versions get no gift"));
-    clearRow->addStretch();
-    clearRow->addWidget(clear);
-    layout->addLayout(clearRow);
+    // What the server offers right now.
+    auto *box = new QFrame;
+    box->setObjectName(QStringLiteral("activeBox"));
+    box->setStyleSheet(QStringLiteral("QFrame#activeBox { background: palette(alternate-base); border: 1px solid palette(mid); border-radius: 8px; }"));
+    auto *bl = new QHBoxLayout(box);
+    active_ = Ui::paragraph({});
+    bl->addWidget(active_, 1);
+    stop_ = new QPushButton(tr("Stop"));
+    stop_->setToolTip(tr("No event offered to any game"));
+    connect(stop_, &QPushButton::clicked, this, [this] {
+        app_->library.deactivateAll();
+        emit app_->changed();
+    });
+    bl->addWidget(stop_, 0, Qt::AlignTop);
+    layout->addWidget(box);
+    layout->addStretch();
 
     connect(game_, &QComboBox::currentIndexChanged, this, [this] {
         fillLanguages();
         fillEvents();
     });
-    connect(language_, &QComboBox::currentIndexChanged, this, &ChoosePage::fillEvents);
-    connect(events_, &QListWidget::currentRowChanged, this, &ChoosePage::updatePreview);
-    connect(apply_, &QPushButton::clicked, this, &ChoosePage::apply);
-    connect(allLanguages_, &QCheckBox::toggled, this, &ChoosePage::updatePreview);
-    connect(chosen_, &QTreeWidget::itemDoubleClicked, this, [this](QTreeWidgetItem *item) { selectCode(item->text(0)); });
-    connect(clear, &QPushButton::clicked, this, [this] {
-        for (auto *item : chosen_->selectedItems())
-            app_->library.arm(item->text(0), {});
-        emit app_->changed();
-    });
+    connect(language_, &QComboBox::currentIndexChanged, this, [this] { fillEvents(); });
+    connect(event_, &QComboBox::currentIndexChanged, this, &ChoosePage::updateState);
+    connect(activate_, &QPushButton::clicked, this, &ChoosePage::toggleActive);
 
-    // Start on the game last seen, else the system language.
-    QString start;
+    // Start on the active event, else the game last seen, else the system language.
+    QString start = app_->library.armed().isEmpty() ? QString() : app_->library.armed().firstKey();
     QDateTime latest;
     for (const auto &code : Event::knownCodes())
     {
+        if (!start.isEmpty())
+            break;
         const QDateTime t = app_->server->sessions()->lastSeen(QString::fromStdString(code));
         if (t.isValid() && (!latest.isValid() || t > latest))
-        {
             latest = t;
-            start = QString::fromStdString(code);
-        }
     }
+    if (start.isEmpty() && latest.isValid())
+        for (const auto &code : Event::knownCodes())
+            if (app_->server->sessions()->lastSeen(QString::fromStdString(code)) == latest)
+                start = QString::fromStdString(code);
     fillLanguages();
     if (!start.isEmpty())
     {
@@ -152,6 +180,11 @@ ChoosePage::ChoosePage(AppContext *app, QWidget *parent) : QWidget(parent), app_
 QString ChoosePage::currentCode() const
 {
     return game_->currentData().toString() + language_->currentData().toString();
+}
+
+QString ChoosePage::currentEvent() const
+{
+    return event_->currentData().toString();
 }
 
 void ChoosePage::selectCode(const QString &code)
@@ -188,124 +221,128 @@ void ChoosePage::fillLanguages()
     language_->blockSignals(false);
 }
 
-void ChoosePage::fillEvents()
+void ChoosePage::fillEvents(bool force)
 {
     const QString code = currentCode();
-    const QString name = AppContext::codeName(code);
     const QDateTime seen = app_->server->sessions()->lastSeen(code);
     code_->setText(seen.isValid() ? QStringLiteral("<b>%1</b> · %2").arg(code, ago(seen)) : QStringLiteral("<b>%1</b>").arg(code));
-    allLanguages_->setText(tr("Same event for every language of %1").arg(game_->currentText().section(" (", 0, 0)));
+    library_->setText(tr("Event library (%1)…").arg(app_->library.events().size()));
 
-    const QString armed = app_->library.armedSha1(code);
-    events_->blockSignals(true);
-    events_->clear();
-    auto *nothing = new QListWidgetItem(tr("Nothing (this version gets no gift)"), events_);
-    nothing->setData(Qt::UserRole, QString());
-    int current = 0;
-    QList<const Event::LibraryEvent *> fit, unfit;
+    // Rebuild only when something it shows changed: the clock refreshes every page every 15 s.
+    qsizetype hints = 0; // languages learnt by importing a folder again
     for (const auto &e : app_->library.events())
-        (Event::Library::whyNot(e, code).isEmpty() ? fit : unfit) << &e;
-    for (const auto *e : fit)
+        hints += e.langHints.size();
+    const QString key = QStringLiteral("%1|%2|%3").arg(code).arg(app_->library.events().size()).arg(hints);
+    if (key == filledKey_ && !force)
     {
-        auto *item = new QListWidgetItem(QStringLiteral("%1 — %2").arg(e->title(), AppContext::contentText(e->parsed)), events_);
-        item->setData(Qt::UserRole, e->sha1);
-        item->setToolTip(tr("%1\nGames: %2\nFile: %3").arg(e->title(), AppContext::gamesText(e->parsed), e->originalName));
-        if (e->sha1 == armed)
-            current = events_->count() - 1;
+        updateState();
+        return;
     }
-    for (const auto *e : unfit)
+    filledKey_ = key;
+
+    // Only events this exact game and language can receive, meant for that language.
+    const auto game = Event::parseCode(code.toStdString());
+    const QString lang = game ? QString::fromStdString(game->lang) : QString();
+    const QString keep = currentEvent();
+    const QString active = app_->library.armedSha1(code);
+    int unknown = 0;
+    event_->blockSignals(true);
+    event_->clear();
+    for (const auto &e : app_->library.events())
     {
-        const QString why = Event::Library::whyNot(*e, code);
-        auto *item = new QListWidgetItem(QStringLiteral("%1 — %2").arg(e->title(), why), events_);
-        item->setData(Qt::UserRole, e->sha1);
-        item->setFlags(item->flags() & ~Qt::ItemIsEnabled & ~Qt::ItemIsSelectable);
-        item->setToolTip(why);
+        if (!Event::Library::whyNot(e, code).isEmpty())
+            continue;
+        const auto fit = e.fitsLanguage(lang);
+        if (fit == Event::LibraryEvent::LangFit::Unknown && e.sha1 != active)
+            unknown++;
+        if (fit != Event::LibraryEvent::LangFit::Yes && e.sha1 != active) // the active one is always listed
+            continue;
+        event_->addItem(QStringLiteral("%1 — %2").arg(e.title(), AppContext::contentText(e.parsed)), e.sha1);
     }
-    if (app_->library.events().isEmpty())
-    {
-        auto *item = new QListWidgetItem(tr("Import events first: there is nothing to choose yet."), events_);
-        item->setFlags(Qt::NoItemFlags);
-    }
-    else if (fit.isEmpty())
-    {
-        auto *item = new QListWidgetItem(tr("None of your events fits %1. Find one in the sources (Events step).").arg(name), events_);
-        item->setFlags(Qt::NoItemFlags);
-    }
-    events_->setCurrentRow(current);
-    events_->blockSignals(false);
-    updatePreview();
+    const QString name = AppContext::codeName(code);
+    event_->setEnabled(event_->count() > 0);
+    if (event_->count() == 0)
+        event_->addItem(app_->library.events().isEmpty() ? tr("Import events first (buttons above)")
+                                                         : tr("No event for %1 in your library").arg(name));
+    int i = event_->findData(active.isEmpty() ? keep : active);
+    if (i < 0)
+        i = event_->findData(keep);
+    event_->setCurrentIndex(std::max(0, i));
+    event_->blockSignals(false);
+    unknown_->setText(unknown == 0 ? QString()
+                                   : (unknown == 1 ? tr("1 event for this game has no known language, so it isn't listed.")
+                                                   : tr("%1 events for this game have no known language, so they aren't listed.").arg(unknown))
+                          + tr(" Import their DLS1-Files folder again: each game-code folder (ADAF = French Diamond…) tells it."));
+    unknown_->setVisible(unknown > 0);
+    updateState();
 }
 
-void ChoosePage::updatePreview()
+void ChoosePage::updateState()
 {
     const QString code = currentCode();
-    const QString name = AppContext::codeName(code);
-    auto *item = events_->currentItem();
-    const QString sha1 = item ? item->data(Qt::UserRole).toString() : QString();
+    const QString sha1 = currentEvent();
     const auto *e = app_->library.find(sha1);
-    if (!e)
+    if (e)
     {
-        preview_->setText(tr("%1 will receive <b>nothing</b>.").arg(name));
+        QString text = AppContext::contentText(e->parsed).toHtmlEscaped();
+        if (e->parsed.cardId)
+            text += tr(" · card #%1").arg(*e->parsed.cardId);
+        text += tr(" · %1 · file %2").arg(AppContext::gamesText(e->parsed).toHtmlEscaped(), e->originalName.toHtmlEscaped());
+        details_->setText(text);
+    }
+    details_->setVisible(e != nullptr);
+
+    // The button shows whether the picked game, language and event are the one being offered.
+    const bool isActive = e && app_->library.armedSha1(code) == sha1;
+    activate_->setEnabled(e != nullptr);
+    activate_->setChecked(isActive);
+    activate_->setText(isActive ? tr("✓ Active — click to stop") : tr("Activate event"));
+
+    const auto armed = app_->library.armed();
+    stop_->setVisible(!armed.isEmpty());
+    if (armed.isEmpty())
+    {
+        active_->setText(tr("<b>No event is active.</b> A DS that connects now receives nothing."));
     }
     else
     {
-        QString text = tr("%1 will receive <b>%2</b>: %3").arg(name, e->title().toHtmlEscaped(), AppContext::contentText(e->parsed).toHtmlEscaped());
-        if (e->parsed.cardId)
-            text += tr(" · card #%1").arg(*e->parsed.cardId);
-        preview_->setText(text);
+        QStringList lines;
+        for (auto it = armed.begin(); it != armed.end(); ++it)
+        {
+            const auto *a = app_->library.find(it.value());
+            lines << tr("<b>Active:</b> %1 → <b>%2</b> (%3)")
+                         .arg(a ? a->title().toHtmlEscaped() : it.value().left(12), AppContext::codeName(it.key()).toHtmlEscaped(), it.key());
+        }
+        active_->setText(lines.join(QStringLiteral("<br>")) + tr("<br>Any other game or language receives nothing."));
     }
-    const bool same = app_->library.armedSha1(code) == sha1;
-    apply_->setEnabled(!same || allLanguages_->isChecked());
 }
 
-void ChoosePage::apply()
+void ChoosePage::toggleActive()
 {
-    auto *item = events_->currentItem();
-    const QString sha1 = item ? item->data(Qt::UserRole).toString() : QString();
-    QStringList codes { currentCode() };
-    if (allLanguages_->isChecked())
+    const QString code = currentCode();
+    const QString sha1 = currentEvent();
+    if (!sha1.isEmpty() && app_->library.armedSha1(code) == sha1)
     {
-        codes.clear();
-        for (int i = 0; i < language_->count(); i++)
-            codes << game_->currentData().toString() + language_->itemData(i).toString();
+        app_->library.deactivateAll();
     }
-    QStringList errors, done;
-    for (const auto &code : codes)
+    else if (!sha1.isEmpty())
     {
-        const QString err = app_->library.arm(code, sha1);
-        if (err.isEmpty())
-            done << code;
-        else
-            errors << QStringLiteral("%1: %2").arg(code, err);
+        const QString err = app_->library.activate(code, sha1);
+        imported_->setText(err.toHtmlEscaped());
+        imported_->setVisible(!err.isEmpty());
     }
-    QString text;
-    if (!done.isEmpty())
-        text = sha1.isEmpty() ? tr("%1 will get no gift.").arg(done.join(", ")) : tr("Chosen for %1.").arg(done.join(", "));
-    if (!errors.isEmpty())
-        text += (text.isEmpty() ? QString() : QStringLiteral("<br>")) + errors.join("<br>").toHtmlEscaped();
-    message_->setText(text);
-    message_->setVisible(!text.isEmpty());
+    emit app_->changed();
+}
+
+void ChoosePage::importPaths(const QStringList &paths)
+{
+    const QString html = EventsPage::importSummary(app_->library.importPaths(paths));
+    imported_->setText(html);
+    imported_->setVisible(!html.isEmpty());
     emit app_->changed();
 }
 
 void ChoosePage::refresh()
 {
     fillEvents();
-    chosen_->clear();
-    const auto armed = app_->library.armed();
-    for (auto it = armed.begin(); it != armed.end(); ++it)
-    {
-        const auto *e = app_->library.find(it.value());
-        auto *item = new QTreeWidgetItem(chosen_);
-        item->setText(0, it.key());
-        item->setText(1, AppContext::codeName(it.key()));
-        item->setText(2, e ? e->title() : QString());
-        item->setText(3, ago(app_->server->sessions()->lastSeen(it.key())));
-    }
-    if (armed.isEmpty())
-    {
-        auto *item = new QTreeWidgetItem(chosen_);
-        item->setText(1, tr("Nothing chosen yet"));
-        item->setFlags(Qt::NoItemFlags);
-    }
 }

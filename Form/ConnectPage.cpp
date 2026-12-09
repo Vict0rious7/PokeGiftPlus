@@ -57,7 +57,7 @@ namespace
                    "(None or the WEP key).</li>"
                    "<li>Set <b>Auto-obtain DNS</b> to <b>No</b>. Enter <b>%1</b> as <b>Primary DNS</b> and as <b>Secondary DNS</b>, "
                    "each group with 3 digits.</li>"
-                   "<li>Save, then run the connection test. The Live step should show <i>Connection test ✓</i>.</li></ol>"
+                   "<li>Save, then run the connection test. The Live tab shows a green <i>Connection test OK</i> card.</li></ol>"
                    "Gen 4 games, even on a DSi or 3DS, only use connections 1–3 (open/WEP). Black 2 / White 2 on DSi or 3DS run in "
                    "DSi mode and use the console's own settings (DSi: System Settings → Internet, connections 4–6 under Advanced "
                    "Setup, which allow WPA/WPA2): unconfirmed.")
@@ -73,8 +73,8 @@ namespace
             "restart: <b>Mystery Gift</b> now appears on the main menu.</li>"
             "<li><i>HeartGold, SoulSilver:</i> Mystery Gift is on the main menu from the start.</li></ul>"
             "<b>Receive the gift</b>: main menu → <b>Mystery Gift</b> → the Wi-Fi option (“Get via Nintendo Wi-Fi Connection” in "
-            "Diamond/Pearl; “Get from Wi-Fi Connection” in Platinum and HeartGold/SoulSilver). The DS asks to connect and save; keep "
-            "the Live step open to watch each step. Then load your save and collect the gift from the delivery person.");
+            "Diamond/Pearl; “Get from Wi-Fi Connection” in Platinum and HeartGold/SoulSilver). The DS asks to connect and save; the Live "
+            "tab opens by itself to show each step. Then load your save and collect the gift from the delivery person.");
     }
 
     QString gen5Text()
@@ -82,7 +82,7 @@ namespace
         return QObject::tr(
             "<b>Unlock Mystery Gift</b>: on the main menu of Black, White, Black 2 and White 2 (you may need the Pokédex first).<br><br>"
             "<b>Receive the gift</b>: main menu → <b>Mystery Gift</b> → <b>Get from Wi-Fi Connection</b>. The DS asks to connect and "
-            "save; keep the Live step open. Then load your save and collect the gift from the delivery person.<br><br>"
+            "save; the Live tab opens by itself. Then load your save and collect the gift from the delivery person.<br><br>"
             "Menu names come from the English games and vary a little between games and languages.");
     }
 }
@@ -90,7 +90,7 @@ namespace
 ConnectPage::ConnectPage(AppContext *app, QWidget *parent) : QWidget(parent), app_(app)
 {
     auto *layout = new QVBoxLayout(this);
-    Ui::addHeader(layout, tr("Connect your DS"));
+    Ui::addHeader(layout, tr("DS setup"));
 
     auto *dnsBox = new QGroupBox(tr("Primary and Secondary DNS on the DS"));
     auto *dl = new QVBoxLayout(dnsBox);
@@ -111,9 +111,15 @@ ConnectPage::ConnectPage(AppContext *app, QWidget *parent) : QWidget(parent), ap
     dl->addLayout(srcRow);
     layout->addWidget(dnsBox);
 
-    auto *serverBox = new QGroupBox(tr("Server"));
-    auto *sl = new QVBoxLayout(serverBox);
+    // The server, on one line; each service's state only when asked, or when one isn't running.
+    dl->addWidget(Ui::line());
     auto *top = new QHBoxLayout;
+    serverLine_ = new QLabel;
+    serverLine_->setTextFormat(Qt::RichText);
+    top->addWidget(serverLine_, 1);
+    servicesToggle_ = new QPushButton(tr("Details"));
+    servicesToggle_->setCheckable(true);
+    top->addWidget(servicesToggle_);
     toggle_ = new QPushButton;
     connect(toggle_, &QPushButton::clicked, this, [this] {
         if (app_->server->isRunning())
@@ -122,13 +128,14 @@ ConnectPage::ConnectPage(AppContext *app, QWidget *parent) : QWidget(parent), ap
             app_->startServer();
     });
     top->addWidget(toggle_);
-    top->addStretch();
-    sl->addLayout(top);
+    dl->addLayout(top);
     servicesBox_ = new QWidget;
     services_ = new QVBoxLayout(servicesBox_);
     services_->setContentsMargins(0, 0, 0, 0);
-    sl->addWidget(servicesBox_);
-    layout->addWidget(serverBox);
+    servicesBox_->setVisible(false);
+    connect(servicesToggle_, &QPushButton::toggled, servicesBox_, &QWidget::setVisible);
+    dl->addWidget(servicesBox_);
+    layout->addWidget(dnsBox);
 
     // Gen 5: the GameSpy profile of a save that went online before (error 60000).
     auto *fcBox = new QGroupBox(tr("Friend Codes (Black, White, Black 2, White 2)"));
@@ -174,7 +181,10 @@ ConnectPage::ConnectPage(AppContext *app, QWidget *parent) : QWidget(parent), ap
     fcToggle->setCheckable(true);
     connect(fcToggle, &QPushButton::toggled, fcBox, &QWidget::setVisible);
     fcToggle->setObjectName(QStringLiteral("friendCodesToggle"));
-    top->addWidget(fcToggle);
+    auto *fcRow = new QHBoxLayout;
+    fcRow->addWidget(fcToggle);
+    fcRow->addWidget(Ui::note(tr("Black, White, Black 2, White 2: only if the game stops with error 60000.")), 1);
+    layout->addLayout(fcRow);
     layout->addWidget(fcBox);
 
     auto *tabs = new QTabWidget;
@@ -212,6 +222,24 @@ void ConnectPage::refresh()
 
     const bool running = app_->server->isRunning();
     toggle_->setText(running ? tr("Stop server") : tr("Start server"));
+    int up = 0;
+    const auto now = app_->server->states();
+    for (const auto &s : now)
+        up += s.kind == Net::ServiceState::Kind::Running ? 1 : 0;
+    const bool allUp = running && !now.isEmpty() && up == now.size();
+    if (!running)
+        serverLine_->setText(tr("<b>Server</b> <span style=\"color:%1\">● stopped</span>").arg(palette().color(QPalette::PlaceholderText).name()));
+    else if (allUp)
+        serverLine_->setText(tr("<b>Server</b> <span style=\"color:%1\">● running</span> — all %2 services")
+                                 .arg(Ui::okColor().name())
+                                 .arg(now.size()));
+    else
+        serverLine_->setText(tr("<b>Server</b> <span style=\"color:%1\">● %2 of %3 services running</span> — see why below")
+                                 .arg(Ui::failColor().name())
+                                 .arg(up)
+                                 .arg(now.size()));
+    if (running && !allUp && !servicesToggle_->isChecked())
+        servicesToggle_->setChecked(true); // a problem: show which service and why
     while (QLayoutItem *item = services_->takeAt(0))
     {
         delete item->widget();

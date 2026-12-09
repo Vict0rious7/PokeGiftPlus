@@ -83,6 +83,8 @@ namespace
         add("192.168.1.33", -98, "gs-avail", true, {}, "syachi2ds: available");
         add("192.168.1.33", -97, "login", true, "IREF", "action=login");
         add("192.168.1.33", -96, "gs-login", true, "IREF", "profile 880804480 (new), Friend Code 2371-0400-5760");
+        add("192.168.1.34", -150, "dns", true, {}, "conntest.nintendowifi.net → this computer"); // WFC settings' connection test
+        add("192.168.1.34", -149, "conntest", true, {}, "GET /");
         t->tick(now.addSecs(-30));
         add("192.168.1.30", -20, "dns", true, {}, "conntest.nintendowifi.net → this computer");
         add("192.168.1.30", -19, "conntest", true, {}, "GET /");

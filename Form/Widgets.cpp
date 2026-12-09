@@ -85,10 +85,15 @@ namespace Ui
         const bool dark = isDark();
         const QColor link = dark ? QColor(0x6C, 0xB8, 0xFF) : QColor(0x0B, 0x57, 0xD0);
         const QColor visited = dark ? QColor(0xC0, 0x9C, 0xF4) : QColor(0x6A, 0x3D, 0xB8);
-        if (p.color(QPalette::Link) != link || p.color(QPalette::LinkVisited) != visited)
+        // macOS's dark palette keeps a light grey for alternate rows: white text on it is unreadable.
+        const QColor base = p.color(QPalette::Base);
+        const QColor alternate = dark && p.color(QPalette::AlternateBase).lightness() > base.lightness() + 40 ? base.lighter(125)
+                                                                                                            : p.color(QPalette::AlternateBase);
+        if (p.color(QPalette::Link) != link || p.color(QPalette::LinkVisited) != visited || p.color(QPalette::AlternateBase) != alternate)
         {
             p.setColor(QPalette::Link, link);
             p.setColor(QPalette::LinkVisited, visited);
+            p.setColor(QPalette::AlternateBase, alternate);
             QApplication::setPalette(p);
         }
     }

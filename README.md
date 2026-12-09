@@ -29,15 +29,17 @@ Get the latest version on the [Releases page](https://github.com/Vict0rious7/Pok
 
 ## How to use
 
-The window has five steps down the left; each gets a ✓ when it's done, and the banner on top always says what to do next.
+The first time, the app asks for one thing: **your Wii certificate** (how to get it: [flewkey's write-up](https://flewkey.com/blog/2020-07-12-nds-constraint.html), [KaeruTeam/nds-constraint](https://github.com/KaeruTeam/nds-constraint)). Drop your `WII_NWC_1_CERT.p12` (password: leave empty for the usual `alpine`), or `NWC.crt` + `NWC.key`. The app shows its subject and expiry date and makes its own server certificate from it. You can change it later in **Settings**.
 
-1. **Certificate** (how to get it: [flewkey's write-up](https://flewkey.com/blog/2020-07-12-nds-constraint.html), [KaeruTeam/nds-constraint](https://github.com/KaeruTeam/nds-constraint)): drop your `WII_NWC_1_CERT.p12` (password: leave empty for the usual `alpine`), or `NWC.crt` + `NWC.key`. The app shows its subject and expiry date, and makes its own server certificate from it.
-2. **Events**: drop event files, a folder or a `.zip`. Each one is checked: title, generation, games, content (Pokémon by name and number, or item number), card number. Files the DS can't receive are refused with the reason (a `.pgt` has no wonder card, a file is the wrong size...).
-3. **Choose**: pick your game and its language, then one of the events that fit it (the others are greyed out with the reason). Tick "Same event for every language" to offer it to all of them.
-4. **Connect your DS**: the address to type as **Primary and Secondary DNS** on the DS, in big, with a Copy button and the DS's 3-digits-per-group form. The DNS, HTTP, HTTPS and GameSpy services with their state. **Friend Codes (Gen 5)**: only for a Black/White/Black 2/White 2 save that has been online before (Nintendo, Wiimmfi…), type the Friend Code the game shows in its Pal Pad, or the game stops with error 60000. A save that never went online needs nothing. The Wi-Fi the DS needs (2.4 GHz, open or WEP for DS-mode games; no internet needed), where the DNS goes in the Nintendo WFC settings, how to unlock Mystery Gift (Diamond, Pearl, Platinum) and the menu path in each game.
-5. **Live**: one card per DS connection, with each step and a hint under the one that failed.
+Then the window has three tabs. A banner on top always says what to do next; the status bar says where everything stands.
 
-**Settings**: theme (Automatic / Dark / Light), which network to use when the computer is on several, start the server when the app opens, open the data folder.
+1. **Gifts**: import event files (buttons, or drop files, a folder or a `.zip` anywhere in the window; drop the whole DLS1-Files folder so each event's language is known). Each one is checked: title, generation, games, content, card number; files the DS can't receive are refused with the reason. Then pick your game, its language and an event (the dropdown lists only the events meant for that game and language: the language comes from the game-code folder it was imported from, e.g. `ADAD` = German Diamond, or from the file for Gen 5) and press **Activate event**. **One event is active at a time**: the server offers it to that game and language only, every other game gets nothing. The button shows "✓ Active" while the picked game, language and event are the active ones; press it again, or **Stop**, to offer nothing. **Event library…** lists everything you imported, with filters and Delete.
+2. **DS setup**: the address to type as **Primary and Secondary DNS** on the DS, in big, with a Copy button and the DS's 3-digits-per-group form; the server on one line (each service's state under **Details**, shown by itself when one isn't running). **Friend Codes (Gen 5)**: only for a Black/White/Black 2/White 2 save that has been online before (Nintendo, Wiimmfi…), type the Friend Code the game shows in its Pal Pad, or the game stops with error 60000. Below: the Wi-Fi the DS needs (2.4 GHz, open or WEP for DS-mode games; no internet needed), where the DNS goes in the Nintendo WFC settings, how to unlock Mystery Gift (Diamond, Pearl, Platinum) and the menu path in each game.
+3. **Live**: opens by itself when a DS connects. One card per DS connection, with each step and a hint under the one that failed. The connection test in the DS's Nintendo WFC settings shows as its own green card.
+
+A save registered on another console: the game itself says its user info doesn't match and offers to update it, which erases its Pal Pad friends. No server can avoid that message; back up the save first if the friends matter.
+
+**Settings**: theme (Automatic / Dark / Light), which network to use when the computer is on several, the Wii certificate, start the server when the app opens, open the data folder.
 
 ### Per system
 

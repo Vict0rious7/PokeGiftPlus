@@ -17,50 +17,10 @@
 #include <QTreeWidget>
 #include <QVBoxLayout>
 
-namespace
-{
-    QString sourcesHtml()
-    {
-        return QObject::tr("Where to find events: <a href=\"https://github.com/InternalLoss/DLS1-Files\">InternalLoss/DLS1-Files</a> "
-                           "(<code>.myg</code> and Gen 5 <code>.bin</code>, one folder per game code) and the "
-                           "<a href=\"https://github.com/projectpokemon/EventsGallery\">Project Pokémon Events Gallery</a> "
-                           "(<code>Released/Gen 4</code>: <code>.wc4</code> / <code>.pcd</code>; Gen 5: <code>.pgf</code>). "
-                           "This app never downloads anything for you: download the files yourself, then import them here.");
-    }
-}
-
 EventsPage::EventsPage(AppContext *app, QWidget *parent) : QWidget(parent), app_(app)
 {
     auto *layout = new QVBoxLayout(this);
-    Ui::addHeader(layout, tr("Events"), tr("Import the Mystery Gift files you want to offer. Accepted: <code>.myg .pcd .wc4 .pgf .wc5 "
-                                           ".bin .wc5full</code> and <code>.zip</code> packs or whole folders."));
-    layout->addWidget(Ui::note(sourcesHtml()));
-
-    auto *drop = new Ui::DropZone(tr("Drop event files, a folder or a .zip here"));
-    connect(drop, &Ui::DropZone::dropped, this, &EventsPage::importPaths);
-    layout->addWidget(drop);
-    auto *row = new QHBoxLayout;
-    auto *files = new QPushButton(tr("Add files…"));
-    connect(files, &QPushButton::clicked, this, [this] {
-        const QStringList f = QFileDialog::getOpenFileNames(this, tr("Event files"), {},
-                                                            tr("Event files (*.myg *.pcd *.wc4 *.pgf *.wc5 *.bin *.wc5full *.zip)"));
-        if (!f.isEmpty())
-            importPaths(f);
-    });
-    auto *folder = new QPushButton(tr("Add a folder…"));
-    connect(folder, &QPushButton::clicked, this, [this] {
-        const QString d = QFileDialog::getExistingDirectory(this, tr("Folder of event files"));
-        if (!d.isEmpty())
-            importPaths({ d });
-    });
-    row->addWidget(files);
-    row->addWidget(folder);
-    row->addStretch();
-    layout->addLayout(row);
-
-    result_ = Ui::paragraph({});
-    result_->hide();
-    layout->addWidget(result_);
+    Ui::addHeader(layout, tr("Event library"), tr("Every event you imported. The active one is in bold."));
 
     auto *filters = new QHBoxLayout;
     game_ = new QComboBox;
@@ -68,8 +28,9 @@ EventsPage::EventsPage(AppContext *app, QWidget *parent) : QWidget(parent), app_
     for (const auto &g : Event::games())
         game_->addItem(QString::fromStdString(g.name), QString::fromStdString(g.name));
     search_ = new QLineEdit;
-    search_->setPlaceholderText(tr("Search title or file name"));
+    search_->setPlaceholderText(tr("Search by title or file name"));
     search_->setClearButtonEnabled(true);
+    filters->addWidget(new QLabel(tr("Filter the list:")));
     filters->addWidget(game_);
     filters->addWidget(search_, 1);
     layout->addLayout(filters);
@@ -87,15 +48,15 @@ EventsPage::EventsPage(AppContext *app, QWidget *parent) : QWidget(parent), app_
     list_->setRootIsDecorated(false);
     list_->setAlternatingRowColors(true);
     list_->setSelectionMode(QAbstractItemView::ExtendedSelection);
-    list_->setHeaderLabels({ tr("Title"), tr("Gen"), tr("Games"), tr("Content"), tr("Card"), tr("File"), tr("Added") });
+    list_->setHeaderLabels({ tr("Title"), tr("Gen"), tr("Games"), tr("Language"), tr("Content"), tr("Card"), tr("File"), tr("Added") });
     list_->header()->setSectionResizeMode(QHeaderView::Interactive);
     list_->header()->setStretchLastSection(false);
     list_->header()->setSectionResizeMode(0, QHeaderView::Stretch);
-    for (int c : { 1, 4, 6 })
+    for (int c : { 1, 3, 5, 7 })
         list_->header()->setSectionResizeMode(c, QHeaderView::ResizeToContents);
     list_->setColumnWidth(2, 190);
-    list_->setColumnWidth(3, 170);
-    list_->setColumnWidth(5, 130);
+    list_->setColumnWidth(4, 170);
+    list_->setColumnWidth(6, 130);
     list_->header()->setMinimumSectionSize(40);
     list_->setSortingEnabled(true);
     lp->addWidget(list_);
@@ -133,13 +94,18 @@ void EventsPage::refresh()
         item->setText(0, e.title());
         item->setText(1, QString::number(e.parsed.gen));
         item->setText(2, AppContext::gamesText(e.parsed));
-        item->setText(3, AppContext::contentText(e.parsed));
-        item->setText(4, e.parsed.cardId ? QString::number(*e.parsed.cardId) : QString());
-        item->setText(5, e.originalName);
-        item->setText(6, e.added.toLocalTime().toString(QStringLiteral("yyyy-MM-dd")));
+        const QStringList langs = e.languages();
+        item->setText(3, langs.isEmpty() ? QStringLiteral("?") : langs.join(", "));
+        item->setToolTip(3, langs.isEmpty() ? tr("Not known: Gen 4 files don't say. Import them from their game-code folder (DLS1-Files: "
+                                                 "ADAD = German Diamond…) and the app reads it from the folder name.")
+                                            : QString());
+        item->setText(4, AppContext::contentText(e.parsed));
+        item->setText(5, e.parsed.cardId ? QString::number(*e.parsed.cardId) : QString());
+        item->setText(6, e.originalName);
+        item->setText(7, e.added.toLocalTime().toString(QStringLiteral("yyyy-MM-dd")));
         item->setData(0, Qt::UserRole, e.sha1);
         const QStringList armed = app_->library.codesArmedWith(e.sha1);
-        item->setToolTip(0, armed.isEmpty() ? e.title() : tr("%1\nChosen for %2").arg(e.title(), armed.join(", ")));
+        item->setToolTip(0, armed.isEmpty() ? e.title() : tr("%1\nActive for %2").arg(e.title(), armed.join(", ")));
         if (!armed.isEmpty())
         {
             QFont f = item->font(0);
@@ -152,19 +118,24 @@ void EventsPage::refresh()
     delete_->setEnabled(!list_->selectedItems().isEmpty());
 }
 
-void EventsPage::importPaths(const QStringList &paths)
+QString EventsPage::importSummary(const Event::ImportResult &r)
 {
-    const Event::ImportResult r = app_->library.importPaths(paths);
     QString html;
-    if (r.added.isEmpty() && !r.skipped.isEmpty())
+    if (r.hinted > 0)
+    {
+        html += tr("<b>Language found for %n event(s)</b> already in your library (from their folder's game code).<br>", nullptr, r.hinted);
+    }
+    if (r.added.isEmpty() && r.hinted == 0 && !r.skipped.isEmpty())
     {
         html += tr("<b>Nothing was added.</b>");
     }
     else if (!r.added.isEmpty())
     {
         QStringList titles;
-        for (const auto &e : r.added)
+        for (const auto &e : r.added.mid(0, 12))
             titles << e.title().toHtmlEscaped();
+        if (r.added.size() > 12)
+            titles << tr("…");
         html += tr("<b>Added %n event(s):</b> %1", nullptr, int(r.added.size())).arg(titles.join(", "));
     }
     if (!r.skipped.isEmpty())
@@ -173,18 +144,15 @@ void EventsPage::importPaths(const QStringList &paths)
         int shown = 0;
         for (const auto &s : r.skipped)
         {
-            if (++shown > 12)
+            if (++shown > 6)
             {
-                html += tr("<br>… and %n more", nullptr, int(r.skipped.size()) - 12);
+                html += tr("<br>… and %n more", nullptr, int(r.skipped.size()) - 6);
                 break;
             }
             html += QStringLiteral("<br>%1 — %2").arg(s.first.toHtmlEscaped(), s.second.toHtmlEscaped());
         }
     }
-    result_->setText(html);
-    result_->setVisible(!html.isEmpty());
-    refresh();
-    emit app_->changed();
+    return html;
 }
 
 void EventsPage::removeSelected()
@@ -206,7 +174,7 @@ void EventsPage::removeSelected()
     }
     if (!armed.isEmpty())
     {
-        question += tr(" It is offered to %n game version(s) (%1); they will offer nothing until you choose another event.", nullptr,
+        question += tr(" It is the active event (%1): nothing will be offered until you activate another one.", nullptr,
                        int(armed.size()))
                         .arg(armed.join(", "));
     }

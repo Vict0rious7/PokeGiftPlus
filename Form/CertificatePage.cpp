@@ -5,6 +5,8 @@
 #include "CertificatePage.hpp"
 #include "AppContext.hpp"
 #include "Widgets.hpp"
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -206,4 +208,21 @@ void CertificatePage::install(const QString &p12Path)
             app_->startServer();
     }
     emit app_->changed();
+}
+
+void openCertificateDialog(AppContext *app, QWidget *parent, const QStringList &files)
+{
+    QDialog dialog(parent);
+    dialog.setWindowTitle(QObject::tr("Certificate"));
+    dialog.resize(720, 520);
+    auto *layout = new QVBoxLayout(&dialog);
+    auto *page = new CertificatePage(app);
+    layout->addWidget(page, 1);
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close);
+    QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    layout->addWidget(buttons);
+    QObject::connect(app, &AppContext::changed, page, &CertificatePage::refresh);
+    if (!files.isEmpty())
+        page->importFiles(files);
+    dialog.exec();
 }

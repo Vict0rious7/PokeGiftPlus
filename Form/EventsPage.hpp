@@ -1,12 +1,15 @@
 /*
  * This file is part of PokeGiftPlus.
- * Step 2: the event library. Drop files, folders or .zip; list with title, gen, games, content, card id.
+ * The event library (a dialog from the Gifts tab): every imported event with title, gen, games, language, content,
+ * card id, file; filters and delete. Importing happens on the Gifts tab (or a drop anywhere in the window).
  */
 
 #ifndef FORM_EVENTSPAGE_HPP
 #define FORM_EVENTSPAGE_HPP
 
 #include <QWidget>
+
+#include <Core/Event/Library.hpp>
 
 class AppContext;
 class QComboBox;
@@ -22,13 +25,13 @@ class EventsPage : public QWidget
 public:
     explicit EventsPage(AppContext *app, QWidget *parent = nullptr);
     void refresh();
-    void importPaths(const QStringList &paths);
+    // What an import did, for a message: added, languages found, skipped with reasons.
+    static QString importSummary(const Event::ImportResult &r);
 
 private:
     void removeSelected();
 
     AppContext *app_;
-    QLabel *result_;
     QComboBox *game_;
     QLineEdit *search_;
     QStackedWidget *listState_;

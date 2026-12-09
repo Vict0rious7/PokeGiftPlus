@@ -14,6 +14,7 @@ class FormTest : public QObject
 private slots:
     void freshInstall();
     void diagnosis();
+    void chooseByClick();
 };
 
 #endif
