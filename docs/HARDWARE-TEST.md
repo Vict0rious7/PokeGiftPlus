@@ -48,3 +48,27 @@ Passing both = the app is ready for others to try. Already proven in emulation: 
 | `conntest` ✓, `login` ✗ | Certificate: re-drop the p12 |
 | Black 2 error 60000 | Friend Code missing or mistyped (Connect step) |
 | "Aucun cadeau" / no gift | Nothing chosen for that game and language in Choose |
+
+## Results (2026-12-08, evening)
+
+Both pass criteria met on a real DS, router as open 2.4 GHz AP, Mac at 192.168.1.31, `main` at 6bda200.
+
+1. **FR Platinum: PASS.** Session 2 at 23:15, `dns ✓ · conntest ✓ · login ✓ · svcloc ✓ · count ✓ · list ✓ · download ✓`,
+   Regigigas received in game.
+2. **FR Black 2: PASS.** Session 3 at 23:35, `dns ✓ · conntest ✓ · gs-avail ✓ · login ✓ · gs-login ✓ · svcloc ✓ · list ✓
+   · download ✓`, Meloetta received in game.
+
+Found along the way:
+
+- **False alarm from the DS's own connection test.** The WFC settings test does DNS + conntest and stops, with no game
+  code. The app showed it as "Unknown game · Stopped responding" with Login ✗ and a certificate message (session 1).
+  It should show as a passed connection test.
+- **Black 2 save registered on another console.** Before any network traffic the game says the user info of this
+  console and card don't match, and offers to update it, erasing the Pal Pad friends and the "Rencontre" data. No
+  server can avoid this; it belongs in the player guide. Victor confirmed on the real cart (backup dumped
+  2026-12-07, to be restored); the update happened on the DS (no `acctcreate` reached the app), then a normal login
+  with a new GameSpy profile.
+- UX notes from Victor: importing events feels like too many steps (to be looked at with him); the "Same event for
+  every language of <game>" checkbox label doesn't say what it does (it arms the event for all language versions).
+  Addressed 2026-12-09: tabs (Gifts / DS setup / Live), click-to-choose, events by language, a button for every
+  language; the steps below are from the old layout (Choose and Connect are now the Gifts and DS setup tabs).
