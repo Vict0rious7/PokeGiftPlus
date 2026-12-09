@@ -8,14 +8,14 @@
 #define FORM_LIVEPAGE_HPP
 
 #include "Diagnosis.hpp"
-#include <QFrame>
+#include <PokePlusUi/Widgets.hpp>
 #include <QWidget>
 
 class AppContext;
 class QLabel;
 class QVBoxLayout;
 
-class SessionCard : public QFrame
+class SessionCard : public PokePlus::Card
 {
     Q_OBJECT
 public:
@@ -37,6 +37,7 @@ signals:
 
 private:
     AppContext *app_;
+    PokePlus::Card *waitingCard_;
     QLabel *waiting_;
     QVBoxLayout *cards_;
 };

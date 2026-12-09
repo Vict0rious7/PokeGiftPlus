@@ -1,0 +1,3 @@
+[submodule "External/PokePlusUi"]
+	path = External/PokePlusUi
+	url = https://github.com/Vict0rious7/PokePlusUi

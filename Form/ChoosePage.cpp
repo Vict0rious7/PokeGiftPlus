@@ -5,8 +5,8 @@
 #include "ChoosePage.hpp"
 #include "AppContext.hpp"
 #include "EventsPage.hpp"
-#include "Widgets.hpp"
 #include <Core/Event/GameCodes.hpp>
+#include <PokePlusUi/PokePlusUi.hpp>
 #include <QComboBox>
 #include <QFileDialog>
 #include <QFormLayout>
@@ -54,10 +54,6 @@ namespace
 ChoosePage::ChoosePage(AppContext *app, QWidget *parent) : QWidget(parent), app_(app)
 {
     auto *layout = new QVBoxLayout(this);
-    Ui::addHeader(layout, tr("Gifts"),
-                  tr("Pick your game, its language and an event, then press <b>Activate event</b>. One event is active at a "
-                     "time: only that game and language receive it."));
-
     // Import: buttons here, or drop files anywhere in the window.
     auto *importRow = new QHBoxLayout;
     auto *files = new QPushButton(tr("Import files…"));
@@ -80,15 +76,16 @@ ChoosePage::ChoosePage(AppContext *app, QWidget *parent) : QWidget(parent), app_
     importRow->addStretch();
     importRow->addWidget(library_);
     layout->addLayout(importRow);
-    layout->addWidget(Ui::note(tr("Or drop files, a folder or a .zip anywhere in this window. Events: "
-                                  "<a href=\"https://github.com/InternalLoss/DLS1-Files\">InternalLoss/DLS1-Files</a> (import the whole "
-                                  "folder: its game-code folders tell each event's language) or the "
-                                  "<a href=\"https://github.com/projectpokemon/EventsGallery\">Project Pokémon Events Gallery</a>. "
-                                  "The app never downloads anything for you.")));
-    imported_ = Ui::paragraph({});
+    // The page's one help line: where events come from (the app never downloads any).
+    layout->addWidget(
+        PokePlus::note(tr("Or drop files, a folder or a .zip anywhere in this window. Events: "
+                          "<a href=\"https://github.com/InternalLoss/DLS1-Files\">DLS1-Files</a> (import the whole folder: "
+                          "it tells each event's language) or the "
+                          "<a href=\"https://github.com/projectpokemon/EventsGallery\">Project Pokémon Events Gallery</a>.")));
+    imported_ = PokePlus::paragraph({});
     imported_->hide();
     layout->addWidget(imported_);
-    layout->addWidget(Ui::line());
+    layout->addWidget(PokePlus::line());
 
     auto *form = new QFormLayout;
     game_ = new QComboBox;
@@ -107,15 +104,15 @@ ChoosePage::ChoosePage(AppContext *app, QWidget *parent) : QWidget(parent), app_
     event_->setMinimumContentsLength(40);
     auto *eventColumn = new QVBoxLayout;
     eventColumn->addWidget(event_);
-    details_ = Ui::note({});
+    details_ = PokePlus::note({});
     eventColumn->addWidget(details_);
-    unknown_ = Ui::note({});
+    unknown_ = PokePlus::note({});
     eventColumn->addWidget(unknown_);
     form->addRow(tr("Event"), eventColumn);
     layout->addLayout(form);
 
     auto *row = new QHBoxLayout;
-    activate_ = new QPushButton;
+    activate_ = new PokePlus::PrimaryButton({});
     activate_->setCheckable(true);
     activate_->setMinimumWidth(220);
     activate_->setDefault(true);
@@ -124,11 +121,10 @@ ChoosePage::ChoosePage(AppContext *app, QWidget *parent) : QWidget(parent), app_
     layout->addLayout(row);
 
     // What the server offers right now.
-    auto *box = new QFrame;
-    box->setObjectName(QStringLiteral("activeBox"));
-    box->setStyleSheet(QStringLiteral("QFrame#activeBox { background: palette(alternate-base); border: 1px solid palette(mid); border-radius: 8px; }"));
-    auto *bl = new QHBoxLayout(box);
-    active_ = Ui::paragraph({});
+    auto *box = new PokePlus::Card;
+    auto *bl = new QHBoxLayout;
+    box->body()->addLayout(bl);
+    active_ = PokePlus::paragraph({});
     bl->addWidget(active_, 1);
     stop_ = new QPushButton(tr("Stop"));
     stop_->setToolTip(tr("No event offered to any game"));
@@ -269,10 +265,11 @@ void ChoosePage::fillEvents(bool force)
         i = event_->findData(keep);
     event_->setCurrentIndex(std::max(0, i));
     event_->blockSignals(false);
-    unknown_->setText(unknown == 0 ? QString()
-                                   : (unknown == 1 ? tr("1 event for this game has no known language, so it isn't listed.")
-                                                   : tr("%1 events for this game have no known language, so they aren't listed.").arg(unknown))
-                          + tr(" Import their DLS1-Files folder again: each game-code folder (ADAF = French Diamond…) tells it."));
+    unknown_->setText(unknown == 0
+                          ? QString()
+                          : (unknown == 1 ? tr("1 event for this game has no known language, so it isn't listed.")
+                                          : tr("%1 events for this game have no known language, so they aren't listed.").arg(unknown))
+                              + tr(" Import their DLS1-Files folder again: each game-code folder (ADAF = French Diamond…) tells it."));
     unknown_->setVisible(unknown > 0);
     updateState();
 }
@@ -311,7 +308,8 @@ void ChoosePage::updateState()
         {
             const auto *a = app_->library.find(it.value());
             lines << tr("<b>Active:</b> %1 → <b>%2</b> (%3)")
-                         .arg(a ? a->title().toHtmlEscaped() : it.value().left(12), AppContext::codeName(it.key()).toHtmlEscaped(), it.key());
+                         .arg(a ? a->title().toHtmlEscaped() : it.value().left(12), AppContext::codeName(it.key()).toHtmlEscaped(),
+                              it.key());
         }
         active_->setText(lines.join(QStringLiteral("<br>")) + tr("<br>Any other game or language receives nothing."));
     }

@@ -7,7 +7,7 @@
 #include <AppVersion.hpp>
 #include <Form/AppContext.hpp>
 #include <Form/MainWindow.hpp>
-#include <Form/Widgets.hpp>
+#include <PokePlusUi/PokePlusUi.hpp>
 #include <QApplication>
 #include <QDir>
 #include <QIcon>
@@ -111,7 +111,6 @@ int main(int argc, char *argv[])
 
     QApplication app(argc, argv);
     setupApplication();
-    app.setStyle(QStringLiteral("fusion")); // PokeFinderPlus look
 
     // Window / taskbar icon (the .app and .exe icons are set in CMakeLists.txt).
     QIcon icon;
@@ -140,7 +139,7 @@ int main(int argc, char *argv[])
         }
         context.setPorts(p);
     }
-    Ui::applyTheme(context.theme());
+    PokePlus::applyTheme(context.theme()); // the Poke*Plus look: Fusion, Ember palette
 
     const QString screenshots = qEnvironmentVariable("POKEGIFTPLUS_SCREENSHOTS");
     const QString shot = qEnvironmentVariable("POKEGIFTPLUS_SCREENSHOT");

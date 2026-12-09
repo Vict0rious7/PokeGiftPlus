@@ -23,8 +23,6 @@ add_library(PokeGiftPlusForm STATIC
     MainWindow.hpp
     SettingsDialog.cpp
     SettingsDialog.hpp
-    Widgets.cpp
-    Widgets.hpp
 )
 
 qt_add_resources(PokeGiftPlusForm icons
@@ -39,4 +37,4 @@ qt_add_resources(PokeGiftPlusForm icons
 )
 
 target_include_directories(PokeGiftPlusForm PUBLIC ${CMAKE_CURRENT_BINARY_DIR})
-target_link_libraries(PokeGiftPlusForm PUBLIC PokeGiftPlusCore Qt6::Widgets Qt6::Network)
+target_link_libraries(PokeGiftPlusForm PUBLIC PokeGiftPlusCore PokePlusUi Qt6::Widgets Qt6::Network)

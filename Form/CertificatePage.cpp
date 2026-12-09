@@ -4,7 +4,7 @@
 
 #include "CertificatePage.hpp"
 #include "AppContext.hpp"
-#include "Widgets.hpp"
+#include <PokePlusUi/PokePlusUi.hpp>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFile>
@@ -26,33 +26,37 @@ namespace
     const char *const toolsUrl = "https://github.com/KaeruTeam/nds-constraint";
 }
 
-CertificatePage::CertificatePage(AppContext *app, QWidget *parent) : QWidget(parent), app_(app)
+CertificatePage::CertificatePage(AppContext *app, QWidget *parent, bool header) : QWidget(parent), app_(app)
 {
     auto *layout = new QVBoxLayout(this);
-    Ui::addHeader(layout, tr("Your Wii certificate"),
-                  tr("A DS only connects to a server whose certificate is signed by Nintendo. Every Wii holds such a certificate "
-                     "(<code>WII_NWC_1_CERT.p12</code>). This app uses yours to sign its own server certificate, so your DS "
-                     "accepts this computer as Nintendo's server."));
-    layout->addWidget(Ui::paragraph(tr("We can't give you this file: you extract it from your own Wii. It stays on this computer; "
-                                       "the app never uploads, shares or publishes it.")));
-    layout->addWidget(Ui::link(QString::fromLatin1(writeupUrl), tr("How it works and where the certificate comes from (flewkey's write-up)")));
-    layout->addWidget(Ui::link(QString::fromLatin1(toolsUrl), tr("Tools and notes: nds-constraint (KaeruTeam)")));
+    if (header)
+        PokePlus::addHeader(layout, tr("Your Wii certificate"));
+    layout->addWidget(
+        PokePlus::paragraph(tr("A DS only connects to a server whose certificate is signed by Nintendo. Every Wii holds such a certificate "
+                               "(<code>WII_NWC_1_CERT.p12</code>). This app uses yours to sign its own server certificate, so your DS "
+                               "accepts this computer as Nintendo's server.")));
+    layout->addWidget(PokePlus::paragraph(tr("We can't give you this file: you extract it from your own Wii. It stays on this computer; "
+                                             "the app never uploads, shares or publishes it.")));
+    layout->addWidget(
+        PokePlus::link(QString::fromLatin1(writeupUrl), tr("How it works and where the certificate comes from (flewkey's write-up)")));
+    layout->addWidget(PokePlus::link(QString::fromLatin1(toolsUrl), tr("Tools and notes: nds-constraint (KaeruTeam)")));
 
     if (!Net::Certificates::tlsAvailable())
     {
-        noTls_ = Ui::paragraph(tr("<b>This build has no TLS support</b> (Core/Tls is missing): certificates can't be "
-                                  "installed and the DS can't log in. Everything else works for testing."));
+        noTls_ = PokePlus::paragraph(tr("<b>This build has no TLS support</b> (Core/Tls is missing): certificates can't be "
+                                        "installed and the DS can't log in. Everything else works for testing."));
         layout->addWidget(noTls_);
     }
-    layout->addWidget(Ui::line());
+    layout->addWidget(PokePlus::line());
 
     state_ = new QStackedWidget;
+    state_->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum); // its page's height, not the window's
     // Page 0: not installed
     auto *none = new QWidget;
     auto *nl = new QVBoxLayout(none);
     nl->setContentsMargins(0, 0, 0, 0);
-    auto *drop = new Ui::DropZone(tr("Drop <b>WII_NWC_1_CERT.p12</b> here (or NWC.crt and NWC.key together)"));
-    connect(drop, &Ui::DropZone::dropped, this, &CertificatePage::importFiles);
+    auto *drop = new PokePlus::DropZone(tr("Drop <b>WII_NWC_1_CERT.p12</b> here (or NWC.crt and NWC.key together)"));
+    connect(drop, &PokePlus::DropZone::dropped, this, &CertificatePage::importFiles);
     nl->addWidget(drop);
     auto *row = new QHBoxLayout;
     auto *choose = new QPushButton(tr("Choose .p12 file…"));
@@ -79,7 +83,7 @@ CertificatePage::CertificatePage(AppContext *app, QWidget *parent) : QWidget(par
     password_->setPlaceholderText(tr("leave empty for the usual one, alpine"));
     form->addRow(tr("Password"), password_);
     nl->addLayout(form);
-    install_ = new QPushButton(tr("Install"));
+    install_ = new PokePlus::PrimaryButton(tr("Install"));
     install_->setEnabled(false);
     connect(install_, &QPushButton::clicked, this, [this] { install(p12Path_); });
     connect(password_, &QLineEdit::returnPressed, install_, &QPushButton::click);
@@ -87,13 +91,14 @@ CertificatePage::CertificatePage(AppContext *app, QWidget *parent) : QWidget(par
     ir->addWidget(install_);
     ir->addStretch();
     nl->addLayout(ir);
+    nl->addStretch();
     state_->addWidget(none);
 
     // Page 1: installed
     auto *done = new QWidget;
     auto *dl = new QVBoxLayout(done);
     dl->setContentsMargins(0, 0, 0, 0);
-    installed_ = Ui::paragraph({});
+    installed_ = PokePlus::paragraph({});
     dl->addWidget(installed_);
     auto *buttons = new QHBoxLayout;
     auto *replace = new QPushButton(tr("Replace…"));
@@ -105,7 +110,8 @@ CertificatePage::CertificatePage(AppContext *app, QWidget *parent) : QWidget(par
     auto *remove = new QPushButton(tr("Remove"));
     connect(remove, &QPushButton::clicked, this, [this] {
         if (QMessageBox::question(this, tr("Remove the certificate?"),
-                                  tr("The DS won't be able to log in until you install a certificate again.")) == QMessageBox::Yes)
+                                  tr("The DS won't be able to log in until you install a certificate again."))
+            == QMessageBox::Yes)
         {
             app_->certificates.remove();
             emit app_->changed();
@@ -115,10 +121,11 @@ CertificatePage::CertificatePage(AppContext *app, QWidget *parent) : QWidget(par
     buttons->addWidget(remove);
     buttons->addStretch();
     dl->addLayout(buttons);
+    dl->addStretch();
     state_->addWidget(done);
     layout->addWidget(state_);
 
-    error_ = Ui::paragraph({});
+    error_ = PokePlus::paragraph({});
     error_->hide();
     layout->addWidget(error_);
     layout->addStretch();
@@ -127,14 +134,15 @@ CertificatePage::CertificatePage(AppContext *app, QWidget *parent) : QWidget(par
 
 void CertificatePage::refresh()
 {
-    error_->setStyleSheet(QStringLiteral("color: %1;").arg(Ui::failColor().name()));
+    error_->setStyleSheet(QStringLiteral("color: %1;").arg(PokePlus::failColor().name()));
     if (noTls_)
-        noTls_->setStyleSheet(QStringLiteral("color: %1;").arg(Ui::warnColor().name()));
+        noTls_->setStyleSheet(QStringLiteral("color: %1;").arg(PokePlus::warnColor().name()));
     auto &c = app_->certificates;
     state_->setCurrentIndex(c.hasWiiCert() ? 1 : 0);
     if (c.hasWiiCert())
     {
-        QString text = tr("<b>Certificate installed.</b> Valid until %1.<br>%2").arg(c.notAfter().toHtmlEscaped(), c.subject().toHtmlEscaped());
+        QString text
+            = tr("<b>Certificate installed.</b> Valid until %1.<br>%2").arg(c.notAfter().toHtmlEscaped(), c.subject().toHtmlEscaped());
         if (!c.hasServerCreds())
         {
             text += tr("<br><b>The server certificate couldn't be made:</b> %1. Install the .p12 again or check the password.")

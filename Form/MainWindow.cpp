@@ -10,8 +10,9 @@
 #include "EventsPage.hpp"
 #include "LivePage.hpp"
 #include "SettingsDialog.hpp"
-#include "Widgets.hpp"
 #include <AppVersion.hpp>
+#include <PokePlusUi/PokePlusUi.hpp>
+#include <QAction>
 #include <QApplication>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -19,75 +20,63 @@
 #include <QDragEnterEvent>
 #include <QEvent>
 #include <QFileInfo>
+#include <QGuiApplication>
 #include <QHBoxLayout>
+#include <QMenuBar>
 #include <QMimeData>
 #include <QPushButton>
 #include <QStackedWidget>
-#include <QStatusBar>
-#include <QTabWidget>
 #include <QTimer>
 #include <QVBoxLayout>
+
+const char *const MainWindow::guideUrl = "https://vict0rious7.github.io/pokegiftplus/";
 
 MainWindow::MainWindow(AppContext *app, QWidget *parent) : QMainWindow(parent), app_(app), refreshTimer_(new QTimer(this))
 {
     setWindowTitle(QStringLiteral("PokeGiftPlus %1").arg(QStringLiteral(POKEGIFTPLUS_VERSION)));
     setAcceptDrops(true);
     resize(1040, 760);
+    const QString guide = QString::fromLatin1(guideUrl);
 
     root_ = new QStackedWidget;
 
-    // First launch: the certificate, alone.
+    // First launch: the certificate, alone, in a frame with one page (no tabs).
+    welcome_ = new PokePlus::Frame;
+    welcome_->setIcon(windowIcon());
+    certificate_ = new CertificatePage(app_, nullptr, false);
     auto *first = new QWidget;
     auto *fl = new QVBoxLayout(first);
-    auto *welcome = new QLabel(tr("<b>Welcome to PokeGiftPlus.</b> One thing to set up first, once: your Wii certificate."));
-    welcome->setWordWrap(true);
-    fl->addWidget(welcome);
-    certificate_ = new CertificatePage(app_);
-    fl->addWidget(certificate_, 1);
-    root_->addWidget(first);
+    fl->setContentsMargins(16, 14, 16, 12);
+    certificate_->layout()->setContentsMargins(0, 0, 0, 0);
+    fl->addWidget(certificate_);
+    welcome_->addPage(first, tr("Certificate"), tr("Your Wii certificate"), tr("Welcome to PokeGiftPlus. One thing to set up first, once."),
+                      guide);
+    root_->addWidget(welcome_);
 
-    // Then: banner + tabs.
-    auto *main = new QWidget;
-    auto *right = new QVBoxLayout(main);
-    auto *banner = new QFrame;
-    banner->setObjectName(QStringLiteral("banner"));
-    banner->setStyleSheet(QStringLiteral("QFrame#banner { background: palette(alternate-base); border: 1px solid palette(mid); border-radius: 8px; }"));
-    auto *bl = new QHBoxLayout(banner);
-    auto *bt = new QVBoxLayout;
-    bannerTitle_ = new QLabel;
-    QFont bf = bannerTitle_->font();
-    bf.setBold(true);
-    bannerTitle_->setFont(bf);
-    bannerBody_ = Ui::paragraph({});
-    bt->addWidget(bannerTitle_);
-    bt->addWidget(bannerBody_);
-    bl->addLayout(bt, 1);
-    bannerAction_ = new QPushButton;
-    connect(bannerAction_, &QPushButton::clicked, this, [this] {
-        if (bannerTarget_ >= 0)
-            showTab(bannerTarget_);
-    });
-    bl->addWidget(bannerAction_);
-    right->addWidget(banner);
-
-    tabs_ = new QTabWidget;
-    tabs_->setDocumentMode(true);
+    // Then: the tabs.
+    frame_ = new PokePlus::Frame;
+    frame_->setIcon(windowIcon());
     gifts_ = new ChoosePage(app_);
     setup_ = new ConnectPage(app_);
     live_ = new LivePage(app_);
-    tabs_->addTab(gifts_, tr("Gifts"));
-    tabs_->addTab(setup_, tr("DS setup"));
-    tabs_->addTab(live_, tr("Live"));
-    right->addWidget(tabs_, 1);
-    root_->addWidget(main);
+    frame_->addPage(withStepCard(gifts_), tr("Gifts"), tr("Gifts"),
+                    tr("Pick your game, its language and an event, then press Activate event."), guide);
+    frame_->addPage(withStepCard(setup_), tr("DS setup"), tr("DS setup"),
+                    tr("The address your DS uses as DNS, the server it reaches, and how to set up the DS."), guide);
+    frame_->addPage(withStepCard(live_), tr("Live"), tr("Live"), tr("Each DS that connects, step by step."), guide);
+    root_->addWidget(frame_);
     setCentralWidget(root_);
-    status_ = new QLabel;
-    statusBar()->addWidget(status_, 1);
-    auto *settings = new QPushButton(tr("Settings…"));
-    connect(settings, &QPushButton::clicked, this, &MainWindow::openSettings);
-    statusBar()->addPermanentWidget(settings);
 
-    connect(tabs_, &QTabWidget::currentChanged, this, [this] { bannerAction_->setVisible(bannerTarget_ >= 0 && bannerTarget_ != currentTab()); });
+    // Settings: the status bar button of either frame, and ⌘, (Ctrl+,) on the window, also in the macOS app menu.
+    QAction *settings = frame_->settingsAction();
+    frame_->removeAction(settings);
+    welcome_->removeAction(welcome_->settingsAction());
+    addAction(settings);
+    if (QGuiApplication::platformName() == QLatin1String("cocoa"))
+        menuBar()->addMenu(tr("File"))->addAction(settings); // moves to the app menu; the empty File menu stays hidden
+    connect(frame_, &PokePlus::Frame::settingsRequested, this, &MainWindow::openSettings);
+    connect(welcome_, &PokePlus::Frame::settingsRequested, this, &MainWindow::openSettings);
+
     connect(gifts_, &ChoosePage::openLibrary, this, &MainWindow::openLibrary);
     connect(setup_, &ConnectPage::openSettings, this, &MainWindow::openSettings);
     connect(live_, &LivePage::action, this, [this](Diagnosis::Action a, const QString &code) {
@@ -120,6 +109,8 @@ MainWindow::MainWindow(AppContext *app, QWidget *parent) : QMainWindow(parent), 
     refreshTimer_->setInterval(0);
     connect(refreshTimer_, &QTimer::timeout, this, &MainWindow::refresh);
     connect(app_, &AppContext::changed, this, &MainWindow::scheduleRefresh);
+    // Colours computed from the palette (states, session cards), also when the system switches theme (Automatic).
+    connect(PokePlus::themeNotifier(), &PokePlus::ThemeNotifier::changed, this, &MainWindow::refresh);
     // "x min ago" texts and stalled sessions.
     auto *clock = new QTimer(this);
     connect(clock, &QTimer::timeout, this, &MainWindow::scheduleRefresh);
@@ -129,20 +120,49 @@ MainWindow::MainWindow(AppContext *app, QWidget *parent) : QMainWindow(parent), 
     // Start where there is something to do: choosing, then the server, else watching.
     if (app_->library.armed().isEmpty())
         showTab(Gifts);
-    else if (bannerTarget_ == Setup)
+    else if (stepTarget_ == Setup)
         showTab(Setup);
     else
         showTab(Live);
 }
 
+QWidget *MainWindow::withStepCard(QWidget *page)
+{
+    auto *w = new QWidget;
+    auto *v = new QVBoxLayout(w);
+    v->setContentsMargins(16, 14, 16, 12);
+    v->setSpacing(12);
+    if (page->layout())
+        page->layout()->setContentsMargins(0, 0, 0, 0);
+
+    auto *card = new PokePlus::Card;
+    auto *row = new QHBoxLayout;
+    auto *text = PokePlus::paragraph({});
+    row->addWidget(text, 1);
+    auto *go = new QPushButton;
+    connect(go, &QPushButton::clicked, this, [this] {
+        if (stepTarget_ >= 0)
+            showTab(stepTarget_);
+    });
+    row->addWidget(go, 0, Qt::AlignVCenter);
+    card->body()->addLayout(row);
+    card->hide();
+    v->addWidget(card);
+    v->addWidget(page, 1);
+    stepCards_ << card;
+    stepTexts_ << text;
+    stepActions_ << go;
+    return w;
+}
+
 void MainWindow::showTab(int tab)
 {
-    tabs_->setCurrentIndex(tab);
+    frame_->setCurrentIndex(tab);
 }
 
 int MainWindow::currentTab() const
 {
-    return tabs_->currentIndex();
+    return frame_->currentIndex();
 }
 
 bool MainWindow::certificateScreen() const
@@ -183,7 +203,7 @@ void MainWindow::refresh()
     setup_->refresh();
     live_->refresh();
 
-    // Next-step banner: the most blocking problem first.
+    // Next step: the most blocking problem first. Its tab says it itself; the other tabs show it as a card.
     QString title, body, action;
     int target = -1;
     const auto states = app_->server->states();
@@ -193,45 +213,40 @@ void MainWindow::refresh()
             serviceProblem = serviceProblem.isEmpty() ? s.service : serviceProblem;
     if (app_->library.events().isEmpty())
     {
-        title = tr("Import an event");
-        body = tr("Add the event files you want to offer (.myg, .pcd, .pgf…), then choose one for your game.");
+        title = tr("Import an event.");
+        body = tr("Add the event files you want to offer on the Gifts tab.");
         action = tr("Gifts");
         target = Gifts;
     }
     else if (app_->library.armed().isEmpty())
     {
-        title = tr("Activate an event");
+        title = tr("No event is active.");
         body = tr("On the Gifts tab, pick your game, its language and an event, then press Activate event.");
         action = tr("Gifts");
         target = Gifts;
     }
     else if (!app_->server->isRunning())
     {
-        title = tr("Start the server");
-        body = tr("The DS needs this computer's DNS, HTTP and HTTPS services running.");
+        title = tr("The server is stopped.");
+        body = tr("The DS needs this computer's DNS, HTTP and HTTPS services: start them on the DS setup tab.");
         action = tr("DS setup");
         target = Setup;
     }
     else if (!serviceProblem.isEmpty())
     {
-        title = tr("The %1 service isn't running").arg(serviceProblem);
-        body = tr("The DS can't go through without it. See why on the DS setup tab.");
+        title = tr("The %1 service isn't running.").arg(serviceProblem);
+        body = tr("The DS can't go through without it.");
         action = tr("See why");
         target = Setup;
     }
-    else
+    stepTarget_ = target;
+    for (int i = 0; i < stepCards_.size(); i++)
     {
-        title = tr("Ready for your DS");
-        body = tr("Set your DS's DNS to %1, then open Mystery Gift and receive via Wi-Fi. The Live tab opens when it connects.")
-                   .arg(app_->server->ip());
-        action = tr("Watch live");
-        target = Live;
+        const bool show = target >= 0 && i != target;
+        stepTexts_[i]->setText(QStringLiteral("<b>%1</b> %2").arg(title.toHtmlEscaped(), body.toHtmlEscaped()));
+        stepActions_[i]->setText(action);
+        stepCards_[i]->setVisible(show);
     }
-    bannerTitle_->setText(title);
-    bannerBody_->setText(body);
-    bannerAction_->setText(action);
-    bannerTarget_ = target;
-    bannerAction_->setVisible(target >= 0 && target != currentTab());
 
     // Status bar: where each part stands.
     QStringList parts;
@@ -251,20 +266,8 @@ void MainWindow::refresh()
     {
         parts << tr("Server stopped");
     }
-    status_->setText(parts.join(QStringLiteral("  ·  ")));
-}
-
-void MainWindow::changeEvent(QEvent *event)
-{
-    QMainWindow::changeEvent(event);
-    if (event->type() == QEvent::PaletteChange && !restyling_)
-    {
-        restyling_ = true;
-        Ui::fixLinkColors(); // also when the system switches theme (Automatic)
-        Ui::refreshStyles(this);
-        refresh(); // colours computed from the palette (states, cards)
-        restyling_ = false;
-    }
+    frame_->setStatus(parts);
+    welcome_->setStatus(parts);
 }
 
 void MainWindow::dragEnterEvent(QDragEnterEvent *event)
@@ -305,28 +308,25 @@ void MainWindow::saveScreenshots(const QString &folder)
     const QString saved = app_->theme();
     for (const QString &theme : { QStringLiteral("light"), QStringLiteral("dark") })
     {
-        Ui::applyTheme(theme);
-        QApplication::processEvents();
-        Ui::refreshStyles(this);
-        refresh();
+        PokePlus::applyTheme(theme); // restyles every window and refreshes this one
         auto save = [&](const QString &name) {
             QApplication::processEvents();
             grab().save(QDir(folder).filePath(QStringLiteral("%1-%2.png").arg(name, theme)));
         };
-        if (certificateScreen())
-            save(QStringLiteral("0-certificate"));
+        // The first-launch screen, shown for a moment even when a certificate is installed.
+        root_->setCurrentIndex(0);
+        save(QStringLiteral("0-welcome"));
+        refresh();
         const QStringList files = { "1-gifts", "2-setup", "3-live" };
         for (int i = 0; i < files.size(); i++)
         {
             showTab(i);
-            refresh(); // colours computed from the palette
             save(files[i]);
             if (i == Setup)
             {
                 setup_->showFriendCodes();
                 save(QStringLiteral("2b-friend-codes"));
-                if (auto *toggle = setup_->findChild<QPushButton *>(QStringLiteral("friendCodesToggle")))
-                    toggle->setChecked(false);
+                setup_->showFriendCodes(false);
             }
         }
         EventsPage library(app_);
@@ -339,5 +339,5 @@ void MainWindow::saveScreenshots(const QString &folder)
         dialog.adjustSize();
         dialog.grab().save(QDir(folder).filePath(QStringLiteral("6-settings-%1.png").arg(theme)));
     }
-    Ui::applyTheme(saved);
+    PokePlus::applyTheme(saved);
 }

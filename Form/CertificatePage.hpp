@@ -18,7 +18,8 @@ class CertificatePage : public QWidget
 {
     Q_OBJECT
 public:
-    explicit CertificatePage(AppContext *app, QWidget *parent = nullptr);
+    // header: its own title, for the dialog (the first-launch screen has the window's header row).
+    explicit CertificatePage(AppContext *app, QWidget *parent = nullptr, bool header = true);
     void refresh();
     // Imports a .p12/.pfx, or a .crt + .key pair (dropped together).
     void importFiles(const QStringList &paths);

@@ -27,7 +27,9 @@ Out of scope: shipping or downloading events or certificates; 3DS games; Gen 3 o
   (Windows folder with VC runtime; macOS universal `.app`; Linux AppImage or tar.gz).
 - Layout: `Core/` (no Qt where practical; **`Core/Tls` must be plain C++ with no Qt**), `Form/` (Qt Widgets),
   `Test/` (QtTest), `main.cpp`, `External/` (vendored third-party code, each with its licence under `LICENSES/`).
-- Look: PokeFinderPlus look — Fusion, Auto / Dark / Light — exactly as PokeTimerPlus sets it up.
+- Look: the Poke*Plus suite's, from the PokePlusUi submodule (`External/PokePlusUi`): Fusion, Ember palette,
+  Automatic / Dark / Light, the shared frame (header row, tabs, status bar with Settings…). Spec: Victor's
+  `Docs/Design/DESIGN-SPEC.md`.
 - Decimals with a dot whatever the locale; English UI, strings ready for translation (French welcome).
 - GPL-3.0.
 
@@ -171,16 +173,19 @@ steps felt unintuitive, the certificate didn't deserve its own page, Connect fel
   stays until another is activated or Stop is pressed. **Event library…** dialog: list with title, gen, games,
   language, content, card id, file; filter by game, search; delete. Headless `--arm` can still arm several codes.
 - **DS setup** — the IP to type as Primary and Secondary DNS, large and copyable; the server on one line
-  (Start/Stop, Details = each service's state, opened by itself when one isn't running); Friend Codes folded; then
-  how-tos in sub-tabs: Wi-Fi needs, DS settings, Gen 4 / Gen 5 menus and Mystery Gift unlock.
+  (Start/Stop, Details = each service's state, opened by itself when one isn't running or the server is stopped);
+  Friend Codes behind Details; then, behind Details too, how-tos in sub-tabs: Wi-Fi needs, DS settings, Gen 4 / Gen 5
+  menus and Mystery Gift unlock.
 - **Live** — brought forward by itself when a DS starts a new session. One card per DS session: timeline dns →
   conntest → login → svcloc → count → list → download with ✓/✗, the failing step highlighted with a plain hint
   (dns never seen → the DS isn't using this computer as DNS; conntest ok then nas looked up but no login →
   certificate problem; count 0 → nothing chosen for that game; only conntest's lookup and GET → the WFC settings'
   connection test, a green card), and a Copy button for a one-line summary for bug reports.
 
-A banner above the tabs says the most blocking thing to do next; the status bar says certificate, events, the active
-event's code, server and services, with Settings… at its right end.
+The header row shows the tab's title, one line saying what it's for and Guide ↗ (the site's /pokegiftplus/ page).
+The most blocking thing to do next (import, activate, start the server, a service down) shows as a card at the top of
+the other tabs, with a button to its tab; nothing when all is ready. The status bar says certificate, events, the
+active event's code, server and services, with Settings… at its right end (also ⌘, / Ctrl+,).
 
 Settings: theme (Auto/Dark/Light), network interface, Wii certificate, start server on launch, open data folder.
 

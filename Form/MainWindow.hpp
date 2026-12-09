@@ -1,9 +1,10 @@
 /*
  * This file is part of PokeGiftPlus.
- * One window. Until a Wii certificate is installed it shows only the certificate screen (first launch); then three
- * tabs: Gifts (import + choose), DS setup, Live (shown by itself when a DS connects). A banner on top says the most
- * blocking thing to do next; the status bar says where each part stands. Settings (theme, network, certificate,
- * data folder) is a dialog from the button beside the tabs.
+ * One window in the Poke*Plus frame (PokePlusUi): header row, tabs, status bar with "Settings…". Until a Wii
+ * certificate is installed it shows only the certificate screen (first launch); then three tabs: Gifts (import +
+ * choose), DS setup, Live (shown by itself when a DS connects). When something blocks the DS and its place is another
+ * tab, a card at the top of the page says so; the status bar says where each part stands. Settings (theme, network,
+ * certificate, data folder) is a dialog from the status bar button or ⌘,.
  */
 
 #ifndef FORM_MAINWINDOW_HPP
@@ -19,8 +20,13 @@ class LivePage;
 class QLabel;
 class QPushButton;
 class QStackedWidget;
-class QTabWidget;
 class QTimer;
+
+namespace PokePlus
+{
+    class Card;
+    class Frame;
+}
 
 class MainWindow : public QMainWindow
 {
@@ -33,6 +39,9 @@ public:
         Live
     };
 
+    // The PokeGuidePlus page every "Guide ↗" opens (listed in the site's src/app-links.txt).
+    static const char *const guideUrl;
+
     explicit MainWindow(AppContext *app, QWidget *parent = nullptr);
     void showTab(int tab);
     int currentTab() const;
@@ -44,29 +53,29 @@ public:
     void saveScreenshots(const QString &folder);
 
 protected:
-    void changeEvent(QEvent *event) override;
     void dragEnterEvent(QDragEnterEvent *event) override;
     void dropEvent(QDropEvent *event) override;
 
 private:
+    // A tab's page under the frame's header, with the next-step card above it.
+    QWidget *withStepCard(QWidget *page);
     void refresh();
     void scheduleRefresh();
 
     AppContext *app_;
-    QStackedWidget *root_; // 0: certificate screen, 1: banner + tabs
-    QTabWidget *tabs_;
-    QLabel *bannerTitle_;
-    QLabel *bannerBody_;
-    QPushButton *bannerAction_;
-    QLabel *status_;
+    QStackedWidget *root_; // 0: certificate screen, 1: the tabs
+    PokePlus::Frame *welcome_;
+    PokePlus::Frame *frame_;
+    QList<PokePlus::Card *> stepCards_; // one per tab
+    QList<QLabel *> stepTexts_;
+    QList<QPushButton *> stepActions_;
     CertificatePage *certificate_;
     ChoosePage *gifts_;
     ConnectPage *setup_;
     LivePage *live_;
     QTimer *refreshTimer_;
-    int bannerTarget_ = -1;
+    int stepTarget_ = -1; // the tab that fixes the most blocking problem, -1 when nothing blocks
     int lastSessionId_ = 0; // the newest DS session seen: a newer one brings the Live tab forward
-    bool restyling_ = false;
 };
 
 #endif

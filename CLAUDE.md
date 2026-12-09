@@ -18,6 +18,8 @@ Site page `/pokegiftplus/` (the old v1 server keeps `/nds-mystery-gift/`). Befor
 
 ## UI and releases
 
-- UI: the suite notes in `Pokemon/CLAUDE.md` ("Visual design"); `Form/Widgets.cpp` holds the theme fixes the other apps
-  don't have yet.
+- UI: the Poke*Plus look comes from the PokePlusUi submodule (`External/PokePlusUi`, pinned; spec
+  `Pokemon/Docs/Design/DESIGN-SPEC.md`). Use its `Frame`, `PrimaryButton`, `Card`, `Pill`, `Details`, `note`… and
+  `Palette::current()` / `okColor()`; no colours fixed in `Form/`. Something generic goes into PokePlusUi (push only on
+  Victor's word), then the pin moves here. Look at every tab in light and dark: `POKEGIFTPLUS_SCREENSHOTS`.
 - Release: `README.md` (set `VERSION`, push, tag `vX.Y.Z`; CI publishes). Tag and push only on Victor's word.

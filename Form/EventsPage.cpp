@@ -4,8 +4,8 @@
 
 #include "EventsPage.hpp"
 #include "AppContext.hpp"
-#include "Widgets.hpp"
 #include <Core/Event/GameCodes.hpp>
+#include <PokePlusUi/PokePlusUi.hpp>
 #include <QComboBox>
 #include <QFileDialog>
 #include <QHBoxLayout>
@@ -20,7 +20,7 @@
 EventsPage::EventsPage(AppContext *app, QWidget *parent) : QWidget(parent), app_(app)
 {
     auto *layout = new QVBoxLayout(this);
-    Ui::addHeader(layout, tr("Event library"), tr("Every event you imported. The active one is in bold."));
+    PokePlus::addHeader(layout, tr("Event library"), tr("Every event you imported. The active one is in bold."));
 
     auto *filters = new QHBoxLayout;
     game_ = new QComboBox;
@@ -38,7 +38,7 @@ EventsPage::EventsPage(AppContext *app, QWidget *parent) : QWidget(parent), app_
     connect(search_, &QLineEdit::textChanged, this, &EventsPage::refresh);
 
     listState_ = new QStackedWidget;
-    auto *empty = Ui::paragraph(tr("<b>Your library is empty.</b> Import event files to offer them to your games."));
+    auto *empty = PokePlus::paragraph(tr("<b>Your library is empty.</b> Import event files to offer them to your games."));
     empty->setAlignment(Qt::AlignTop | Qt::AlignLeft);
     listState_->addWidget(empty);
     auto *listPage = new QWidget;
@@ -60,7 +60,7 @@ EventsPage::EventsPage(AppContext *app, QWidget *parent) : QWidget(parent), app_
     list_->header()->setMinimumSectionSize(40);
     list_->setSortingEnabled(true);
     lp->addWidget(list_);
-    noMatch_ = Ui::paragraph(tr("No event matches this filter."));
+    noMatch_ = PokePlus::paragraph(tr("No event matches this filter."));
     lp->addWidget(noMatch_);
     listState_->addWidget(listPage);
     layout->addWidget(listState_, 1);
@@ -96,9 +96,10 @@ void EventsPage::refresh()
         item->setText(2, AppContext::gamesText(e.parsed));
         const QStringList langs = e.languages();
         item->setText(3, langs.isEmpty() ? QStringLiteral("?") : langs.join(", "));
-        item->setToolTip(3, langs.isEmpty() ? tr("Not known: Gen 4 files don't say. Import them from their game-code folder (DLS1-Files: "
-                                                 "ADAD = German Diamond…) and the app reads it from the folder name.")
-                                            : QString());
+        item->setToolTip(3,
+                         langs.isEmpty() ? tr("Not known: Gen 4 files don't say. Import them from their game-code folder (DLS1-Files: "
+                                              "ADAD = German Diamond…) and the app reads it from the folder name.")
+                                         : QString());
         item->setText(4, AppContext::contentText(e.parsed));
         item->setText(5, e.parsed.cardId ? QString::number(*e.parsed.cardId) : QString());
         item->setText(6, e.originalName);
@@ -174,8 +175,7 @@ void EventsPage::removeSelected()
     }
     if (!armed.isEmpty())
     {
-        question += tr(" It is the active event (%1): nothing will be offered until you activate another one.", nullptr,
-                       int(armed.size()))
+        question += tr(" It is the active event (%1): nothing will be offered until you activate another one.", nullptr, int(armed.size()))
                         .arg(armed.join(", "));
     }
     if (QMessageBox::question(this, tr("Delete events"), question) != QMessageBox::Yes)

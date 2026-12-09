@@ -4,8 +4,8 @@
 
 #include "LivePage.hpp"
 #include "AppContext.hpp"
-#include "Widgets.hpp"
 #include <AppVersion.hpp>
+#include <PokePlusUi/PokePlusUi.hpp>
 #include <QHBoxLayout>
 #include <QPushButton>
 #include <QScrollArea>
@@ -18,43 +18,51 @@ namespace
         return t.toLocalTime().toString(QStringLiteral("HH:mm:ss"));
     }
 
-    QString badgeColor(Net::Session::Result r)
+    // The result as a pill: ok / warn / fail; in progress in the accent.
+    QLabel *badge(Net::Session::Result r, const QString &text)
     {
         switch (r)
         {
         case Net::Session::Result::Delivered:
         case Net::Session::Result::ConnectionTest:
-            return Ui::okColor().name();
+            return new PokePlus::Pill(PokePlus::State::Ok, text);
         case Net::Session::Result::Failed:
         case Net::Session::Result::Stalled:
-            return Ui::failColor().name();
+            return new PokePlus::Pill(PokePlus::State::Fail, text);
         case Net::Session::Result::NoGift:
-            return Ui::warnColor().name();
+            return new PokePlus::Pill(PokePlus::State::Warn, text);
         default:
-            return QStringLiteral("palette(highlight)");
+            break;
         }
+        // In progress: a pill's shape in the accent (the card is rebuilt on every refresh, theme changes included).
+        const auto &p = PokePlus::Palette::current();
+        auto *l = new QLabel(text);
+        QFont f = l->font();
+        f.setPointSizeF(f.pointSizeF() * 0.92);
+        f.setBold(true);
+        l->setFont(f);
+        l->setStyleSheet(QStringLiteral("QLabel { background: %1; color: %2; border-radius: %3px; padding: 2px 10px; }")
+                             .arg(p.accent.name(), p.onAccent.name())
+                             .arg((l->fontMetrics().height() + 4) / 2));
+        return l;
     }
 }
 
-SessionCard::SessionCard(const Net::Session &s, QWidget *parent) : QFrame(parent)
+SessionCard::SessionCard(const Net::Session &s, QWidget *parent) : PokePlus::Card(parent)
 {
-    setObjectName(QStringLiteral("sessionCard"));
-    setFrameShape(QFrame::StyledPanel);
-    setStyleSheet(QStringLiteral("QFrame#sessionCard { border: 1px solid palette(mid); border-radius: 8px; background: palette(base); }"));
+    const auto &palette = PokePlus::Palette::current();
+    const QString muted = palette.muted.name();
     const Diagnosis d = diagnose(s, QDateTime::currentDateTimeUtc());
     const auto result = s.result();
-    auto *layout = new QVBoxLayout(this);
+    auto *layout = body();
 
     auto *head = new QHBoxLayout;
     const QString name = result == Net::Session::Result::ConnectionTest ? tr("DS connection test") : AppContext::codeName(s.gamecd);
-    auto *title = new QLabel(QStringLiteral("<b>%1</b>  <span style=\"color: palette(placeholder-text)\">%2 · %3</span>")
-                                 .arg(name.toHtmlEscaped(), s.ip, timeText(s.start)));
+    auto *title = new QLabel(
+        QStringLiteral("<b>%1</b>  <span style=\"color: %4\">%2 · %3</span>").arg(name.toHtmlEscaped(), s.ip, timeText(s.start), muted));
     title->setToolTip(s.start.toLocalTime().toString(Qt::ISODate));
     head->addWidget(title, 1);
-    auto *badge = new QLabel(resultLabel(result));
-    badge->setStyleSheet(QStringLiteral("QLabel { color: white; background: %1; border-radius: 9px; padding: 2px 10px; font-weight: bold; }")
-                             .arg(badgeColor(result)));
-    head->addWidget(badge);
+    head->addWidget(badge(result, resultLabel(result)), 0, Qt::AlignTop);
     layout->addLayout(head);
 
     // Timeline
@@ -69,23 +77,23 @@ SessionCard::SessionCard(const Net::Session &s, QWidget *parent) : QFrame(parent
     {
         const auto *st = s.lastStep(name);
         QString mark = QStringLiteral("·");
-        QString color = QStringLiteral("palette(placeholder-text)");
+        QString color = muted;
         QString border = QStringLiteral("1px solid transparent");
         if (st)
         {
             mark = st->ok ? QStringLiteral("✓") : QStringLiteral("✗");
-            color = st->ok ? Ui::okColor().name() : Ui::failColor().name();
+            color = st->ok ? PokePlus::okColor().name() : PokePlus::failColor().name();
         }
         else if (d.highlight == name && d.expectedButMissing)
         {
             mark = QStringLiteral("✗");
-            color = Ui::failColor().name();
-            border = QStringLiteral("1px dashed %1").arg(Ui::failColor().name());
+            color = PokePlus::failColor().name();
+            border = QStringLiteral("1px dashed %1").arg(PokePlus::failColor().name());
         }
         else if (result == Net::Session::Result::InProgress && !pendingShown)
         {
             mark = QStringLiteral("…");
-            color = QStringLiteral("palette(highlight)");
+            color = palette.accent.name();
             pendingShown = true;
         }
         if (st)
@@ -93,11 +101,13 @@ SessionCard::SessionCard(const Net::Session &s, QWidget *parent) : QFrame(parent
         QString background = QStringLiteral("transparent");
         if (d.highlight == name)
         {
-            border = d.expectedButMissing ? border : QStringLiteral("2px solid %1").arg(Ui::failColor().name());
-            background = QStringLiteral("palette(alternate-base)");
+            border = d.expectedButMissing ? border : QStringLiteral("2px solid %1").arg(PokePlus::failColor().name());
+            background = palette.alt.name();
         }
-        auto *step = new QLabel(QStringLiteral("<span style=\"color:%1; font-weight:bold\">%2</span> %3").arg(color, mark, stepLabel(name)));
-        step->setStyleSheet(QStringLiteral("QLabel { border: %1; border-radius: 6px; padding: 3px 4px; background: %2; }").arg(border, background));
+        auto *step
+            = new QLabel(QStringLiteral("<span style=\"color:%1; font-weight:bold\">%2</span> %3").arg(color, mark, stepLabel(name)));
+        step->setStyleSheet(
+            QStringLiteral("QLabel { border: %1; border-radius: 6px; padding: 3px 4px; background: %2; }").arg(border, background));
         if (st)
             step->setToolTip(st->detail);
         line->addWidget(step);
@@ -107,10 +117,11 @@ SessionCard::SessionCard(const Net::Session &s, QWidget *parent) : QFrame(parent
 
     if (!d.hint.isEmpty())
     {
-        auto *hint = Ui::paragraph(d.hint.toHtmlEscaped());
+        auto *hint = PokePlus::paragraph(d.hint.toHtmlEscaped());
         if (result != Net::Session::Result::Delivered && result != Net::Session::Result::ConnectionTest)
-            hint->setStyleSheet(QStringLiteral("color: %1;").arg(result == Net::Session::Result::NoGift ? Ui::warnColor().name()
-                                                                                                         : Ui::failColor().name()));
+            hint->setStyleSheet(
+                QStringLiteral("color: %1;")
+                    .arg(result == Net::Session::Result::NoGift ? PokePlus::warnColor().name() : PokePlus::failColor().name()));
         layout->addWidget(hint);
     }
 
@@ -119,9 +130,10 @@ SessionCard::SessionCard(const Net::Session &s, QWidget *parent) : QFrame(parent
     for (const auto &st : s.steps)
     {
         details << QStringLiteral("%1  %2 %3  %4")
-                       .arg(timeText(st.time), stepLabel(st.name), st.ok ? QStringLiteral("✓") : QStringLiteral("✗"), st.detail.toHtmlEscaped());
+                       .arg(timeText(st.time), stepLabel(st.name), st.ok ? QStringLiteral("✓") : QStringLiteral("✗"),
+                            st.detail.toHtmlEscaped());
     }
-    auto *log = Ui::note(details.mid(std::max<qsizetype>(0, details.size() - 12)).join(QStringLiteral("<br>")));
+    auto *log = PokePlus::note(details.mid(std::max<qsizetype>(0, details.size() - 12)).join(QStringLiteral("<br>")));
     log->setVisible(false);
 
     auto *buttons = new QHBoxLayout;
@@ -133,7 +145,7 @@ SessionCard::SessionCard(const Net::Session &s, QWidget *parent) : QFrame(parent
     auto *copy = new QPushButton(tr("Copy summary"));
     copy->setToolTip(line1);
     connect(copy, &QPushButton::clicked, this, [line1, copy] {
-        Ui::copyToClipboard(line1);
+        PokePlus::copyToClipboard(line1);
         copy->setText(QObject::tr("Copied"));
     });
     buttons->addWidget(copy);
@@ -171,9 +183,11 @@ SessionCard::SessionCard(const Net::Session &s, QWidget *parent) : QFrame(parent
 LivePage::LivePage(AppContext *app, QWidget *parent) : QWidget(parent), app_(app)
 {
     auto *layout = new QVBoxLayout(this);
-    Ui::addHeader(layout, tr("Live"));
-    waiting_ = Ui::paragraph({});
-    layout->addWidget(waiting_);
+    // Waiting for a DS, or the server is stopped: a state, so a card.
+    waitingCard_ = new PokePlus::Card;
+    waiting_ = PokePlus::paragraph({});
+    waitingCard_->body()->addWidget(waiting_);
+    layout->addWidget(waitingCard_);
     auto *area = new QScrollArea;
     area->setWidgetResizable(true);
     area->setFrameShape(QFrame::NoFrame);
@@ -216,5 +230,5 @@ void LivePage::refresh()
                    .arg(app_->server->ip());
     }
     waiting_->setText(text);
-    waiting_->setVisible(!text.isEmpty());
+    waitingCard_->setVisible(!text.isEmpty());
 }

@@ -5,12 +5,11 @@
 
 #include "ConnectPage.hpp"
 #include "AppContext.hpp"
-#include "Widgets.hpp"
 #include <Core/Net/Interfaces.hpp>
+#include <PokePlusUi/PokePlusUi.hpp>
 #include <QFormLayout>
-#include <QGroupBox>
-#include <QLineEdit>
 #include <QHBoxLayout>
+#include <QLineEdit>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QTabWidget>
@@ -23,7 +22,7 @@ namespace
         auto *area = new QScrollArea;
         area->setWidgetResizable(true);
         area->setFrameShape(QFrame::NoFrame);
-        auto *label = Ui::paragraph(html);
+        auto *label = PokePlus::paragraph(html);
         label->setAlignment(Qt::AlignTop | Qt::AlignLeft);
         label->setContentsMargins(6, 6, 6, 6);
         area->setWidget(label);
@@ -35,7 +34,8 @@ namespace
         return QObject::tr(
             "<b>Wi-Fi your DS can use</b><ul>"
             "<li><b>2.4 GHz</b> only.</li>"
-            "<li><b>Open (no password) or WEP</b> for all Gen 4 games and for Black/White: the original DS and DS Lite only know these.</li>"
+            "<li><b>Open (no password) or WEP</b> for all Gen 4 games and for Black/White: the original DS and DS Lite only know "
+            "these.</li>"
             "<li>Black 2 / White 2 on a DSi or 3DS may also accept WPA2 (untested).</li>"
             "<li><b>The network needs no internet.</b> It can be completely isolated; that's safer with an open or WEP network.</li>"
             "<li>This computer and the DS must be on the same network.</li></ul>"
@@ -90,36 +90,37 @@ namespace
 ConnectPage::ConnectPage(AppContext *app, QWidget *parent) : QWidget(parent), app_(app)
 {
     auto *layout = new QVBoxLayout(this);
-    Ui::addHeader(layout, tr("DS setup"));
+    layout->setSpacing(12);
 
-    auto *dnsBox = new QGroupBox(tr("Primary and Secondary DNS on the DS"));
-    auto *dl = new QVBoxLayout(dnsBox);
+    // The address to type on the DS, and the server behind it: one card.
+    auto *dnsBox = new PokePlus::Card;
+    auto *dl = dnsBox->body();
+    auto *dnsTitle = new QLabel(tr("Primary and Secondary DNS on the DS"));
+    QFont bold = dnsTitle->font();
+    bold.setBold(true);
+    dnsTitle->setFont(bold);
+    dl->addWidget(dnsTitle);
     ip_ = new QLabel;
     QFont big = ip_->font();
     big.setPointSizeF(big.pointSizeF() * 2.6);
     big.setBold(true);
     ip_->setFont(big);
-    dl->addWidget(Ui::copyRow(ip_));
+    dl->addWidget(PokePlus::copyRow(ip_));
     dsForm_ = new QLabel;
     dl->addWidget(dsForm_);
     auto *srcRow = new QHBoxLayout;
-    ipSource_ = Ui::note({});
+    ipSource_ = PokePlus::note({});
     srcRow->addWidget(ipSource_, 1);
     auto *change = new QPushButton(tr("Change network…"));
     connect(change, &QPushButton::clicked, this, &ConnectPage::openSettings);
     srcRow->addWidget(change);
     dl->addLayout(srcRow);
-    layout->addWidget(dnsBox);
 
-    // The server, on one line; each service's state only when asked, or when one isn't running.
-    dl->addWidget(Ui::line());
+    // The server, on one line; each service's state behind Details, open by itself when one isn't running.
+    dl->addWidget(PokePlus::line());
     auto *top = new QHBoxLayout;
-    serverLine_ = new QLabel;
-    serverLine_->setTextFormat(Qt::RichText);
-    top->addWidget(serverLine_, 1);
-    servicesToggle_ = new QPushButton(tr("Details"));
-    servicesToggle_->setCheckable(true);
-    top->addWidget(servicesToggle_);
+    server_ = new PokePlus::Details;
+    top->addWidget(server_, 1);
     toggle_ = new QPushButton;
     connect(toggle_, &QPushButton::clicked, this, [this] {
         if (app_->server->isRunning())
@@ -127,22 +128,22 @@ ConnectPage::ConnectPage(AppContext *app, QWidget *parent) : QWidget(parent), ap
         else
             app_->startServer();
     });
-    top->addWidget(toggle_);
+    top->addWidget(toggle_, 0, Qt::AlignTop);
     dl->addLayout(top);
-    servicesBox_ = new QWidget;
-    services_ = new QVBoxLayout(servicesBox_);
+    auto *servicesBox = new QWidget;
+    services_ = new QVBoxLayout(servicesBox);
     services_->setContentsMargins(0, 0, 0, 0);
-    servicesBox_->setVisible(false);
-    connect(servicesToggle_, &QPushButton::toggled, servicesBox_, &QWidget::setVisible);
-    dl->addWidget(servicesBox_);
+    server_->body()->addWidget(servicesBox);
     layout->addWidget(dnsBox);
 
     // Gen 5: the GameSpy profile of a save that went online before (error 60000).
-    auto *fcBox = new QGroupBox(tr("Friend Codes (Black, White, Black 2, White 2)"));
-    friendCodes_ = fcBox;
-    auto *fl = new QVBoxLayout(fcBox);
-    fl->addWidget(Ui::note(tr("Only for a save that has been online before (Nintendo, Wiimmfi…): type the Friend Code the game shows in its "
-                               "Pal Pad, or it stops with error 60000. A save that never went online needs nothing here.")));
+    friendCodes_ = new PokePlus::Details;
+    friendCodes_->setObjectName(QStringLiteral("friendCodes"));
+    friendCodes_->setStatus(tr("Friend Codes for Black, White, Black 2 and White 2: only if the game stops with error 60000."));
+    friendCodes_->statusLabel()->setTextInteractionFlags(Qt::NoTextInteraction);
+    auto *fl = friendCodes_->body();
+    fl->addWidget(PokePlus::note(tr("Only for a save that has been online before (Nintendo, Wiimmfi…): type the Friend Code the game shows "
+                                    "in its Pal Pad. A save that never went online needs nothing here.")));
     auto *grid = new QFormLayout;
     const QStringList names = { tr("Black"), tr("White"), tr("Black 2"), tr("White 2") };
     const QStringList prefixes = Net::Profiles::friendCodeGames();
@@ -166,42 +167,39 @@ ConnectPage::ConnectPage(AppContext *app, QWidget *parent) : QWidget(parent), ap
             {
                 e->setText(app_->profiles.friendCode(prefixes[i]));
                 codeStates_[i]->setText(e->text().isEmpty() ? QString() : tr("saved"));
-                codeStates_[i]->setStyleSheet(QStringLiteral("color: %1;").arg(Ui::okColor().name()));
+                codeStates_[i]->setStyleSheet(QStringLiteral("color: %1;").arg(PokePlus::okColor().name()));
             }
             else
             {
                 codeStates_[i]->setText(err);
-                codeStates_[i]->setStyleSheet(QStringLiteral("color: %1;").arg(Ui::failColor().name()));
+                codeStates_[i]->setStyleSheet(QStringLiteral("color: %1;").arg(PokePlus::failColor().name()));
             }
         });
     }
     fl->addLayout(grid);
-    fcBox->setVisible(false);
-    auto *fcToggle = new QPushButton(tr("Friend Codes (Gen 5)…"));
-    fcToggle->setCheckable(true);
-    connect(fcToggle, &QPushButton::toggled, fcBox, &QWidget::setVisible);
-    fcToggle->setObjectName(QStringLiteral("friendCodesToggle"));
-    auto *fcRow = new QHBoxLayout;
-    fcRow->addWidget(fcToggle);
-    fcRow->addWidget(Ui::note(tr("Black, White, Black 2, White 2: only if the game stops with error 60000.")), 1);
-    layout->addLayout(fcRow);
-    layout->addWidget(fcBox);
+    layout->addWidget(friendCodes_);
 
+    // The step-by-step instructions fold away (the site's page has them too).
+    instructions_ = new PokePlus::Details;
+    instructions_->setStatus(tr("How to set up: the Wi-Fi your DS can use, the DS's settings, Gen 4 and Gen 5 games."));
+    instructions_->statusLabel()->setTextInteractionFlags(Qt::NoTextInteraction);
     auto *tabs = new QTabWidget;
     tabs->addTab(scrollText(wifiText()), tr("Wi-Fi"));
     tabs->addTab(scrollText({}), tr("DS settings"));
     tabs->addTab(scrollText(gen4Text()), tr("Gen 4 games"));
     tabs->addTab(scrollText(gen5Text()), tr("Gen 5 games"));
     tabs->setObjectName(QStringLiteral("instructions"));
-    layout->addWidget(tabs, 1);
+    tabs->setMinimumHeight(300);
+    instructions_->body()->addWidget(tabs);
+    layout->addWidget(instructions_);
+    layout->addStretch();
     refresh();
 }
 
-void ConnectPage::showFriendCodes()
+void ConnectPage::showFriendCodes(bool show)
 {
-    if (auto *toggle = findChild<QPushButton *>(QStringLiteral("friendCodesToggle")))
-        toggle->setChecked(true);
-    if (!codeEdits_.isEmpty())
+    friendCodes_->setOpen(show);
+    if (show && !codeEdits_.isEmpty())
         codeEdits_.first()->setFocus();
 }
 
@@ -227,19 +225,13 @@ void ConnectPage::refresh()
     for (const auto &s : now)
         up += s.kind == Net::ServiceState::Kind::Running ? 1 : 0;
     const bool allUp = running && !now.isEmpty() && up == now.size();
+    // Stopped is a "check this" (the DS can't connect); a service that doesn't run is a problem: both open the details.
     if (!running)
-        serverLine_->setText(tr("<b>Server</b> <span style=\"color:%1\">● stopped</span>").arg(palette().color(QPalette::PlaceholderText).name()));
+        server_->setStatus(tr("Server stopped: start it before the DS connects."), PokePlus::State::Warn);
     else if (allUp)
-        serverLine_->setText(tr("<b>Server</b> <span style=\"color:%1\">● running</span> — all %2 services")
-                                 .arg(Ui::okColor().name())
-                                 .arg(now.size()));
+        server_->setStatus(tr("✓ Server running: all %1 services.").arg(now.size()));
     else
-        serverLine_->setText(tr("<b>Server</b> <span style=\"color:%1\">● %2 of %3 services running</span> — see why below")
-                                 .arg(Ui::failColor().name())
-                                 .arg(up)
-                                 .arg(now.size()));
-    if (running && !allUp && !servicesToggle_->isChecked())
-        servicesToggle_->setChecked(true); // a problem: show which service and why
+        server_->setStatus(tr("✗ %1 of %2 services running: see why below.").arg(up).arg(now.size()), PokePlus::State::Fail);
     while (QLayoutItem *item = services_->takeAt(0))
     {
         delete item->widget();
@@ -270,36 +262,38 @@ void ConnectPage::refresh()
             break;
         case Net::ServiceState::Kind::Running:
             state = s.note.isEmpty() ? tr("running") : tr("running — %1").arg(s.note);
-            color = s.note.isEmpty() ? Ui::okColor() : Ui::warnColor();
+            color = s.note.isEmpty() ? PokePlus::okColor() : PokePlus::warnColor();
             break;
         case Net::ServiceState::Kind::InUse:
             state = tr("port in use");
-            color = Ui::failColor();
+            color = PokePlus::failColor();
             break;
         case Net::ServiceState::Kind::NoPermission:
             state = tr("no permission");
-            color = Ui::failColor();
+            color = PokePlus::failColor();
             break;
         case Net::ServiceState::Kind::NoAddress:
             state = tr("address not available");
-            color = Ui::failColor();
+            color = PokePlus::failColor();
             break;
         case Net::ServiceState::Kind::Error:
             state = tr("error");
-            color = Ui::failColor();
+            color = PokePlus::failColor();
             break;
         }
         QString where;
         if (s.kind == Net::ServiceState::Kind::Running)
             where = s.anyAddress ? tr(" · listens on %1 (every network)").arg(s.address) : tr(" · listens on %1").arg(s.address);
-        auto *row = Ui::paragraph(QStringLiteral("<b>%1</b> <span style=\"color:%2\">● %3</span> — %4<span style=\"color: palette(placeholder-text)\">%5</span>")
-                                      .arg(s.service, color.name(), state.toHtmlEscaped(), purpose.value(i), where.toHtmlEscaped()));
+        auto *row
+            = PokePlus::paragraph(QStringLiteral("<b>%1</b> <span style=\"color:%2\">● %3</span> — %4<span style=\"color: %6\">%5</span>")
+                                      .arg(s.service, color.name(), state.toHtmlEscaped(), purpose.value(i), where.toHtmlEscaped(),
+                                           PokePlus::Palette::current().muted.name()));
         if (!s.listenNote.isEmpty())
             row->setToolTip(s.listenNote);
         services_->addWidget(row);
         if (!s.message.isEmpty())
         {
-            auto *msg = Ui::paragraph(s.message.toHtmlEscaped());
+            auto *msg = PokePlus::paragraph(s.message.toHtmlEscaped());
             msg->setContentsMargins(18, 0, 0, 0);
             services_->addWidget(msg);
         }
@@ -307,7 +301,7 @@ void ConnectPage::refresh()
         {
             auto *cmd = new QLabel(s.fixCommand);
             cmd->setFont(QFont(QStringLiteral("monospace")));
-            auto *w = Ui::copyRow(cmd);
+            auto *w = PokePlus::copyRow(cmd);
             w->setContentsMargins(18, 0, 0, 0);
             services_->addWidget(w);
         }

@@ -1,18 +1,19 @@
 /*
  * This file is part of PokeGiftPlus.
- * Settings: theme (Auto/Dark/Light), network interface, start server on launch, open data folder.
+ * Settings on the Poke*Plus skeleton (PokePlusUi): Theme first; network interface, Wii certificate, start server on
+ * launch; Open data folder last.
  */
 
 #ifndef FORM_SETTINGSDIALOG_HPP
 #define FORM_SETTINGSDIALOG_HPP
 
-#include <QDialog>
+#include <PokePlusUi/SettingsDialog.hpp>
 
 class AppContext;
 class QCheckBox;
 class QComboBox;
 
-class SettingsDialog : public QDialog
+class SettingsDialog : public PokePlus::SettingsDialog
 {
     Q_OBJECT
 public:
@@ -21,7 +22,6 @@ public:
 
 private:
     AppContext *app_;
-    QComboBox *theme_;
     QComboBox *interface_;
     QCheckBox *startOnLaunch_;
 };

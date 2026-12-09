@@ -14,14 +14,19 @@ class QLabel;
 class QPushButton;
 class QVBoxLayout;
 
+namespace PokePlus
+{
+    class Details;
+}
+
 class ConnectPage : public QWidget
 {
     Q_OBJECT
 public:
     explicit ConnectPage(AppContext *app, QWidget *parent = nullptr);
     void refresh();
-    // Scrolls to and focuses the Friend Codes box (Gen 5 error 60000).
-    void showFriendCodes();
+    // Opens (and focuses) or closes the Friend Codes details (Gen 5 error 60000).
+    void showFriendCodes(bool show = true);
 
 signals:
     void openSettings();
@@ -32,11 +37,10 @@ private:
     QLabel *dsForm_;
     QLabel *ipSource_;
     QPushButton *toggle_;
-    QLabel *serverLine_;
-    QPushButton *servicesToggle_;
+    PokePlus::Details *server_;
     QVBoxLayout *services_;
-    QWidget *servicesBox_;
-    QWidget *friendCodes_;
+    PokePlus::Details *friendCodes_;
+    PokePlus::Details *instructions_;
     QList<class QLineEdit *> codeEdits_;
     QList<QLabel *> codeStates_;
 };

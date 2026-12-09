@@ -31,10 +31,10 @@ Get the latest version on the [Releases page](https://github.com/Vict0rious7/Pok
 
 The first time, the app asks for one thing: **your Wii certificate** (how to get it: [flewkey's write-up](https://flewkey.com/blog/2020-07-12-nds-constraint.html), [KaeruTeam/nds-constraint](https://github.com/KaeruTeam/nds-constraint)). Drop your `WII_NWC_1_CERT.p12` (password: leave empty for the usual `alpine`), or `NWC.crt` + `NWC.key`. The app shows its subject and expiry date and makes its own server certificate from it. You can change it later in **Settings**.
 
-Then the window has three tabs. A banner on top always says what to do next; the status bar says where everything stands.
+Then the window has three tabs, each with a title, one line saying what it's for and a **Guide ↗** link to the [PokeGiftPlus page](https://vict0rious7.github.io/pokegiftplus/). When something blocks the DS and its place is another tab, a card at the top says so, with a button to that tab; the status bar says where everything stands, with **Settings…** at its right end (also ⌘, on a Mac, Ctrl+, elsewhere).
 
 1. **Gifts**: import event files (buttons, or drop files, a folder or a `.zip` anywhere in the window; drop the whole DLS1-Files folder so each event's language is known). Each one is checked: title, generation, games, content, card number; files the DS can't receive are refused with the reason. Then pick your game, its language and an event (the dropdown lists only the events meant for that game and language: the language comes from the game-code folder it was imported from, e.g. `ADAD` = German Diamond, or from the file for Gen 5) and press **Activate event**. **One event is active at a time**: the server offers it to that game and language only, every other game gets nothing. The button shows "✓ Active" while the picked game, language and event are the active ones; press it again, or **Stop**, to offer nothing. **Event library…** lists everything you imported, with filters and Delete.
-2. **DS setup**: the address to type as **Primary and Secondary DNS** on the DS, in big, with a Copy button and the DS's 3-digits-per-group form; the server on one line (each service's state under **Details**, shown by itself when one isn't running). **Friend Codes (Gen 5)**: only for a Black/White/Black 2/White 2 save that has been online before (Nintendo, Wiimmfi…), type the Friend Code the game shows in its Pal Pad, or the game stops with error 60000. Below: the Wi-Fi the DS needs (2.4 GHz, open or WEP for DS-mode games; no internet needed), where the DNS goes in the Nintendo WFC settings, how to unlock Mystery Gift (Diamond, Pearl, Platinum) and the menu path in each game.
+2. **DS setup**: the address to type as **Primary and Secondary DNS** on the DS, in big, with a Copy button and the DS's 3-digits-per-group form; the server on one line (each service's state under **Details**, shown by itself when one isn't running). **Friend Codes** (under its **Details**): only for a Black/White/Black 2/White 2 save that has been online before (Nintendo, Wiimmfi…), type the Friend Code the game shows in its Pal Pad, or the game stops with error 60000. Under the last **Details**: the Wi-Fi the DS needs (2.4 GHz, open or WEP for DS-mode games; no internet needed), where the DNS goes in the Nintendo WFC settings, how to unlock Mystery Gift (Diamond, Pearl, Platinum) and the menu path in each game.
 3. **Live**: opens by itself when a DS connects. One card per DS connection, with each step and a hint under the one that failed. The connection test in the DS's Nintendo WFC settings shows as its own green card.
 
 A save registered on another console: the game itself says its user info doesn't match and offers to update it, which erases its Pal Pad friends. No server can avoid that message; back up the save first if the friends matter.
@@ -73,6 +73,8 @@ With [Homebrew](https://brew.sh) installed, from this folder:
 ./build-mac.sh --clean   # start again from an empty build folder
 ```
 
+PokePlusUi is a git submodule: clone with `git clone --recursive`, or run `git submodule update --init` in a clone you already have.
+
 Windows and Linux: Qt 6.8 or newer, CMake and Ninja, then `cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release` and `cmake --build build` (add `-DTEST=ON` for the tests). The CI workflow in `.github/workflows/ci.yaml` does exactly this on all three systems, packages each one and starts the package once.
 
 To publish a release: set `VERSION` in `CMakeLists.txt`, push, then push a tag `vX.Y.Z` with the same number (`vX.Y.Z-beta.1` makes a pre-release).
@@ -84,7 +86,8 @@ To publish a release: set `VERSION` in `CMakeLists.txt`, push, then push a tag `
   - `Wfc/`: the DS-facing protocol as pure functions: Nintendo's base64 forms, conntest, NAS `/ac` (acctcreate, login with challenge, SVCLOC) and `/pr`, DLS1 count / list / contents (one event per exact game code, picked by `rhgamecd`), and `GameSpy` (online check, GPCM login, Friend Codes).
   - `Net/`: DNS (UDP + TCP, with the DS's root query), HTTP/1.0 on 80, HTTPS on 443 through `Core/Tls`, GameSpy on 27900/29900, GameSpy profile ids (`profiles.json`), DS sessions, bind errors in plain words, network interfaces (Qt Network).
   - `Tls/`: SSLv3 RC4 server, PKCS#12 import, server certificate (plain C++, no Qt). Until it's in the tree, `Core/TlsStub/` stands in: same header, HTTPS refuses with a reason.
-- `Form/`: the window (Qt Widgets, Fusion, Automatic / Dark / Light like PokeFinderPlus).
+- `Form/`: the window (Qt Widgets), on [PokePlusUi](https://github.com/Vict0rious7/PokePlusUi): the Poke*Plus frame, Ember palette, Automatic / Dark / Light.
+- `External/`: Mbed TLS (vendored) and PokePlusUi (git submodule, pinned).
 - `Test/`: Qt Test suite. `Test/Vectors/` holds language-neutral vectors from the Python reference server (synthetic events only), what the v1 server answered byte for byte (`v1_gen4.json`, `Tools/v1_golden.py`) and zips (`Tools/zip_vector.py`). `Test/Fixtures/sessions/` holds 10 DS sessions recorded by the emulator harness (every game received its gift), replayed against the app; with `POKEGIFTPLUS_TEST_EVENTS=<folder of the events used>` the served files are compared byte for byte.
 - `Tools/`: icon (`make_icon.py`), the Gen 4 character table generator, the scripted DS client.
 
