@@ -13,7 +13,7 @@ headless mode: `README.md` (`./build-mac.sh --test`). Design contract: `docs/DES
 
 ## Links to other tools
 
-Site page `/nds-mystery-gift/` (old v1 page; the PokeGiftPlus page is still to write). Before merging:
+Site page `/pokegiftplus/` (the old v1 server keeps `/nds-mystery-gift/`). Before merging:
 `Pokemon/Docs/MAP.md`, "If you change… check…" (protocol, ports and TLS → the emulator harness).
 
 ## UI and releases
