@@ -11,6 +11,7 @@
 #include <Form/Diagnosis.hpp>
 #include <Form/MainWindow.hpp>
 #include <QLabel>
+#include <QRegularExpression>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -21,6 +22,7 @@ void FormTest::freshInstall()
     AppContext app(dir.path());
     MainWindow w(&app);
     w.show();
+    QVERIFY(QRegularExpression(QStringLiteral(R"(^PokeGiftPlus \d+\.\d+\.\d+$)")).match(w.windowTitle()).hasMatch());
     QVERIFY(w.certificateScreen());
     bool welcome = false;
     for (auto *l : w.findChildren<QLabel *>())

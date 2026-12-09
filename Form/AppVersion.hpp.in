@@ -1,4 +1,6 @@
 #ifndef APPVERSION_HPP
 #define APPVERSION_HPP
-#define POKEGIFTPLUS_VERSION "@PROJECT_VERSION@"
+// CMAKE_PROJECT_VERSION, not PROJECT_VERSION: Form/CMakeLists.txt calls project() again, which empties PROJECT_VERSION.
+#define POKEGIFTPLUS_VERSION "@CMAKE_PROJECT_VERSION@"
+static_assert(sizeof(POKEGIFTPLUS_VERSION) > 1, "PokeGiftPlus version is empty: check AppVersion.hpp.in");
 #endif
