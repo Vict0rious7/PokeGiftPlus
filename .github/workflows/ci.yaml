@@ -77,6 +77,8 @@ jobs:
 
       - name: Install Ninja (macOS)
         if: matrix.platform-name == 'macOS'
+        env:
+          HOMEBREW_NO_INSTALL_UPGRADE: 1 # never rebuild a dependency (no Intel bottles since 2026-09)
         run: brew install ninja
 
       - name: Install Qt
@@ -93,6 +95,9 @@ jobs:
           restore-keys: |
             ccache-${{ matrix.cache-key }}-main-
             ccache-${{ matrix.cache-key }}-
+          # macOS: ccache's own release binary, not Homebrew's (Homebrew no longer builds Intel bottles, so a new
+          # ccache formula was built from source with llvm and hit the 6 h limit; PokeFinderPlus 2618fc72)
+          install: ${{ matrix.platform-name == 'macOS' && 'binary' || 'detect' }}
 
       - name: Configure Developer Command Prompt (Windows)
         if: matrix.platform-name == 'Windows'
